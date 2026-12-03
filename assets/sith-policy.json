@@ -6,7 +6,6 @@
     "master"
   ],
   "actual_branches": [
-    "AdvancedDemo",
     "FSM_COS",
     "FSM_NN",
     "IntegerSpeedTest",
@@ -14,12 +13,11 @@
     "development",
     "feature/ontology-paces",
     "master",
-    "work/minesweeper-homecoming",
     "work/minesweeper-playable-wpf"
   ],
-  "branch_count": 10,
+  "branch_count": 8,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-01T22:41:17Z",
-  "workflow_run": "https://github.com/TrentBest/SimpleDemos/actions/runs/46762323411",
-  "triggering_commit": "b771515999a920cc6422e044908d6f9ffac2aa1c"
+  "evaluated_at": "2026-12-03T02:38:04Z",
+  "workflow_run": "https://github.com/TrentBest/SimpleDemos/actions/runs/47020854283",
+  "triggering_commit": "8b979f8abca83db1fa094b232f63dfc860d2e7df"
 }
