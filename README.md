@@ -27,6 +27,8 @@
 
 **[Open the guided demonstration gallery](demonstrations/README.md)** — follow the progression from illustration, to actual FSM_API execution and replayable traces, to FSM_COS equivalence checks, advanced simulation, and measured stress workloads. Each stage states what its evidence does—and does not—establish.
 
+**[Static demonstration-gallery front door](site/index.html)** — preview the immersive, no-dependency gallery locally by opening `site/index.html` in a browser. It links each station to its owning source and evidence while distinguishing implemented proofs from work still in review. This is a content prototype; Pages deployment is not yet configured.
+
 **[New: Drone Construction living proof](projects/DroneConstruction/README.md)** — run the real deterministic construction simulation in CI, download the generated animated HTML artifact, and inspect the evidence and limits. This is a small real-snapshot showcase, not a claim of 100,000 construction agents or production GPU rendering.
 
 **[REST city-weather demonstration](docs/REST_CITY_WEATHER_DEMO.md)** — compare Visualize-only, Renderer + GUI textual, and combined paths over one free Open-Meteo REST response. The Visualize artifact is a CPU-side static SVG proof; the WPF host uses GUI.WPF for the textual tree.
