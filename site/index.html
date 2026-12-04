@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="The Singularity Workshop Demonstration Gallery: focused, reproducible proofs with explicit evidence and limits.">
+  <title>SimpleDemos | Demonstration Gallery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #eef4ff;
+      --muted: #9baac2;
+      --faint: #65758f;
+      --line: rgba(151, 177, 214, .18);
+      --panel: rgba(16, 27, 47, .82);
+      --panel-strong: rgba(20, 34, 57, .96);
+      --cyan: #78d9ef;
+      --gold: #f3c879;
+      --green: #8fe0b1;
+      --violet: #b9a4ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 12%, rgba(45, 105, 143, .22), transparent 38%),
+        radial-gradient(ellipse at 88% 82%, rgba(102, 72, 145, .19), transparent 35%),
+        linear-gradient(145deg, #080d18 0%, #0c1628 52%, #090f1d 100%);
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    .frame {
+      width: min(1600px, 100%);
+      height: 100svh;
+      min-height: 620px;
+      margin: 0 auto;
+      padding: clamp(16px, 2.2vw, 34px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: clamp(12px, 1.5vh, 20px);
+    }
+    .topline, .footer, .eyebrow, .meta, .station-top, .ledger-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .sigil {
+      width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid rgba(120,217,239,.55);
+      border-radius: 50%; display: grid; place-items: center; color: var(--cyan);
+      box-shadow: 0 0 26px rgba(120,217,239,.12), inset 0 0 18px rgba(120,217,239,.08);
+      font-size: 20px;
+    }
+    .brand-name { font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+    .brand-sub { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .topnav { display: flex; gap: 20px; color: var(--muted); font-size: 12px; }
+    .topnav a:hover, .text-link:hover { color: var(--cyan); }
+    .intro { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; gap: 24px; }
+    .kicker { color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; }
+    h1 { margin: 7px 0 7px; font-size: clamp(30px, 4vw, 56px); line-height: .98; letter-spacing: -.045em; }
+    .lead { max-width: 760px; margin: 0; color: var(--muted); font-size: clamp(13px, 1.15vw, 16px); }
+    .path {
+      justify-self: end; text-align: right; color: var(--faint); font-size: 10px;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .path strong { color: var(--ink); font-weight: 650; }
+    .content { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr); gap: 16px; }
+    .gallery {
+      min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .station {
+      position: relative; min-width: 0; overflow: hidden; padding: 15px 17px;
+      border: 1px solid var(--line); border-radius: 13px;
+      background: linear-gradient(135deg, rgba(21,37,61,.92), rgba(11,21,38,.78));
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .station::after {
+      content: ""; position: absolute; width: 120px; height: 120px; right: -55px; bottom: -70px;
+      border-radius: 50%; border: 1px solid rgba(120,217,239,.12);
+      box-shadow: 0 0 0 15px rgba(120,217,239,.025), 0 0 0 31px rgba(120,217,239,.02);
+      pointer-events: none;
+    }
+    .station:hover { border-color: rgba(120,217,239,.62); transform: translateY(-2px); background: var(--panel-strong); }
+    .station-top { justify-content: flex-start; gap: 9px; }
+    .index { color: var(--faint); font: 700 10px/1 ui-monospace, monospace; letter-spacing: .12em; }
+    .tag {
+      border: 1px solid rgba(120,217,239,.28); border-radius: 99px; padding: 3px 8px;
+      color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .tag.green { color: var(--green); border-color: rgba(143,224,177,.3); }
+    .tag.gold { color: var(--gold); border-color: rgba(243,200,121,.3); }
+    .tag.violet { color: var(--violet); border-color: rgba(185,164,255,.3); }
+    h2 { margin: 10px 0 5px; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.12; letter-spacing: -.02em; }
+    .station p { max-width: 52ch; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .station-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .text-link { color: var(--ink); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .station small { color: var(--faint); font-size: 9px; text-align: right; }
+    .ledger {
+      min-height: 0; border: 1px solid var(--line); border-radius: 15px; padding: 19px;
+      background: linear-gradient(160deg, rgba(20,34,57,.94), rgba(9,17,31,.92));
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .ledger-head { align-items: flex-start; }
+    .ledger h2 { margin: 4px 0 0; font-size: 20px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); margin-top: 6px; }
+    .rule { height: 1px; background: var(--line); }
+    .sequence { display: grid; gap: 12px; }
+    .step { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
+    .step-num {
+      width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%;
+      display: grid; place-items: center; color: var(--cyan); font: 700 10px ui-monospace, monospace;
+    }
+    .step strong { display: block; font-size: 12px; }
+    .step span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .evidence { margin-top: auto; padding: 13px; border: 1px solid rgba(143,224,177,.2); border-radius: 10px; background: rgba(35,88,69,.12); }
+    .evidence strong { display: block; color: var(--green); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .evidence p { margin: 6px 0 9px; color: var(--muted); font-size: 10px; }
+    .evidence a { color: var(--green); font-size: 10px; font-weight: 750; }
+    .boundary { color: var(--faint); font-size: 9px; line-height: 1.5; }
+    .footer { border-top: 1px solid var(--line); padding-top: 11px; color: var(--faint); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .footer strong { color: var(--muted); font-weight: 650; }
+    @media (max-height: 760px) {
+      .frame { gap: 10px; padding: 16px 22px; }
+      .station { padding: 11px 13px; }
+      .station p { font-size: 10px; }
+      .ledger { padding: 14px; gap: 10px; }
+      .sequence { gap: 8px; }
+    }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .frame { height: auto; min-height: 100svh; }
+      .content { grid-template-columns: 1fr; }
+      .gallery { grid-template-rows: none; grid-auto-rows: minmax(150px, auto); }
+      .ledger { min-height: 420px; }
+    }
+    @media (max-width: 560px) {
+      .topline { align-items: flex-start; }
+      .topnav { gap: 10px; flex-direction: column; text-align: right; }
+      .intro { grid-template-columns: 1fr; }
+      .path { justify-self: start; text-align: left; }
+      .gallery { grid-template-columns: 1fr; }
+      .footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <header class="topline">
+      <a class="brand" href="https://github.com/TrentBest" aria-label="The Singularity Workshop on GitHub">
+        <span class="sigil" aria-hidden="true">∿</span>
+        <span><span class="brand-name">THE SINGULARITY WORKSHOP</span><br><span class="brand-sub">SimpleDemos · Demonstration Gallery</span></span>
+      </a>
+      <nav class="topnav" aria-label="Workshop navigation">
+        <a href="https://github.com/TrentBest/WebPage">WORKSHOP FRONT DOOR ↗</a>
+        <a href="https://github.com/TrentBest/StoryBuilder">STORY ARCHIVE ↗</a>
+        <a href="https://github.com/TrentBest/SimpleDemos">SOURCE REPOSITORY ↗</a>
+      </nav>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="kicker">Observe · Run · Compare · Understand</div>
+        <h1 id="page-title">Build the experience.<br>Inspect the evidence.</h1>
+        <p class="lead">Small, focused demonstrations of real Workshop capabilities. Each station names the question, the observable proof, its limits, and the repository that owns the implementation.</p>
+      </div>
+      <div class="path">VISITOR PATH<br><strong>WebPage → StoryBuilder → This Gallery</strong><br>→ Owning source → Evidence → Return</div>
+    </section>
+
+    <section class="content" aria-label="Demonstration stations and evidence guide">
+      <div class="gallery">
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/fox-and-sheepdog.html">
+          <div>
+            <div class="station-top"><span class="index">01 / MODEL</span><span class="tag gold">Illustration</span></div>
+            <h2>The Fox &amp; the Sleeping Dog</h2>
+            <p>Explore state-driven behavior through a browser illustration. A visual explanation, deliberately separate from the C# runtime.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Explore the model ↗</span><small>Browser fixture</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos#export-a-trace-from-the-real-c-fsm">
+          <div>
+            <div class="station-top"><span class="index">02 / EXECUTION</span><span class="tag green">Trace</span></div>
+            <h2>Run the Real FSM</h2>
+            <p>Execute the C# sample against FSM_API and export bounded frame observations for replay and inspection.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Run &amp; inspect ↗</span><small>Source + trace recipe</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/FSM_COS_STRESS_BENCHMARK.md">
+          <div>
+            <div class="station-top"><span class="index">03 / COMPOSITION</span><span class="tag green">Equivalence</span></div>
+            <h2>Direct vs. FSM_COS</h2>
+            <p>Compare direct and composed execution using bounded, deterministic traces. Matching observations are scoped to tested scenarios.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Inspect the contract ↗</span><small>CI comparison + limits</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/actions/runs/40218426226">
+          <div>
+            <div class="station-top"><span class="index">04 / SIMULATION</span><span class="tag green">Build + artifact</span></div>
+            <h2>Drone Construction</h2>
+            <p>Watch a deterministic multi-agent construction run replayed from captured snapshots, with a separate Renderer → Visualize → GUI.SVG proof.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Open verified run ↗</span><small>Downloadable artifacts</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/REST_CITY_WEATHER_DEMO.md">
+          <div>
+            <div class="station-top"><span class="index">05 / PRESENTATION</span><span class="tag">Three paths</span></div>
+            <h2>One Snapshot, Three Views</h2>
+            <p>Follow one weather response through Visualize, Renderer + GUI, and a combined presentation path. CI uses a deterministic offline fixture.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Inspect the paths ↗</span><small>Adapter proof</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/pull/12">
+          <div>
+            <div class="station-top"><span class="index">06 / INTERACTION</span><span class="tag violet">In review</span></div>
+            <h2>Minesweeper: One Domain, Many Hosts</h2>
+            <p>A deterministic, host-independent game model with a proposed native WPF manifestation. The WPF work remains in its open pull request.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Inspect the WPF proposal ↗</span><small>PR #12 · not merged</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/pull/2">
+          <div>
+            <div class="station-top"><span class="index">07 / ONTOLOGY</span><span class="tag violet">In review</span></div>
+            <h2>Semantic Bundle Resolution</h2>
+            <p>Explore the boundary between readable bundle keys, semantic addresses, physical artifacts, integrity checks, and compiled materialization.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Inspect the proposal ↗</span><small>PR #2 · not merged</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/demonstrations/02-ciai-live-run.md">
+          <div>
+            <div class="station-top"><span class="index">08 / GOVERNANCE</span><span class="tag green">Read-only proof</span></div>
+            <h2>CiAi: Observe a Live Run</h2>
+            <p>A cross-repository Actions demonstration that observes provider run evidence. It does not claim autonomous decisions or arbitrary execution.</p>
+          </div>
+          <div class="station-foot"><span class="text-link">Inspect the evidence path ↗</span><small>Provider observation</small></div>
+        </a>
+      </div>
+
+      <aside class="ledger" aria-labelledby="ledger-title">
+        <div class="ledger-head">
+          <div><div class="kicker">How to read a station</div><h2 id="ledger-title">The evidence sequence</h2></div>
+          <span class="live-dot" aria-label="Static gallery"></span>
+        </div>
+        <div class="rule"></div>
+        <div class="sequence">
+          <div class="step"><span class="step-num">1</span><div><strong>Question</strong><span>What capability or behavior is being examined?</span></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Model</strong><span>What rules, inputs, and boundaries define it?</span></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Run / Observe</strong><span>Which command, fixture, or provider execution produced the observation?</span></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Evidence</strong><span>Build, trace, equivalence check, or measured workload?</span></div></div>
+          <div class="step"><span class="step-num">5</span><div><strong>Limits</strong><span>What does this result explicitly not establish?</span></div></div>
+          <div class="step"><span class="step-num">6</span><div><strong>Owning repository</strong><span>Where do implementation and tests have authority?</span></div></div>
+        </div>
+        <div class="evidence">
+          <strong>Current source validation</strong>
+          <p>The development revision has a successful SimpleDemos CI run and a separate successful CiAi live-run observation. Branch-policy validation is currently red because the repository still has extra branches.</p>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/44966870301">SimpleDemos CI · run 44966870301 ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/44966870237">CiAi live run · run 44966870237 ↗</a>
+        </div>
+        <p class="boundary">This is a static gallery prototype. It does not host WPF Minesweeper, live simulation servers, or production runtime behavior. The Pages deployment workflow is intentionally not installed until the CiAi Pages host/evidence contract is verified.</p>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span><strong>SIMPLEDEMOS</strong> · DEMONSTRATION GALLERY · SOURCE: DEVELOPMENT</span>
+      <span>Illustration ≠ execution · Build ≠ deployment · Verification ≠ authority</span>
+    </footer>
+  </main>
+</body>
+</html>
