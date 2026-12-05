@@ -262,10 +262,11 @@
           <div class="step"><span class="step-num">6</span><div><strong>Owning repository</strong><span>Where do implementation and tests have authority?</span></div></div>
         </div>
         <div class="evidence">
-          <strong>Latest verified baseline</strong>
-          <p>Before this gallery prototype was committed, SimpleDemos CI and the separate CiAi live-run observation both passed on the then-current development revision. This new gallery commit has not run CI yet. Branch-policy validation is red because extra branches remain.</p>
-          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/44966870301">SimpleDemos CI · run 44966870301 ↗</a><br>
-          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/44966870237">CiAi live run · run 44966870237 ↗</a>
+          <strong>Latest verified evidence</strong>
+          <p>The gallery source validator now passes in GitHub Actions, and the CiAi live-run observer also completed successfully on the same development push. This proves source structure and provider observation only—not Pages artifact publication or deployment. Sith Policy remains red because six branches exist; exactly development and master are required.</p>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700308">Gallery validation · run 47466700308 ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700177">CiAi live run · run 47466700177 ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700057">Sith Policy · run 47466700057 (red) ↗</a>
         </div>
         <p class="boundary">This is a static gallery prototype. It does not host WPF Minesweeper, live simulation servers, or production runtime behavior. The Pages deployment workflow is intentionally not installed until the CiAi Pages host/evidence contract is verified.</p>
       </aside>
