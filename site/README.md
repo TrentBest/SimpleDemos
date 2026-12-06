@@ -16,4 +16,4 @@ The validator checks the entry point, required visitor/evidence language, statio
 
 ## Publication boundary
 
-This is site content only. No Pages workflow or deployment has been installed. Consumer workflow migration remains gated on CiAi's verified Pages host/evidence capability and coordinated review. The gallery must not be mistaken for a hosted WPF, live simulation, or production runtime.
+This is site content only. The `SimpleDemos Pages` Actions workflow assembles and validates a provenance-stamped artifact on `development` pushes and pull requests. Deployment is a separate manual-dispatch action requiring `deploy=true` on `development`, and delegates the final deployment step to CiAi's reusable Pages workflow pinned to an immutable commit. Ordinary pushes and pull requests never deploy. The gallery must not be mistaken for a hosted WPF, live simulation, or production runtime.
