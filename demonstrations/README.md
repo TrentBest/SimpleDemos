@@ -14,7 +14,7 @@ Explore the fox, sleeping dog, and behavior parameters in the browser. This is a
 
 ## 2. Run the real FSM_API sample
 
-From the repository root, with the .NET 8 SDK installed:
+From the repository root, with the .NET 10 SDK installed:
 
 ```powershell
 dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release
