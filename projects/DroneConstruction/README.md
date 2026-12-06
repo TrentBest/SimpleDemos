@@ -20,7 +20,7 @@ The [verified workflow run](https://github.com/TrentBest/SimpleDemos/actions/run
 
 ## Reproduce locally
 
-Requires the .NET 8 SDK. Clone [TheSingularityWorkshop.Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) and run from its repository root:
+Requires the .NET 10 SDK (the repository's pinned SDK line). Clone [TheSingularityWorkshop.Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) and run from its repository root:
 
 ```sh
 dotnet run --project samples/DroneConstructionShowcase/DroneConstructionShowcase.csproj --configuration Release -- ./artifacts/drone-construction-showcase.html
