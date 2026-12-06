@@ -70,7 +70,7 @@ jobs:
               "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
           }
           Path("_site/build.json").write_text(
-              json.dumps(record, indent=2) + "\\n",
+              json.dumps(record, indent=2) + "\n",
               encoding="utf-8",
           )
           PY
