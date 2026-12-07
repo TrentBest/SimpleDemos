@@ -43,7 +43,7 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 - **Fox and Sleeping Dog:** browser illustration of state-driven behavior, not the C# FSM runtime.
 - **Real FSM execution:** points to the C# sample and trace recipe; execution must be performed through the documented command/workflow.
 - **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
-- **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration.
+- **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration. Each showcase job carries a source-provenance sidecar with exact resolved SHAs for the checked-out repositories; the requested `development` ref alone is not an immutable reproduction identity.
 - **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
 - **Minesweeper and Semantic Bundle Resolution:** the gallery identifies open proposals as proposals; it does not imply they have been merged.
 - **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
