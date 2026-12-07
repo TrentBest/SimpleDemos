@@ -70,7 +70,7 @@ A link between destinations is navigation, not proof of a package dependency or 
 
 ## Coordination references
 
-- [StoryBuilder ecosystem narrative charter](https://github.com/TrentBest/StoryBuilder/blob/feature/surps-storybuilder-pages/docs/ECOSYSTEM_NARRATIVE_CHARTER.md)
-- [StoryBuilder Pages experience contract](https://github.com/TrentBest/StoryBuilder/blob/feature/surps-storybuilder-pages/docs/PAGES_EXPERIENCE.md)
+- [StoryBuilder ecosystem narrative charter](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md)
+- [StoryBuilder Pages experience contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
 - [StoryBuilder repository experience roster](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
 - [SimpleDemos Pages workflow](../.github/workflows/pages.yml)
