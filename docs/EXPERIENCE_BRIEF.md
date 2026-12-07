@@ -22,6 +22,7 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 
 ## What exists now
 
+- A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
 - An eight-station, responsive static gallery at `site/index.html`.
 - A no-network structural validator at `tools/validate-pages.py`.
 - A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the artifact, and uploads it.
@@ -59,7 +60,8 @@ A link between destinations is navigation, not proof of a package dependency or 
 
 ## Experience acceptance
 
-- The first screen communicates identity, purpose, status, and a path into the demonstrations.
+- The first screen opens with the Gauntlet identity and a silent, skippable threshold; the gallery then communicates purpose, status, and a path into the demonstrations.
+- The arrival has explicit Enter, Skip, and Replay controls; it never autoplays sound or traps the visitor behind a timed sequence.
 - Every station has a named subject, evidence destination, and honest classification.
 - The gallery works without audio and supports keyboard focus, responsive layouts, and reduced motion.
 - The generated artifact contains a valid provenance record; the served page can expose its exact source SHA and run.
