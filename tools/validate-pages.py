@@ -93,6 +93,8 @@ def main() -> int:
         failures.append("artifact provenance must be surfaced from the generated build.json record")
     if 'id="artifact-run-link"' not in source:
         failures.append("artifact run link must resolve from the generated provenance record")
+    if 'id="arrival-provenance"' not in source:
+        failures.append("arrival must expose the artifact identity when available")
     for control in ('id="enter-gauntlet"', 'id="skip-arrival"', 'id="replay-arrival"'):
         if control not in source:
             failures.append(f"arrival experience control is missing: {control}")
