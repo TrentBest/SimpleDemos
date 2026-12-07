@@ -44,6 +44,24 @@ jobs:
           set -euo pipefail
           dotnet run --project ExperiencesSource/samples/DroneConstructionShowcase/DroneConstructionShowcase.csproj --configuration Release -- ./artifacts/drone-construction-showcase.html
 
+      - name: Record exact simulation source revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ./artifacts
+          {
+            echo "schema=drone-construction.source-provenance.v1"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_attempt=${GITHUB_RUN_ATTEMPT}"
+            echo "simpledemos.repository=TrentBest/SimpleDemos"
+            echo "simpledemos.ref=${GITHUB_REF}"
+            echo "simpledemos.sha=$(git rev-parse HEAD)"
+            echo "experiences.repository=TrentBest/TheSingularityWorkshop.Experiences"
+            echo "experiences.requested_ref=development"
+            echo "experiences.sha=$(git -C ExperiencesSource rev-parse HEAD)"
+            echo "dotnet_sdk=$(dotnet --version)"
+          } > ./artifacts/source-provenance.txt
+
       - name: Verify generated browser artifact
         shell: bash
         run: |
@@ -59,7 +77,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: drone-construction-browser-showcase
-          path: ./artifacts/drone-construction-showcase.html
+          path: |
+            ./artifacts/drone-construction-showcase.html
+            ./artifacts/source-provenance.txt
           if-no-files-found: error
           retention-days: 14
 
@@ -129,6 +149,32 @@ jobs:
           grep -q "observerSequence=1" ./artifacts/drone-construction-frame.manifest.txt
           cat ./artifacts/drone-construction-frame.manifest.txt
 
+      - name: Record exact presentation source revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "schema=drone-construction.source-provenance.v1"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_attempt=${GITHUB_RUN_ATTEMPT}"
+            echo "simpledemos.repository=TrentBest/SimpleDemos"
+            echo "simpledemos.ref=${GITHUB_REF}"
+            echo "simpledemos.sha=$(git rev-parse HEAD)"
+            echo "visualize.repository=TrentBest/TheSingularityWorkshop.Visualize"
+            echo "visualize.requested_ref=development"
+            echo "visualize.sha=$(git -C VisualizeSource rev-parse HEAD)"
+            echo "experiences.repository=TrentBest/TheSingularityWorkshop.Experiences"
+            echo "experiences.requested_ref=development"
+            echo "experiences.sha=$(git -C VisualizeSource/ExperiencesSource rev-parse HEAD)"
+            echo "renderer.repository=TrentBest/TheSingularityWorkshop.Renderer"
+            echo "renderer.requested_ref=development"
+            echo "renderer.sha=$(git -C VisualizeSource/integrations/RendererAdapter/RendererSource rev-parse HEAD)"
+            echo "gui.repository=TrentBest/TheSingularityWorkshop.GUI"
+            echo "gui.requested_ref=development"
+            echo "gui.sha=$(git -C VisualizeSource/integrations/GuiSvg/GuiSource rev-parse HEAD)"
+            echo "dotnet_sdk=$(dotnet --version)"
+          } > ./artifacts/source-provenance.txt
+
       - name: Upload Renderer-to-GUI.SVG evidence
         uses: actions/upload-artifact@v7
         with:
@@ -136,5 +182,6 @@ jobs:
           path: |
             ./artifacts/drone-construction-frame.svg
             ./artifacts/drone-construction-frame.manifest.txt
+            ./artifacts/source-provenance.txt
           if-no-files-found: error
           retention-days: 14
