@@ -1,0 +1,74 @@
+# SimpleDemos Experience Brief
+
+**Experience:** The Gauntlet — Demonstration Gallery  
+**Owner:** SimpleDemos  
+**Narrative coordinator:** StoryBuilder  
+**Branch:** `development`  
+**Role:** Workshop proving grounds: a visitor can inspect bounded demonstrations, follow each claim to its owning source, and distinguish illustration, execution, comparison, and provider evidence.
+
+## Promise
+
+Enter the proving grounds. Each station presents a focused question about a Workshop capability, points to the implementation or evidence that owns the answer, and states what the observation does—and does not—prove.
+
+SimpleDemos is an evidence gallery, not a replacement for the domain repositories and not a claim that every station is a hosted interactive runtime.
+
+## Visitor journey
+
+1. **Threshold — arrive at the Gauntlet.** The Workshop identity and gallery purpose are immediately visible, with routes back to WebPage and StoryBuilder.
+2. **Choose a station.** The current gallery groups examples around state behavior, execution, composition, simulation, presentation, interaction, ontology, and governance.
+3. **Inspect the proof.** Follow the station to source, deterministic fixtures, reproducible commands, pull requests, or exact Actions runs.
+4. **Read the boundary.** Distinguish browser illustration from C# execution; source comparison from general equivalence; artifact build from deployment; and navigation from integration.
+5. **Passage to the owner.** Continue to the repository that owns the implementation, then return through the Workshop's shared navigation.
+
+## What exists now
+
+- An eight-station, responsive static gallery at `site/index.html`.
+- A no-network structural validator at `tools/validate-pages.py`.
+- A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the artifact, and uploads it.
+- A small provenance reader in the gallery that obtains the exact `build.json` record when served from Pages and links to the artifact-producing Actions run.
+- A separate, explicit manual deployment gate: only a `workflow_dispatch` on `development` with `deploy=true` invokes the pinned CiAi reusable deployment workflow.
+
+## Evidence vocabulary
+
+| Status | Meaning in this experience |
+|---|---|
+| Implemented | The gallery, validator, provenance record generation/consumption, and gated artifact workflow exist in the identified source revision. |
+| Partial | The eight stations link to a mixture of reproducible source/CI evidence, explanatory documents, and proposals; they are not eight embedded live applications. |
+| Unverified | Public Pages availability, browser acceptance on the deployed host, and every linked destination's current availability must be checked separately. |
+| Not claimed | A successful Pages artifact build does not prove domain feature completeness, live integration, package publication, or deployment. |
+
+## Station boundaries
+
+- **Fox and Sleeping Dog:** browser illustration of state-driven behavior, not the C# FSM runtime.
+- **Real FSM execution:** points to the C# sample and trace recipe; execution must be performed through the documented command/workflow.
+- **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
+- **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration.
+- **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
+- **Minesweeper and Semantic Bundle Resolution:** the gallery identifies open proposals as proposals; it does not imply they have been merged.
+- **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
+
+## Ecosystem placement
+
+- **WebPage** is the Workshop front door.
+- **StoryBuilder** is the Archive and coordinates the shared visitor route and narrative vocabulary.
+- **SimpleDemos / The Gauntlet** is the proving ground: inspectable examples and evidence.
+- **CiAi** owns evidence-led workflow governance and the reusable Pages deployment step.
+- Each domain repository remains authoritative for its implementation, tests, package state, and technical claims.
+
+A link between destinations is navigation, not proof of a package dependency or runtime integration.
+
+## Experience acceptance
+
+- The first screen communicates identity, purpose, status, and a path into the demonstrations.
+- Every station has a named subject, evidence destination, and honest classification.
+- The gallery works without audio and supports keyboard focus, responsive layouts, and reduced motion.
+- The generated artifact contains a valid provenance record; the served page can expose its exact source SHA and run.
+- The validator rejects missing provenance wiring, stale hard-coded evidence identifiers, missing stations, and non-HTTPS external destinations. The one local `build.json` link is explicitly allowed.
+- The publication gate remains separate from build validation and requires explicit manual authorization.
+
+## Coordination references
+
+- [StoryBuilder ecosystem narrative charter](https://github.com/TrentBest/StoryBuilder/blob/feature/surps-storybuilder-pages/docs/ECOSYSTEM_NARRATIVE_CHARTER.md)
+- [StoryBuilder Pages experience contract](https://github.com/TrentBest/StoryBuilder/blob/feature/surps-storybuilder-pages/docs/PAGES_EXPERIENCE.md)
+- [StoryBuilder repository experience roster](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
+- [SimpleDemos Pages workflow](../.github/workflows/pages.yml)
