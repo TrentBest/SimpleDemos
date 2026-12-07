@@ -262,13 +262,14 @@
           <div class="step"><span class="step-num">6</span><div><strong>Owning repository</strong><span>Where do implementation and tests have authority?</span></div></div>
         </div>
         <div class="evidence">
-          <strong>Latest verified evidence</strong>
-          <p>The gallery source validator now passes in GitHub Actions, and the CiAi live-run observer also completed successfully on the same development push. This proves source structure and provider observation only—not Pages artifact publication or deployment. Sith Policy remains red because six branches exist; exactly development and master are required.</p>
-          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700308">Gallery validation · run 47466700308 ↗</a><br>
-          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700177">CiAi live run · run 47466700177 ↗</a><br>
-          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47466700057">Sith Policy · run 47466700057 (red) ↗</a>
+          <strong>Artifact provenance</strong>
+          <p id="build-provenance" aria-live="polite">This gallery's exact source revision and artifact-producing Actions run are recorded in <a href="build.json">build.json</a>. A successful artifact build is not a deployment.</p>
+          <a id="artifact-run-link" href="https://github.com/TrentBest/SimpleDemos/actions/runs/47700807340">Pages artifact build · run 3 · verified ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47700807143">Gallery validation · run 8 · passed ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47700806950">CiAi live-run observer · run 156 · passed ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47700807023">Sith Policy · run 85 · failed (four extra branches) ↗</a>
         </div>
-        <p class="boundary">This is a static gallery prototype. It does not host WPF Minesweeper, live simulation servers, or production runtime behavior. The Pages deployment workflow is intentionally not installed until the CiAi Pages host/evidence contract is verified.</p>
+        <p class="boundary">This is a static gallery experience, not a hosted runtime for WPF Minesweeper or live simulation servers. The Pages artifact build and validation now work; publication remains a separate, explicit manual dispatch on development with deploy=true through the pinned CiAi workflow. No deployment has been initiated.</p>
       </aside>
     </section>
 
@@ -277,5 +278,26 @@
       <span>Illustration ≠ execution · Build ≠ deployment · Verification ≠ authority</span>
     </footer>
   </main>
+  <script>
+    // Read provenance from this exact Pages artifact; never infer product readiness from a green build.
+    (async () => {
+      const provenance = document.getElementById("build-provenance");
+      const runLink = document.getElementById("artifact-run-link");
+      try {
+        const response = await fetch("build.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("provenance unavailable");
+        const build = await response.json();
+        if (build.schema !== "simpledemos.pages-build.v1" || !build.source_sha || !build.run_url) {
+          throw new Error("provenance schema mismatch");
+        }
+        const revision = build.source_sha.slice(0, 12);
+        provenance.textContent = `Artifact built from ${build.source_ref} at ${revision} (run ${build.run_id}, attempt ${build.run_attempt}).`;
+        runLink.href = build.run_url;
+        runLink.textContent = `Pages artifact build · run ${build.run_id} · source ${revision} ↗`;
+      } catch {
+        provenance.textContent = "Build provenance is available in build.json when this artifact is served by Pages; local-file previews may not permit fetching it.";
+      }
+    })();
+  </script>
 </body>
 </html>
