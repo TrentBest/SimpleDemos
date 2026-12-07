@@ -9,13 +9,14 @@
 3. Under **Artifacts**, download `drone-construction-browser-showcase` for the animated simulation replay and `drone-construction-renderer-gui-svg-proof` for the downstream frame and provenance manifest.
 4. Extract the HTML file and open it in a modern browser.
 
-The [showcase workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) contains the build and presentation-proof runs. Each job now uploads a `source-provenance.txt` sidecar that records the exact resolved commit SHA for every checked-out repository, the requested ref, the workflow run/attempt, and the .NET SDK version. The HTML page is generated from captured simulation snapshots; it is not a prerecorded storyboard. The second artifact is a real CPU/SVG presentation proof with stable entity IDs and run/tick/observer-sequence provenance. The provenance sidecar lets a reader reproduce the same source set rather than silently rebuilding against whatever `development` points to later.
+The [showcase workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) contains the build and presentation-proof runs. Each job now uploads a `source-provenance.txt` sidecar that records the exact resolved commit SHA for every checked-out repository, the requested ref, the workflow run/attempt, and the .NET SDK version. The HTML page is generated from captured simulation snapshots; it is not a prerecorded storyboard. The second artifact is a real CPU/SVG presentation proof: one authoritative drone is rendered individually, two further agents are represented by bounded aggregate glyphs, and three separately identified scenario overlays illustrate proposed corridor/protected-volume concepts. Its manifest records the selected entity ID, aggregate IDs and member IDs, draw counts, observer sequence, and run/tick provenance. The overlays are explicitly labeled as illustrative fixtures, not authoritative simulation state. The provenance sidecar lets a reader reproduce the same source set rather than silently rebuilding against whatever `development` points to later.
 
 ## What this small run demonstrates
 
 - Three construction agents share a finite block supply.
 - The simulation advances in discrete ticks and places three required blocks.
 - Captured snapshots are projected into an isometric SVG view and replayed in the browser.
+- The separate renderer proof preserves one selected drone as an individual entity and represents the remaining two agents as two aggregate glyphs; three scenario overlays are presentation fixtures, not simulation outputs.
 - The run is bounded and deterministic, making it suitable as an inspectable first proof.
 
 ## Reproduce locally
@@ -29,7 +30,7 @@ git checkout <experiences.sha from source-provenance.txt>
 dotnet run --project samples/DroneConstructionShowcase/DroneConstructionShowcase.csproj --configuration Release -- ./artifacts/drone-construction-showcase.html
 ```
 
-Open `artifacts/drone-construction-showcase.html` in your browser. The presentation-proof sidecar records the exact Visualize, Experiences, Renderer, and GUI commits needed to reproduce that separate frame pipeline.
+Open `artifacts/drone-construction-showcase.html` in your browser. The presentation-proof sidecar records exact SHAs for Visualize, Experiences, Renderer, GUI, FSM_API, ProtocolAi, and MicroBundleDomain, plus the SimpleDemos revision and .NET SDK. Those source repositories are required because the proof builds the integrated source-mode dependency graph.
 
 ## Architecture and limits
 
