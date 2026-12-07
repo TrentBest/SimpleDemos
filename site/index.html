@@ -148,6 +148,7 @@
     .arrival-sequence { display: flex; justify-content: center; gap: clamp(12px, 3vw, 36px); margin: 38px 0; }
     .arrival-beat { min-width: 120px; padding: 12px 18px; border-top: 1px solid rgba(120,217,239,.35); color: var(--ink); font: 750 10px ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
     .arrival-beat span { display: block; margin-bottom: 7px; color: var(--faint); font-size: 9px; }
+    .arrival-proof { margin: -16px auto 22px; color: var(--faint); font: 10px ui-monospace, monospace; letter-spacing: .04em; }
     .arrival-actions { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
     .arrival-actions button, .arrival-replay {
       border: 1px solid rgba(120,217,239,.55); border-radius: 99px; padding: 13px 22px;
@@ -202,6 +203,7 @@
         <div class="arrival-beat"><span>02</span>Trace</div>
         <div class="arrival-beat"><span>03</span>Challenge</div>
       </div>
+      <p class="arrival-proof" id="arrival-provenance">Build identity is recorded in the artifact. Build and deployment are separate proofs.</p>
       <div class="arrival-actions">
         <button id="enter-gauntlet" type="button">Enter the proving grounds</button>
         <button class="arrival-skip" id="skip-arrival" type="button">Skip introduction</button>
@@ -389,11 +391,15 @@
           throw new Error("provenance schema mismatch");
         }
         const revision = build.source_sha.slice(0, 12);
-        provenance.textContent = `Artifact built from ${build.source_ref} at ${revision} (run ${build.run_id}, attempt ${build.run_attempt}).`;
+        const identity = `Artifact: ${build.source_ref} · ${revision} · Actions run ${build.run_id} (attempt ${build.run_attempt})`;
+        provenance.textContent = identity;
+        document.getElementById("arrival-provenance").textContent = identity + " · Build identity verified; publication is a separate gate.";
         runLink.href = build.run_url;
         runLink.textContent = `Pages artifact build · run ${build.run_id} · source ${revision} ↗`;
       } catch {
-        provenance.textContent = "Build provenance is available in build.json when this artifact is served by Pages; local-file previews may not permit fetching it.";
+        const fallback = "Build provenance is available in build.json when this artifact is served by Pages; local-file previews may not permit fetching it.";
+        provenance.textContent = fallback;
+        document.getElementById("arrival-provenance").textContent = "Artifact identity is unavailable in this preview. Build and deployment remain separate proofs.";
       }
     })();
   </script>
