@@ -192,7 +192,7 @@
   </style>
 </head>
 <body>
-  <section class="arrival" id="arrival" role="dialog" aria-modal="true" aria-labelledby="arrival-title" aria-describedby="arrival-description">
+  <section class="arrival" id="arrival" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title" aria-describedby="arrival-description">
     <div class="arrival-panel">
       <div class="arrival-kicker">The Singularity Workshop · Proving Grounds</div>
       <h1 class="arrival-title" id="arrival-title">THE<br>GAUNTLET</h1>
@@ -218,7 +218,7 @@
         <a href="https://github.com/TrentBest/WebPage">WORKSHOP FRONT DOOR ↗</a>
         <a href="https://github.com/TrentBest/StoryBuilder">STORY ARCHIVE ↗</a>
         <a href="https://github.com/TrentBest/SimpleDemos">SOURCE REPOSITORY ↗</a>
-        <button class="arrival-replay" id="replay-arrival" type="button">REPLAY ARRIVAL</button>
+        <button class="arrival-replay" id="replay-arrival" type="button" hidden>REPLAY ARRIVAL</button>
       </nav>
     </header>
 
@@ -349,6 +349,7 @@
         replay.focus();
       };
       const open = () => {
+        replay.hidden = false;
         panel.hidden = false;
         enter.focus();
       };
