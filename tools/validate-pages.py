@@ -23,6 +23,14 @@ REQUIRED_TEXT = (
     "simpledemos.pages-build.v1",
     "source_sha",
     "run_url",
+    "THE<br>GAUNTLET",
+    "Observe",
+    "Trace",
+    "Challenge",
+    "Skip introduction",
+    "Replay arrival",
+    "prefers-reduced-motion",
+    'aria-modal="true"',
 )
 
 
@@ -85,6 +93,9 @@ def main() -> int:
         failures.append("artifact provenance must be surfaced from the generated build.json record")
     if 'id="artifact-run-link"' not in source:
         failures.append("artifact run link must resolve from the generated provenance record")
+    for control in ('id="enter-gauntlet"', 'id="skip-arrival"', 'id="replay-arrival"'):
+        if control not in source:
+            failures.append(f"arrival experience control is missing: {control}")
     for stale in ("47466700308", "47466700177", "47466700057", "deployment workflow is intentionally not installed"):
         if stale.casefold() in source.casefold():
             failures.append(f"stale evidence or deployment claim remains in gallery: {stale}")
