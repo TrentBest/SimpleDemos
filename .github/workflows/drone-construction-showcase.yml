@@ -96,6 +96,27 @@ jobs:
           ref: development
           path: VisualizeSource
 
+      - name: Checkout FSM_API source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: VisualizeSource/FSM_API
+
+      - name: Checkout ProtocolAi source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.ProtocolAi
+          ref: development
+          path: VisualizeSource/TheSingularityWorkshop.ProtocolAi
+
+      - name: Checkout MicroBundleDomain source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: VisualizeSource/TheSingularityWorkshop.MicroBundleDomain
+
       - name: Checkout authoritative Experiences simulation
         uses: actions/checkout@v7
         with:
@@ -125,16 +146,22 @@ jobs:
       - name: Restore real snapshot-to-Renderer-to-Visualize proof
         env:
           WorkshopGuiSvgProjectPath: GuiSource/src/SVG/TheSingularityWorkshop.GUI.SVG.csproj
+          WorkshopSourceRoot: ${{ github.workspace }}/VisualizeSource
+          WorkshopUseRepositorySources: true
         run: dotnet restore VisualizeSource/integrations/RendererAdapter/DroneConstructionProof/DroneConstructionFrameProof.csproj
 
       - name: Build cross-repository presentation proof
         env:
           WorkshopGuiSvgProjectPath: GuiSource/src/SVG/TheSingularityWorkshop.GUI.SVG.csproj
+          WorkshopSourceRoot: ${{ github.workspace }}/VisualizeSource
+          WorkshopUseRepositorySources: true
         run: dotnet build VisualizeSource/integrations/RendererAdapter/DroneConstructionProof/DroneConstructionFrameProof.csproj --configuration Release --no-restore
 
       - name: Generate SVG from an actual committed construction snapshot
         env:
           WorkshopGuiSvgProjectPath: GuiSource/src/SVG/TheSingularityWorkshop.GUI.SVG.csproj
+          WorkshopSourceRoot: ${{ github.workspace }}/VisualizeSource
+          WorkshopUseRepositorySources: true
         run: dotnet run --project VisualizeSource/integrations/RendererAdapter/DroneConstructionProof/DroneConstructionFrameProof.csproj --configuration Release --no-build -- ./artifacts/drone-construction-frame.svg
 
       - name: Verify frame and provenance manifest
@@ -172,6 +199,15 @@ jobs:
             echo "gui.repository=TrentBest/TheSingularityWorkshop.GUI"
             echo "gui.requested_ref=development"
             echo "gui.sha=$(git -C VisualizeSource/integrations/GuiSvg/GuiSource rev-parse HEAD)"
+            echo "fsm_api.repository=TrentBest/FSM_API"
+            echo "fsm_api.requested_ref=development"
+            echo "fsm_api.sha=$(git -C VisualizeSource/FSM_API rev-parse HEAD)"
+            echo "protocol_ai.repository=TrentBest/TheSingularityWorkshop.ProtocolAi"
+            echo "protocol_ai.requested_ref=development"
+            echo "protocol_ai.sha=$(git -C VisualizeSource/TheSingularityWorkshop.ProtocolAi rev-parse HEAD)"
+            echo "microbundle_domain.repository=TrentBest/TheSingularityWorkshop.MicroBundleDomain"
+            echo "microbundle_domain.requested_ref=development"
+            echo "microbundle_domain.sha=$(git -C VisualizeSource/TheSingularityWorkshop.MicroBundleDomain rev-parse HEAD)"
             echo "dotnet_sdk=$(dotnet --version)"
           } > ./artifacts/source-provenance.txt
 
