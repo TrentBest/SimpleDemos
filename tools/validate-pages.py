@@ -74,8 +74,8 @@ def main() -> int:
     if not parser.links:
         failures.append("no navigation links found")
     for link in parser.links:
-        if not link.startswith("https://"):
-            failures.append(f"navigation target is not an explicit HTTPS URL: {link}")
+        if not link.startswith("https://") and link != "build.json":
+            failures.append(f"navigation target is not an explicit HTTPS URL or known local artifact asset: {link}")
 
     for phrase in REQUIRED_TEXT:
         if phrase.casefold() not in source.casefold():
