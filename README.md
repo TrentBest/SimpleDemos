@@ -29,6 +29,8 @@
 
 **[Static demonstration-gallery front door](site/index.html)** — preview the immersive, no-dependency gallery locally by opening `site/index.html` in a browser. It links each station to its owning source and evidence while distinguishing implemented proofs from work still in review. This is the static Pages experience source. GitHub Actions builds and validates a provenance-stamped Pages artifact on development changes; publication is gated behind a manual workflow dispatch with `deploy=true` through CiAi.
 
+**[SimpleDemos / The Gauntlet experience brief](docs/EXPERIENCE_BRIEF.md)** — the StoryBuilder handoff describing the visitor journey, station boundaries, evidence vocabulary, ecosystem placement, and acceptance contract.
+
 **[New: Drone Construction living proof](projects/DroneConstruction/README.md)** — run the real deterministic construction simulation in CI, download the generated animated HTML artifact, and inspect the evidence and limits. This is a small real-snapshot showcase, not a claim of 100,000 construction agents or production GPU rendering.
 
 **[REST city-weather demonstration](docs/REST_CITY_WEATHER_DEMO.md)** — compare Visualize-only, Renderer + GUI textual, and combined paths over one free Open-Meteo REST response. The Visualize artifact is a CPU-side static SVG proof; the WPF host uses GUI.WPF for the textual tree.
