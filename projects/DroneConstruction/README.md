@@ -9,7 +9,7 @@
 3. Under **Artifacts**, download `drone-construction-browser-showcase` for the animated simulation replay and `drone-construction-renderer-gui-svg-proof` for the downstream frame and provenance manifest.
 4. Extract the HTML file and open it in a modern browser.
 
-The [verified workflow run](https://github.com/TrentBest/SimpleDemos/actions/runs/40218426226) checks out the current `development` source of Experiences, Visualize, Renderer, and GUI; runs the real `ConstructionSimulation`; verifies the generated HTML; then builds and runs Visualize's existing Drone Construction proof against that same source set. Both jobs passed and uploaded artifacts. The HTML page is generated from captured simulation snapshots; it is not a prerecorded storyboard. The second artifact is a real CPU/SVG presentation proof with stable entity IDs and run/tick/observer-sequence provenance.
+The [showcase workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) contains the build and presentation-proof runs. Each job now uploads a `source-provenance.txt` sidecar that records the exact resolved commit SHA for every checked-out repository, the requested ref, the workflow run/attempt, and the .NET SDK version. The HTML page is generated from captured simulation snapshots; it is not a prerecorded storyboard. The second artifact is a real CPU/SVG presentation proof with stable entity IDs and run/tick/observer-sequence provenance. The provenance sidecar lets a reader reproduce the same source set rather than silently rebuilding against whatever `development` points to later.
 
 ## What this small run demonstrates
 
@@ -40,7 +40,7 @@ This is **not** evidence of 100,000 construction agents, starvation-free routing
 
 ## Evidence
 
-- [Passing cross-repository build + both downloadable artifacts](https://github.com/TrentBest/SimpleDemos/actions/runs/40218426226) — browser replay and Renderer → Visualize → GUI.SVG frame/manifest.
+- [Cross-repository build and artifact history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) — browser replay, Renderer → Visualize → GUI.SVG frame/manifest, and exact-source provenance sidecars.
 
 - [Experiences implementation and gallery](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/experiences/DroneConstruction)
 - [Drone Construction integration proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/DroneConstructionProof)
