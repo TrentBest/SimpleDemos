@@ -20,13 +20,16 @@ The [showcase workflow history](https://github.com/TrentBest/SimpleDemos/actions
 
 ## Reproduce locally
 
-Requires the .NET 10 SDK (the repository's pinned SDK line). Clone [TheSingularityWorkshop.Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) and run from its repository root:
+Requires the .NET 10 SDK (the repository's pinned SDK line). For an exact reproduction, download `source-provenance.txt` from the browser-showcase artifact, clone [TheSingularityWorkshop.Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences), and check out the commit recorded as `experiences.sha` before running from the repository root:
 
 ```sh
+git clone https://github.com/TrentBest/TheSingularityWorkshop.Experiences.git
+cd TheSingularityWorkshop.Experiences
+git checkout <experiences.sha from source-provenance.txt>
 dotnet run --project samples/DroneConstructionShowcase/DroneConstructionShowcase.csproj --configuration Release -- ./artifacts/drone-construction-showcase.html
 ```
 
-Open `artifacts/drone-construction-showcase.html` in your browser.
+Open `artifacts/drone-construction-showcase.html` in your browser. The presentation-proof sidecar records the exact Visualize, Experiences, Renderer, and GUI commits needed to reproduce that separate frame pipeline.
 
 ## Architecture and limits
 
