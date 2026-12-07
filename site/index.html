@@ -124,6 +124,48 @@
     .boundary { color: var(--faint); font-size: 9px; line-height: 1.5; }
     .footer { border-top: 1px solid var(--line); padding-top: 11px; color: var(--faint); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
     .footer strong { color: var(--muted); font-weight: 650; }
+    .arrival {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      padding: clamp(20px, 5vw, 72px); overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(45, 105, 143, .30), transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(102, 72, 145, .22), transparent 44%),
+        #070c16;
+    }
+    .arrival[hidden] { display: none; }
+    .arrival::before, .arrival::after {
+      content: ""; position: absolute; width: min(72vw, 760px); aspect-ratio: 1;
+      border: 1px solid rgba(120,217,239,.16); border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(120,217,239,.025), 0 0 0 92px rgba(120,217,239,.018);
+      animation: gauntlet-orbit 24s linear infinite;
+    }
+    .arrival::after { width: min(48vw, 510px); border-color: rgba(185,164,255,.18); animation-direction: reverse; animation-duration: 32s; }
+    @keyframes gauntlet-orbit { to { transform: rotate(360deg); } }
+    .arrival-panel { position: relative; z-index: 1; width: min(900px, 100%); text-align: center; }
+    .arrival-kicker { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: .32em; text-transform: uppercase; }
+    .arrival-title { margin: 18px 0 12px; font-size: clamp(42px, 8vw, 92px); line-height: .88; letter-spacing: -.065em; }
+    .arrival-lead { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: clamp(14px, 1.6vw, 18px); }
+    .arrival-sequence { display: flex; justify-content: center; gap: clamp(12px, 3vw, 36px); margin: 38px 0; }
+    .arrival-beat { min-width: 120px; padding: 12px 18px; border-top: 1px solid rgba(120,217,239,.35); color: var(--ink); font: 750 10px ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+    .arrival-beat span { display: block; margin-bottom: 7px; color: var(--faint); font-size: 9px; }
+    .arrival-actions { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .arrival-actions button, .arrival-replay {
+      border: 1px solid rgba(120,217,239,.55); border-radius: 99px; padding: 13px 22px;
+      background: rgba(120,217,239,.10); color: var(--ink); cursor: pointer;
+      font: 800 10px ui-sans-serif, system-ui; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .arrival-actions button:hover, .arrival-replay:hover { background: rgba(120,217,239,.20); }
+    .arrival-actions .arrival-skip { border-color: transparent; background: transparent; color: var(--muted); }
+    .arrival-actions button:focus-visible, .arrival-replay:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    .arrival-replay { padding: 7px 11px; font-size: 9px; }
+    @media (max-width: 560px) {
+      .arrival-sequence { gap: 5px; margin: 28px 0; }
+      .arrival-beat { min-width: 0; padding: 10px 8px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arrival::before, .arrival::after { animation: none !important; }
+      .arrival, .station { transition: none !important; }
+    }
     @media (max-height: 760px) {
       .frame { gap: 10px; padding: 16px 22px; }
       .station { padding: 11px 13px; }
@@ -150,6 +192,22 @@
   </style>
 </head>
 <body>
+  <section class="arrival" id="arrival" role="dialog" aria-modal="true" aria-labelledby="arrival-title" aria-describedby="arrival-description">
+    <div class="arrival-panel">
+      <div class="arrival-kicker">The Singularity Workshop · Proving Grounds</div>
+      <h1 class="arrival-title" id="arrival-title">THE<br>GAUNTLET</h1>
+      <p class="arrival-lead" id="arrival-description">Every demonstration begins with a question. Every conclusion must carry its evidence—and its limits.</p>
+      <div class="arrival-sequence" aria-label="The visitor's path">
+        <div class="arrival-beat"><span>01</span>Observe</div>
+        <div class="arrival-beat"><span>02</span>Trace</div>
+        <div class="arrival-beat"><span>03</span>Challenge</div>
+      </div>
+      <div class="arrival-actions">
+        <button id="enter-gauntlet" type="button">Enter the proving grounds</button>
+        <button class="arrival-skip" id="skip-arrival" type="button">Skip introduction</button>
+      </div>
+    </div>
+  </section>
   <main class="frame">
     <header class="topline">
       <a class="brand" href="https://github.com/TrentBest" aria-label="The Singularity Workshop on GitHub">
@@ -160,6 +218,7 @@
         <a href="https://github.com/TrentBest/WebPage">WORKSHOP FRONT DOOR ↗</a>
         <a href="https://github.com/TrentBest/StoryBuilder">STORY ARCHIVE ↗</a>
         <a href="https://github.com/TrentBest/SimpleDemos">SOURCE REPOSITORY ↗</a>
+        <button class="arrival-replay" id="replay-arrival" type="button">REPLAY ARRIVAL</button>
       </nav>
     </header>
 
@@ -278,6 +337,44 @@
       <span>Illustration ≠ execution · Build ≠ deployment · Verification ≠ authority</span>
     </footer>
   </main>
+  <script>
+    // A silent, visitor-controlled threshold. No audio or timed lock-in.
+    (() => {
+      const panel = document.getElementById("arrival");
+      const enter = document.getElementById("enter-gauntlet");
+      const skip = document.getElementById("skip-arrival");
+      const replay = document.getElementById("replay-arrival");
+      const close = () => {
+        panel.hidden = true;
+        replay.focus();
+      };
+      const open = () => {
+        panel.hidden = false;
+        enter.focus();
+      };
+      enter.addEventListener("click", close);
+      skip.addEventListener("click", close);
+      replay.addEventListener("click", open);
+      panel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        } else if (event.key === "Tab") {
+          const controls = [enter, skip];
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      open();
+    })();
+  </script>
   <script>
     // Read provenance from this exact Pages artifact; never infer product readiness from a green build.
     (async () => {
