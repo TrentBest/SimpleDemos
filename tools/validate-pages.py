@@ -17,7 +17,12 @@ REQUIRED_TEXT = (
     "Evidence",
     "Limits",
     "Owning repository",
-    "This is a static gallery prototype.",
+    "This is a static gallery experience",
+    "Artifact provenance",
+    "build.json",
+    "simpledemos.pages-build.v1",
+    "source_sha",
+    "run_url",
 )
 
 
@@ -75,6 +80,14 @@ def main() -> int:
     for phrase in REQUIRED_TEXT:
         if phrase.casefold() not in source.casefold():
             failures.append(f"required visitor/evidence text is missing: {phrase}")
+
+    if 'id="build-provenance"' not in source or 'fetch("build.json"' not in source:
+        failures.append("artifact provenance must be surfaced from the generated build.json record")
+    if 'id="artifact-run-link"' not in source:
+        failures.append("artifact run link must resolve from the generated provenance record")
+    for stale in ("47466700308", "47466700177", "47466700057", "deployment workflow is intentionally not installed"):
+        if stale.casefold() in source.casefold():
+            failures.append(f"stale evidence or deployment claim remains in gallery: {stale}")
 
     if failures:
         for failure in failures:
