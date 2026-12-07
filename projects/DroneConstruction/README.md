@@ -4,10 +4,9 @@
 
 ## Try it now
 
-1. Open the latest [Drone Construction showcase workflow runs](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml).
-2. Choose the latest successful run.
-3. Under **Artifacts**, download `drone-construction-browser-showcase` for the animated simulation replay and `drone-construction-renderer-gui-svg-proof` for the downstream frame and provenance manifest.
-4. Extract the HTML file and open it in a modern browser.
+1. Open the [verified Drone Construction showcase run #10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515) (or the [workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) for later runs).
+2. Under **Artifacts**, download the browser replay and Renderer-to-GUI.SVG proof.
+3. Extract the HTML file from `drone-construction-browser-showcase` and open it in a modern browser. The second artifact contains the downstream SVG frame, manifest, and source-provenance sidecar.
 
 The [showcase workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) contains the build and presentation-proof runs. Each job now uploads a `source-provenance.txt` sidecar that records the exact resolved commit SHA for every checked-out repository, the requested ref, the workflow run/attempt, and the .NET SDK version. The HTML page is generated from captured simulation snapshots; it is not a prerecorded storyboard. The second artifact is a real CPU/SVG presentation proof: one authoritative drone is rendered individually, two further agents are represented by bounded aggregate glyphs, and three separately identified scenario overlays illustrate proposed corridor/protected-volume concepts. Its manifest records the selected entity ID, aggregate IDs and member IDs, draw counts, observer sequence, and run/tick provenance. The overlays are explicitly labeled as illustrative fixtures, not authoritative simulation state. The provenance sidecar lets a reader reproduce the same source set rather than silently rebuilding against whatever `development` points to later.
 
@@ -44,7 +43,7 @@ This is **not** evidence of 100,000 construction agents, starvation-free routing
 
 ## Evidence
 
-- [Cross-repository build and artifact history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml) — browser replay, Renderer → Visualize → GUI.SVG frame/manifest, and exact-source provenance sidecars.
+- [Verified cross-repository build and artifact run #10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515) — both browser replay and Renderer → Visualize → GUI.SVG frame/manifest jobs passed; exact-source provenance sidecars are included. [Workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml).
 
 - [Experiences implementation and gallery](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/experiences/DroneConstruction)
 - [Drone Construction integration proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/DroneConstructionProof)
