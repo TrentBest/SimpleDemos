@@ -170,11 +170,19 @@ jobs:
           set -euo pipefail
           test -s ./artifacts/drone-construction-frame.svg
           test -s ./artifacts/drone-construction-frame.manifest.txt
-          grep -q "backend=CPU/SVG" ./artifacts/drone-construction-frame.manifest.txt
-          grep -q "submittedDraws=3" ./artifacts/drone-construction-frame.manifest.txt
-          grep -q "entityIds=101,202,303" ./artifacts/drone-construction-frame.manifest.txt
-          grep -q "observerSequence=1" ./artifacts/drone-construction-frame.manifest.txt
-          cat ./artifacts/drone-construction-frame.manifest.txt
+          manifest=./artifacts/drone-construction-frame.manifest.txt
+          grep -q "^backend=CPU/SVG$" "$manifest"
+          grep -q "^authoritativeAgents=3$" "$manifest"
+          grep -q "^selectedIndividuals=1$" "$manifest"
+          grep -q "^aggregateGroups=2$" "$manifest"
+          grep -q "^aggregatedAgents=2$" "$manifest"
+          grep -q "^submittedDraws=6$" "$manifest"
+          grep -q "^scenarioOverlayDraws=3$" "$manifest"
+          grep -q "^scenarioOverlaySource=illustrative-fixture-not-simulation-state$" "$manifest"
+          grep -q "^entityIds=101$" "$manifest"
+          grep -q "^observerSequence=1$" "$manifest"
+          grep -q "^provenanceSequence=1$" "$manifest"
+          cat "$manifest"
 
       - name: Record exact presentation source revisions
         shell: bash
