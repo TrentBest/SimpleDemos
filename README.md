@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>Small simulations. Real state machines. Observable behavior.</strong><br/>
+  <strong>Focused demonstrations. Real implementations. Evidence with boundaries.</strong><br/>
   <a href="https://github.com/TrentBest/FSM_API">FSM_API</a> ·
   <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API/">NuGet</a> ·
   <a href="https://github.com/TrentBest">The Singularity Workshop</a>
@@ -14,9 +14,11 @@
 
 ---
 
-# SimpleDemos: The Fox, the Dog, and the FSM
+# SimpleDemos: The Workshop Demonstration Gallery
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/SimpleDemos/actions/workflows/sith-policy.yml)
+
+SimpleDemos is the Workshop's evidence-led proving ground: focused demonstrations that connect a visitor question to an owning implementation, a reproducible observation, and an explicit limit. It is a gallery and test harness—not a replacement for the domain repositories or a bundle of eight hosted applications. The [Gauntlet front door](site/index.html) is the visitor index; this README remains the technical entry point for the original executable samples and their reproducible proofs.
 <p align="center">
   <img src="docs/assets/fox-dog-number-line.svg" alt="Animated fox walking along a number line, spotting a sleeping sheepdog, jumping over it, and turning around to repeat." width="100%" />
 </p>
@@ -35,7 +37,7 @@
 
 **[REST city-weather demonstration](docs/REST_CITY_WEATHER_DEMO.md)** — compare Visualize-only, Renderer + GUI textual, and combined paths over one free Open-Meteo REST response. The Visualize artifact is a CPU-side static SVG proof; the WPF host uses GUI.WPF for the textual tree.
 
-A small C#/.NET playground for learning how finite state machines (FSMs) coordinate behavior. Start with one fox and one sleeping dog, inspect the larger 2D multi-agent implementation, or run the separate worker-throughput benchmark.
+The original C#/.NET fox-and-dog playground remains the starter sample: learn how finite state machines coordinate behavior, inspect the larger 2D multi-agent implementation, and run the separate worker-throughput benchmark. The wider repository also carries bounded composition, simulation, presentation, interaction, ontology, and workflow-governance demonstrations; each station distinguishes a browser illustration, executable proof, proposal, or provider observation.
 
 **The point is not to animate a fox. The point is to make behavior explicit:** agents have state, conditions trigger transitions, and state callbacks determine what happens next.
 
