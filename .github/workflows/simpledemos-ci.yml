@@ -39,6 +39,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Checkout FSM_API source for Visualize
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: _dependencies/FSM_API
+          persist-credentials: false
+
       - name: Checkout Visualize source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
