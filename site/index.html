@@ -387,15 +387,15 @@
         const response = await fetch("build.json", { cache: "no-store" });
         if (!response.ok) throw new Error("provenance unavailable");
         const build = await response.json();
-        if (build.schema !== "simpledemos.pages-build.v1" || !build.source_sha || !build.run_url) {
+        if (build.schema !== "simpledemos.pages-build.v1" || !build.sourceSha || !build.runUrl || !build.sourceRef || !build.runId || !build.runAttempt) {
           throw new Error("provenance schema mismatch");
         }
-        const revision = build.source_sha.slice(0, 12);
-        const identity = `Artifact: ${build.source_ref} · ${revision} · Actions run ${build.run_id} (attempt ${build.run_attempt})`;
+        const revision = build.sourceSha.slice(0, 12);
+        const identity = `Artifact: ${build.sourceRef} · ${revision} · Actions run ${build.runId} (attempt ${build.runAttempt})`;
         provenance.textContent = identity;
         document.getElementById("arrival-provenance").textContent = identity + " · Build identity verified; publication is a separate gate.";
-        runLink.href = build.run_url;
-        runLink.textContent = `Pages artifact build · run ${build.run_id} · source ${revision} ↗`;
+        runLink.href = build.runUrl;
+        runLink.textContent = `Pages artifact build · run ${build.runId} · source ${revision} ↗`;
       } catch {
         const fallback = "Build provenance is available in build.json when this artifact is served by Pages; local-file previews may not permit fetching it.";
         provenance.textContent = fallback;
