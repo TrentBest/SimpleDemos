@@ -6,7 +6,7 @@ public readonly record struct CellId(int Row, int Column)
     public override string ToString() => $"{Row}:{Column}";
 }
 
-/// <summary>Public state of one cell; mine placement is intentionally hidden until revealed.</summary>
+/// <summary>Public cell state; mine placement stays hidden during play and is disclosed after a loss.</summary>
 public readonly record struct CellSnapshot(CellId Id, bool IsRevealed, bool IsFlagged, int AdjacentMines, bool IsMine);
 
 public enum MinesweeperStatus { Ready, Playing, Won, Lost }
@@ -113,8 +113,10 @@ public sealed class MinesweeperGame
     {
         ValidateCell(cell);
         var isRevealed = _revealed[cell.Row, cell.Column];
+        var revealMinePlacement = isRevealed || Status == MinesweeperStatus.Lost;
         return new CellSnapshot(cell, isRevealed, _flagged[cell.Row, cell.Column],
-            isRevealed ? _adjacent[cell.Row, cell.Column] : 0, isRevealed && _mines[cell.Row, cell.Column]);
+            isRevealed ? _adjacent[cell.Row, cell.Column] : 0,
+            revealMinePlacement && _mines[cell.Row, cell.Column]);
     }
 
     public IReadOnlyList<CellSnapshot> Snapshot()

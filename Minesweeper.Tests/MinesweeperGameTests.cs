@@ -80,6 +80,25 @@ public sealed class MinesweeperGameTests
     }
 
     [Fact]
+    public void MinePlacementStaysHiddenDuringPlayAndIsRevealedAfterLoss()
+    {
+        var mineLocations = new[] { new CellId(0, 0), new CellId(2, 2) };
+        var game = new MinesweeperGame(3, 3, mineLocations);
+
+        Assert.All(game.Snapshot(), cell => Assert.False(cell.IsMine));
+
+        game.Reveal(new CellId(1, 1));
+        Assert.Equal(MinesweeperStatus.Playing, game.Status);
+        Assert.All(game.Snapshot(), cell => Assert.False(cell.IsMine));
+
+        game.Reveal(new CellId(0, 0));
+        Assert.Equal(MinesweeperStatus.Lost, game.Status);
+        Assert.Equal(mineLocations.OrderBy(cell => cell.Row).ThenBy(cell => cell.Column),
+            game.Snapshot().Where(cell => cell.IsMine).Select(cell => cell.Id)
+                .OrderBy(cell => cell.Row).ThenBy(cell => cell.Column));
+    }
+
+    [Fact]
     public void RevealingAllSafeCellsWins()
     {
         var game = new MinesweeperGame(2, 2, new[] { new CellId(0, 0) });
