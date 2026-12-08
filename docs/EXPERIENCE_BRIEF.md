@@ -50,6 +50,23 @@ The visible evidence ledger is pinned to these exact, independently inspected Ac
 
 The gallery validator pins these five evidence URLs and rejects the superseded run identifiers previously embedded in the page. When refreshing this ledger, inspect the replacement Actions runs first, then update the page, validator, and this brief together. The evidence-ledger refresh is committed in site revision `b3a3f53` and validator revision `e3dff83`. The refreshed exact source `e3dff83a95b5f5df36ecba0ac20b8d0107f50c73` passed Gallery Validation [#43](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157713), CiAi observer [#191](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157701), and Pages artifact build [#18](https://github.com/TrentBest/SimpleDemos/actions/runs/47967158224); the Pages artifact `github-pages` ID `16126506269` was uploaded. The deployment job was skipped. Sith Policy [#121](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157700) failed closed because the four noncanonical branches remain. No public deployment is claimed.
 
+## Station ownership and proof contract
+
+The gallery now renders an owner/proof line on every card. The distinction is intentional: SimpleDemos curates the evidence path, while the owning repositories remain authoritative for implementation truth.
+
+| Station | Authority | Visitor-facing proof label | Explicit limit |
+| --- | --- | --- | --- |
+| Fox & Sleeping Dog | FSM_API semantics; SimpleDemos illustration | Browser model only | Not runtime execution |
+| Real FSM execution | FSM_API | Executable C# trace | One sample and bounded trace |
+| Direct vs. FSM_COS | FSM_API + FSM_COS | Bounded equivalence | No universal equivalence or performance claim |
+| Drone Construction | Experiences simulation; Renderer / Visualize / GUI.SVG presentation | Snapshot replay + CPU/SVG artifact | Not a hosted app, GPU proof, or 100,000-agent result |
+| One Snapshot, Three Views | Visualize / Renderer / GUI presentation adapters | Offline fixture; live API separate | No live API call in CI and no GPU claim |
+| Minesweeper | SimpleDemos domain model | Deterministic model; WPF PR #12 open | WPF host remains an unmerged proposal |
+| Semantic Bundle Resolution | Ontology / ProtocolAi / MicroBundle contracts | Proposal PR #2 open | Full repository-to-materializer-to-FSM_COS flow is not yet end-to-end |
+| CiAi live run | CiAi observer; SimpleDemos workflow | Read-only provider observation | No LLM decision or autonomous action |
+
+The Drone Construction guide now points to verified showcase run [#10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515), rather than the superseded run link. The CiAi guide's configured target [run #3](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/actions/runs/40027841199) was independently checked as completed successfully.
+
 ## Station boundaries
 
 - **Fox and Sleeping Dog:** browser illustration of state-driven behavior, not the C# FSM runtime.
