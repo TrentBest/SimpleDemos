@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Validate the static SimpleDemos gallery entry point without network access."""
+"""Validate the static SimpleDemos gallery and its generated Pages provenance."""
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -21,8 +23,11 @@ REQUIRED_TEXT = (
     "Artifact provenance",
     "build.json",
     "simpledemos.pages-build.v1",
-    "source_sha",
-    "run_url",
+    "sourceSha",
+    "sourceRef",
+    "runId",
+    "runAttempt",
+    "runUrl",
     "THE<br>GAUNTLET",
     "Observe",
     "Trace",
@@ -62,6 +67,47 @@ class GalleryParser(HTMLParser):
             self.title_text.append(data)
 
 
+def validate_artifact_provenance(root: Path, failures: list[str]) -> None:
+    record_path = root / "build.json"
+    if not record_path.exists():
+        return
+
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        failures.append(f"generated build.json is not valid JSON: {error}")
+        return
+
+    required = (
+        "schema",
+        "repository",
+        "sourceRef",
+        "sourceSha",
+        "workflow",
+        "runId",
+        "runAttempt",
+        "runUrl",
+    )
+    missing = [key for key in required if not record.get(key)]
+    if missing:
+        failures.append(f"generated build.json is missing required fields: {', '.join(missing)}")
+        return
+
+    if record["schema"] != "simpledemos.pages-build.v1":
+        failures.append("generated build.json has an unsupported schema")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(record["sourceSha"])):
+        failures.append("generated build.json sourceSha must be a full 40-character Git SHA")
+    if not re.fullmatch(r"[0-9]+", str(record["runId"])):
+        failures.append("generated build.json runId must be numeric")
+    if not isinstance(record["runAttempt"], int) or record["runAttempt"] < 1:
+        failures.append("generated build.json runAttempt must be a positive integer")
+    expected_url = (
+        f"https://github.com/{record['repository']}/actions/runs/{record['runId']}"
+    )
+    if record["runUrl"] != expected_url:
+        failures.append("generated build.json runUrl must identify its own repository and run")
+
+
 def main() -> int:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("site")
     entry = root / "index.html"
@@ -83,7 +129,9 @@ def main() -> int:
         failures.append("no navigation links found")
     for link in parser.links:
         if not link.startswith("https://") and link != "build.json":
-            failures.append(f"navigation target is not an explicit HTTPS URL or known local artifact asset: {link}")
+            failures.append(
+                f"navigation target is not an explicit HTTPS URL or known local artifact asset: {link}"
+            )
 
     for phrase in REQUIRED_TEXT:
         if phrase.casefold() not in source.casefold():
@@ -98,9 +146,21 @@ def main() -> int:
     for control in ('id="enter-gauntlet"', 'id="skip-arrival"', 'id="replay-arrival"'):
         if control not in source:
             failures.append(f"arrival experience control is missing: {control}")
-    for stale in ("47466700308", "47466700177", "47466700057", "deployment workflow is intentionally not installed"):
+    for stale in (
+        "47466700308",
+        "47466700177",
+        "47466700057",
+        "deployment workflow is intentionally not installed",
+        "build.source_sha",
+        "build.source_ref",
+        "build.run_id",
+        "build.run_attempt",
+        "build.run_url",
+    ):
         if stale.casefold() in source.casefold():
-            failures.append(f"stale evidence or deployment claim remains in gallery: {stale}")
+            failures.append(f"stale evidence or contract reference remains in gallery: {stale}")
+
+    validate_artifact_provenance(root, failures)
 
     if failures:
         for failure in failures:
@@ -109,7 +169,7 @@ def main() -> int:
 
     print(
         f"PASS: {entry} — {parser.station_count} stations, "
-        f"{len(parser.links)} HTTPS links, title and evidence language present"
+        f"{len(parser.links)} HTTPS links, provenance contract present"
     )
     return 0
 
