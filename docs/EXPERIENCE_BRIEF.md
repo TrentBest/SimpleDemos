@@ -113,3 +113,15 @@ A link between destinations is navigation, not proof of a package dependency or 
 - [StoryBuilder Pages experience contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
 - [StoryBuilder repository experience roster](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
 - [SimpleDemos Pages workflow](../.github/workflows/pages.yml)
+
+
+## Latest exact-head evidence refresh — 2026-12-08
+
+On SimpleDemos `development` head `83403d550577c876e8fe292dbe58023de1657862`:
+
+- Gallery Validation [#56](https://github.com/TrentBest/SimpleDemos/actions/runs/47982260480) passed.
+- CiAi live-run observer [#204](https://github.com/TrentBest/SimpleDemos/actions/runs/47982260401) passed.
+- Sith Policy [#134](https://github.com/TrentBest/SimpleDemos/actions/runs/47982260421) failed closed because the four noncanonical branches remain; no deletion was performed.
+- Pages artifact build [#24](https://github.com/TrentBest/SimpleDemos/actions/runs/47982255918) passed and uploaded artifact `github-pages` ID `16133581242`; deployment was skipped.
+
+The static ledger and its validator now pin the current verified Gallery, CiAi, and policy runs. The next Pages artifact build validates that refreshed ledger. A hosted route, deployment, or public browser acceptance is still not claimed.
