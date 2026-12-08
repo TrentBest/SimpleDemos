@@ -22,6 +22,7 @@ The domain is a project inside this repository, not a NuGet package. A browser, 
 - Win/loss terminal states
 - Reset to the original mine layout
 - Immutable cell snapshots
+- Mine placement remains hidden during play and is disclosed in snapshots after a loss so the final board can be reviewed
 
 ## Run the tests
 
