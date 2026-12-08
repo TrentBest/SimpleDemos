@@ -1,5 +1,20 @@
 # SimpleDemos demonstration gallery
 
+## Gallery station index
+
+The visitor-facing [Gauntlet](../site/index.html) presents these eight stations in this order. “Owner” identifies the authority for the capability—not necessarily the author of this gallery card.
+
+| Station | Implementation owner | Evidence shown | Boundary |
+| --- | --- | --- | --- |
+| Fox & Sleeping Dog | FSM_API owns FSM semantics; SimpleDemos owns the browser illustration | Hand-authored browser model | Not production FSM execution or an equivalence proof |
+| Real FSM execution | FSM_API | C# sample and exported execution trace | One sample/workload; not a composition proof |
+| Direct vs. FSM_COS | FSM_API + FSM_COS | Bounded deterministic trace comparison | Tested scenarios only; performance is a separate, still exploratory question |
+| Drone Construction | Experiences owns simulation state; Renderer owns representation; Visualize / GUI.SVG own presentation | Deterministic snapshot replay and a separate CPU/SVG frame artifact ([verified run #10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515)) | Small bounded run; not a hosted live app, GPU proof, or 100,000-agent result |
+| One Snapshot, Three Views | Visualize, Renderer, and GUI own their respective presentation paths; SimpleDemos owns the sample adapters | Builds and three paths against a deterministic offline fixture | CI does not call the live weather API; CPU/SVG is not GPU execution |
+| Minesweeper | SimpleDemos owns the host-independent game model | Deterministic domain model; proposed WPF host in [PR #12](https://github.com/TrentBest/SimpleDemos/pull/12) | WPF proposal is open and unmerged |
+| Semantic Bundle Resolution | Ontology + ProtocolAi + MicroBundle contracts | Executable proposal and compiled-materializer probe in [PR #2](https://github.com/TrentBest/SimpleDemos/pull/2) | Open and unmerged; retrieval, cache verification, materialization, and FSM_COS resolution are not yet one end-to-end path |
+| CiAi: Observe a Live Run | CiAi owns the read-only run observer; SimpleDemos owns the demonstration workflow | Read-only observation of successful CiAi run [#3](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/actions/runs/40027841199) | Not LLM-driven decisions, autonomous authorization, or arbitrary execution |
+
 This page is the guided path through the repository. Each stage answers a different question; do not treat a picture, a successful build, a behavioral equivalence check, and a performance benchmark as interchangeable evidence.
 
 ## 1. See the behavior
@@ -93,7 +108,7 @@ The [CiAi live-run demonstration](02-ciai-live-run.md) uses a GitHub Actions wor
 **Implementation:** [Experiences Drone Construction](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/experiences/DroneConstruction)  
 **Presentation handoff:** [Visualize Drone Construction proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/DroneConstructionProof)
 
-Run the [verified showcase workflow](https://github.com/TrentBest/SimpleDemos/actions/runs/40218426226). The run passed both jobs: `build-showcase` and `renderer-presentation-proof`. Download `drone-construction-browser-showcase` for the deterministic simulation's snapshot replay and `drone-construction-renderer-gui-svg-proof` for the separate Renderer → Visualize → GUI.SVG output. Each artifact includes a `source-provenance.txt` sidecar recording exact resolved source SHAs and workflow context. The renderer manifest verifies one individually selected authoritative agent, two aggregate glyphs representing two agents, and three explicitly illustrative scenario overlays; the overlays are not simulation state.
+Run the [verified showcase workflow](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515). The run passed both jobs: `build-showcase` and `renderer-presentation-proof`. Download `drone-construction-browser-showcase` for the deterministic simulation's snapshot replay and `drone-construction-renderer-gui-svg-proof` for the separate Renderer → Visualize → GUI.SVG output. Each artifact includes a `source-provenance.txt` sidecar recording exact resolved source SHAs and workflow context. The renderer manifest verifies one individually selected authoritative agent, two aggregate glyphs representing two agents, and three explicitly illustrative scenario overlays; the overlays are not simulation state.
 
 **Shows:** a small real simulation run, snapshot-derived browser frames, and an automated cross-repository CPU/SVG frame submission with stable entity IDs and run/tick/sequence provenance.  
 **Does not prove:** a hosted live application, GPU submission, starvation freedom, or 100,000 construction agents.
