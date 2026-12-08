@@ -42,10 +42,10 @@ REQUIRED_TEXT = (
 
 
 EXPECTED_EVIDENCE_URLS = (
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47981943634",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982015446",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47967780344",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982015448",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982118579",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982125167",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982125003",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982125052",
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47967780606",
 )
 
