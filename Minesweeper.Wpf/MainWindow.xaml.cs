@@ -82,22 +82,38 @@ public partial class MainWindow : Window
             var button = _cells[snapshot.Id.Row, snapshot.Id.Column];
             button.IsEnabled = _game.Status is not (MinesweeperStatus.Won or MinesweeperStatus.Lost)
                                && !snapshot.IsRevealed;
-            var showMine = snapshot.IsMine
-                           && (_game.Status == MinesweeperStatus.Lost || snapshot.IsRevealed);
-            button.Content = snapshot.IsFlagged ? "⚑"
-                : showMine ? "✹"
+            var isLost = _game.Status == MinesweeperStatus.Lost;
+            var showMine = snapshot.IsMine && (isLost || snapshot.IsRevealed);
+            var incorrectFlag = isLost && snapshot.IsFlagged && !showMine;
+
+            // The terminal board must show every mine, even when a player flagged it.
+            // Incorrect flags are marked separately instead of hiding the actual layout.
+            button.Content = showMine ? "✹"
+                : incorrectFlag ? "✕"
+                : snapshot.IsFlagged ? "⚑"
                 : snapshot.IsRevealed && snapshot.AdjacentMines > 0 ? snapshot.AdjacentMines.ToString()
                 : string.Empty;
 
-            button.Background = snapshot.IsRevealed
-                ? new SolidColorBrush(Color.FromRgb(203, 213, 225))
-                : new SolidColorBrush(Color.FromRgb(51, 65, 85));
-            button.Foreground = snapshot.IsMine ? Brushes.DarkRed
+            button.Background = showMine
+                ? new SolidColorBrush(snapshot.IsRevealed
+                    ? Color.FromRgb(127, 29, 29)
+                    : Color.FromRgb(69, 10, 10))
+                : incorrectFlag
+                    ? new SolidColorBrush(Color.FromRgb(120, 53, 15))
+                    : snapshot.IsRevealed
+                        ? new SolidColorBrush(Color.FromRgb(203, 213, 225))
+                        : new SolidColorBrush(Color.FromRgb(51, 65, 85));
+            button.Foreground = showMine ? Brushes.White
+                : incorrectFlag ? Brushes.Gold
                 : NumberBrush(snapshot.AdjacentMines);
             button.BorderBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105));
-            button.ToolTip = snapshot.IsRevealed
-                ? $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: {snapshot.AdjacentMines} adjacent mines"
-                : $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: {(snapshot.IsFlagged ? "flagged" : "hidden")}";
+            button.ToolTip = showMine
+                ? $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: mine"
+                : incorrectFlag
+                    ? $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: incorrect flag"
+                    : snapshot.IsRevealed
+                        ? $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: {snapshot.AdjacentMines} adjacent mines"
+                        : $"Cell {snapshot.Id.Row + 1}, {snapshot.Id.Column + 1}: {(snapshot.IsFlagged ? "flagged" : "hidden")}";
         }
 
         MineCountText.Text = MineTotal.ToString("00");
