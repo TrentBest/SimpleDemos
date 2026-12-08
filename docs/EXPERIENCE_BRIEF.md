@@ -20,6 +20,19 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 4. **Read the boundary.** Distinguish browser illustration from C# execution; source comparison from general equivalence; artifact build from deployment; and navigation from integration.
 5. **Passage to the owner.** Continue to the repository that owns the implementation, then return through the Workshop's shared navigation.
 
+## Next experience evolution — first-person Gauntlet
+
+The current eight-card static gallery is an honest evidence index and accessible fallback, not the finished visitor experience. The next Pages experience should make the proving-ground metaphor explorable rather than presenting another generic card grid.
+
+- **Arrival:** a short, repository-specific, silent cinematic establishes the Gauntlet as the Workshop proving ground. Provide Enter, Skip, and Replay; never autoplay sound or trap the visitor.
+- **Navigation:** use a first-person corridor with distinct demonstration bays. WASD and arrow keys move; left-click inspects the focused bay or terminal; Escape releases pointer capture or closes the active inspection layer.
+- **Interaction:** each bay exposes its question, owning repository, evidence class, exact source/run identity, and explicit limits. Inspection must not imply that a linked proposal is merged or that a build artifact is deployed.
+- **Diegetic presentation:** station labels, status, and evidence appear as in-world terminals/projections. Keep a readable accessible station index and keyboard/touch alternatives available without requiring movement.
+- **Accessibility:** respect reduced motion, preserve visible focus, provide a no-audio path, and keep the essential experience usable on narrow screens.
+- **Technical truth:** SimpleDemos owns its scene and station interactions; StoryBuilder coordinates narrative continuity; Renderer/Visualize integration is claimed only after the actual source path and its validation are present.
+
+The first-person scene is a planned evolution, not a capability of the current static gallery. Its movement model must be labelled as presentation navigation unless it is actually backed by an owning simulation/runtime. The static gallery remains the no-WebGL/no-pointer-capture fallback.
+
 ## What exists now
 
 - A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
