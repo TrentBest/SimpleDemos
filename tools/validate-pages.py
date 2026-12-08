@@ -44,6 +44,16 @@ class GalleryParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.station_count = 0
         self.links: list[str] = []
+
+
+EXPECTED_EVIDENCE_URLS = (
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47954045865",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775754",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775693",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775881",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775737",
+)
+
         self.title_open = False
         self.title_text: list[str] = []
 
@@ -127,6 +137,9 @@ def main() -> int:
         failures.append(f"expected at least 8 stations, found {parser.station_count}")
     if not parser.links:
         failures.append("no navigation links found")
+    for evidence_url in EXPECTED_EVIDENCE_URLS:
+        if evidence_url not in parser.links:
+            failures.append(f"verified evidence ledger link is missing or stale: {evidence_url}")
     for link in parser.links:
         if not link.startswith("https://") and link != "build.json":
             failures.append(
@@ -150,6 +163,10 @@ def main() -> int:
         "47466700308",
         "47466700177",
         "47466700057",
+        "47700807340",
+        "47700807143",
+        "47700806950",
+        "47700807023",
         "deployment workflow is intentionally not installed",
         "build.source_sha",
         "build.source_ref",
