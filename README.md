@@ -95,7 +95,7 @@ SimpleDemos also hosts the first cross-repository [CiAi live-run demonstration](
 
 ## Minesweeper: deterministic game domain
 
-The repository now includes a host-independent Minesweeper domain and focused tests. The same authoritative game state can drive a browser, WPF window, SVG scene, or a future 3D manifestation without duplicating the rules. Start with [`Minesweeper/README.md`](Minesweeper/README.md); the domain is deliberately not packaged as a NuGet dependency.
+The repository now includes a host-independent Minesweeper domain and focused tests. The same authoritative game state is designed to support browser, WPF, SVG, or future 3D manifestations without duplicating the rules. Start with [`Minesweeper/README.md`](Minesweeper/README.md); the domain is deliberately not packaged as a NuGet dependency. A first native WPF host is under review in [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12); it is not yet part of the `development` integration baseline.
 
 Run its tests with:
 
@@ -185,7 +185,7 @@ dotnet run --project QuickBrownFox/QuickBrownFox.csproj
 
 This executable demo references the published `TheSingularityWorkshop.FSM_API` NuGet package (version `1.0.13`) through `QuickBrownFox.csproj`. Restore resolves the package containing the compiled FSM_API assembly; the project does not depend on a developer-specific local DLL path. Watch the console output as the fox walks, detects the dog, jumps, and updates its position. The dog reacts to the shared environment's visibility and collision results. The demo ends when the fox reaches its goal, is mangled, or a key is available to stop the run.
 
-When prompted, press **Y** to start the in-process *Gauntlet* stress simulation; press any other key to skip it. The Gauntlet can grow its population dynamically and may consume substantial CPU, so skip it for the first tour.
+When prompted, press **Y** to start the separate in-process dynamic fox-and-dog stress simulation; press any other key to skip it. This legacy console workload is distinct from **The Gauntlet**, the visitor-facing Pages demonstration gallery. The stress simulation can grow its population dynamically and may consume substantial CPU, so skip it for the first tour.
 
 ### Restore and build the solution
 
