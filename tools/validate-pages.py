@@ -39,13 +39,6 @@ REQUIRED_TEXT = (
 )
 
 
-class GalleryParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.station_count = 0
-        self.links: list[str] = []
-
-
 EXPECTED_EVIDENCE_URLS = (
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47954045865",
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775754",
@@ -54,6 +47,12 @@ EXPECTED_EVIDENCE_URLS = (
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47954775737",
 )
 
+
+class GalleryParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.station_count = 0
+        self.links: list[str] = []
         self.title_open = False
         self.title_text: list[str] = []
 
