@@ -21,6 +21,8 @@ REQUIRED_TEXT = (
     "Owning repository",
     "This is a static gallery experience",
     "Artifact provenance",
+    "OWNER",
+    "PROOF",
     "build.json",
     "simpledemos.pages-build.v1",
     "sourceSha",
@@ -52,6 +54,7 @@ class GalleryParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.station_count = 0
+        self.station_meta_count = 0
         self.links: list[str] = []
         self.title_open = False
         self.title_text: list[str] = []
@@ -64,6 +67,8 @@ class GalleryParser(HTMLParser):
                 self.links.append(href)
         if tag == "a" and "station" in (values.get("class") or "").split():
             self.station_count += 1
+        if tag == "p" and "station-meta" in (values.get("class") or "").split():
+            self.station_meta_count += 1
         if tag == "title":
             self.title_open = True
 
@@ -132,8 +137,10 @@ def main() -> int:
     failures: list[str] = []
     if not "".join(parser.title_text).strip():
         failures.append("document title is empty")
-    if parser.station_count < 8:
-        failures.append(f"expected at least 8 stations, found {parser.station_count}")
+    if parser.station_count != 8:
+        failures.append(f"expected exactly 8 stations, found {parser.station_count}")
+    if parser.station_meta_count != 8:
+        failures.append(f"every station must expose owner and proof metadata; found {parser.station_meta_count} metadata blocks")
     if not parser.links:
         failures.append("no navigation links found")
     for evidence_url in EXPECTED_EVIDENCE_URLS:
