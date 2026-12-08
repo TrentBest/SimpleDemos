@@ -38,6 +38,18 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 | Unverified | Public Pages availability, browser acceptance on the deployed host, and every linked destination's current availability must be checked separately. |
 | Not claimed | A successful Pages artifact build does not prove domain feature completeness, live integration, package publication, or deployment. |
 
+## Evidence ledger checkpoint
+
+The visible evidence ledger is pinned to these exact, independently inspected Actions runs:
+
+- [Pages artifact build #15](https://github.com/TrentBest/SimpleDemos/actions/runs/47954045865) uploaded artifact `github-pages` (ID `16120071735`) from site/validator source `b560db2`; its deployment job was skipped.
+- [Gallery Validation #39](https://github.com/TrentBest/SimpleDemos/actions/runs/47954775754) passed.
+- [CiAi live-run observer #187](https://github.com/TrentBest/SimpleDemos/actions/runs/47954775693) passed.
+- [FSM_COS comparison validation #55](https://github.com/TrentBest/SimpleDemos/actions/runs/47954775737) passed.
+- [Sith Policy #117](https://github.com/TrentBest/SimpleDemos/actions/runs/47954775881) failed closed because four noncanonical branches remain; no branch cleanup was performed.
+
+The gallery validator pins these five evidence URLs and rejects the superseded run identifiers previously embedded in the page. When refreshing this ledger, inspect the replacement Actions runs first, then update the page, validator, and this brief together. The evidence ledger refresh is committed after the Pages artifact checkpoint above; the new source revision must pass its own Pages build and validation before it can be called the current artifact. No public deployment is claimed.
+
 ## Station boundaries
 
 - **Fox and Sleeping Dog:** browser illustration of state-driven behavior, not the C# FSM runtime.
