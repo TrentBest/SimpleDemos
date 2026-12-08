@@ -61,9 +61,9 @@ dotnet run --project Stress/FSM_COS/Stress.FSM_COS.csproj --configuration Releas
 
 The runner uses an in-memory catalog to isolate composition from artifact delivery. It emits `fsm_cos_stress_comparison.csv` in the current working directory. Direct setup, FSM_COS composition, bundle-load time, and steady-state updates are reported separately. The CI equivalence gate requires **1,000 worker updates and 3,000 payload operations per measured tick** from both paths before it writes the CSV. Raw trial rows include runtime, OS, logical processor count, configuration, commit, and allocation observations; the console reports minimum, median, and maximum across seven trials.
 
-[The latest verified FSM_COS stress comparison (#52)](https://github.com/TrentBest/SimpleDemos/actions/runs/47754886985) validates both direct/composed trace comparisons, the stress runner, paired analysis, and artifact upload. Its [raw and paired benchmark evidence](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16030659826) contains the generated CSV and analysis outputs. This remains workload-specific evidence; it does **not** establish a universal speedup or overhead claim.
+[The latest verified FSM_COS stress comparison (#53)](https://github.com/TrentBest/SimpleDemos/actions/runs/47947162946) validates both direct/composed trace comparisons, the stress runner, paired analysis, and artifact upload. Its [raw and paired benchmark evidence](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16118016107) contains the generated CSV and analysis outputs. This remains workload-specific evidence; it does **not** establish a universal speedup or overhead claim.
 
-Run #51 preserves the [direct and FSM_COS-composed fox-and-dog trace files](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16031707330) and the [advanced 2D trace comparison](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16020156712) so both identical-frame comparisons can be inspected and replayed.
+Run #53 preserves the [direct and FSM_COS-composed fox-and-dog trace files](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16115874465) and the [advanced 2D trace comparison](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16117655970) so both identical-frame comparisons can be inspected and replayed.
 
 ### Run the original fox-and-dog demo through FSM_COS
 
@@ -83,7 +83,7 @@ The advanced 100 × 100 simulation now has a separate [FSM_COS runner](QuickBrow
 dotnet run --project QuickBrownFox/FSM_COS/Advanced/Advanced.FSM_COS.csproj --configuration Release -- advanced-fox-dog-fsm-cos-trace.json
 ```
 
-The direct control is `dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release -- --export-advanced-trace advanced-fox-dog-direct-trace.json`. CI compares the full observable snapshots for all foxes and dogs, including state, position, visibility, and collision data. The passing run produced identical frames and preserves both trace files in the [advanced trace artifact](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16031542960).
+The direct control is `dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release -- --export-advanced-trace advanced-fox-dog-direct-trace.json`. CI compares the full observable snapshots for all foxes and dogs, including state, position, visibility, and collision data. The passing run produced identical frames and preserves both trace files in the [advanced trace artifact](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16117655970).
 
 The direct baseline remains in [`Stress/Program.cs`](Stress/Program.cs). The measurement rules and known historical-baseline caveats are in [`FSM_COS stress benchmark protocol`](docs/FSM_COS_STRESS_BENCHMARK.md).
 
