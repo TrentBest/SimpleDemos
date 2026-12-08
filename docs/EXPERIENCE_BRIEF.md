@@ -25,8 +25,8 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 - A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
 - An eight-station, responsive static gallery at `site/index.html`.
 - A no-network structural validator at `tools/validate-pages.py`.
-- A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the artifact, and uploads it.
-- A small provenance reader in the gallery that obtains the exact `build.json` record when served from Pages and links to the artifact-producing Actions run.
+- A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the generated record's schema, SHA, run identity, and repository-scoped URL, and uploads it.
+- A small provenance reader in the gallery that consumes the producer's camelCase `build.json` contract (`sourceRef`, `sourceSha`, `runId`, `runAttempt`, `runUrl`) when served from Pages and links to the artifact-producing Actions run. The static validator checks the browser/producer field contract; the Pages artifact validator also parses and validates the generated record.
 - A separate, explicit manual deployment gate: only a `workflow_dispatch` on `development` with `deploy=true` invokes the pinned CiAi reusable deployment workflow.
 
 ## Evidence vocabulary
@@ -64,7 +64,7 @@ A link between destinations is navigation, not proof of a package dependency or 
 - The arrival has explicit Enter, Skip, and Replay controls; it never autoplays sound or traps the visitor behind a timed sequence.
 - Every station has a named subject, evidence destination, and honest classification.
 - The gallery works without audio and supports keyboard focus, responsive layouts, and reduced motion.
-- The generated artifact contains a valid provenance record; the served page can expose its exact source SHA and run.
+- The generated artifact contains a valid provenance record matching the documented camelCase schema; the served page reads that exact source SHA and run URL.
 - The validator rejects missing provenance wiring, stale hard-coded evidence identifiers, missing stations, and non-HTTPS external destinations. The one local `build.json` link is explicitly allowed.
 - The publication gate remains separate from build validation and requires explicit manual authorization.
 
