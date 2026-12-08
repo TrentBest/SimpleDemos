@@ -125,3 +125,30 @@ On SimpleDemos `development` head `83403d550577c876e8fe292dbe58023de1657862`:
 - Pages artifact build [#24](https://github.com/TrentBest/SimpleDemos/actions/runs/47982255918) passed and uploaded artifact `github-pages` ID `16133581242`; deployment was skipped.
 
 The static ledger and its validator now pin the current verified Gallery, CiAi, and policy runs. The next Pages artifact build validates that refreshed ledger. A hosted route, deployment, or public browser acceptance is still not claimed.
+
+## Continuation checkpoint — 2026-12-08, development head `2e6e294a93e78bc49981cb70b9aabfd6878a7ad1`
+
+The current exact-head verification is:
+
+- [SimpleDemos CI #88](https://github.com/TrentBest/SimpleDemos/actions/runs/47985240443) passed the solution restore/build, Minesweeper domain tests, REST presentation checks, Physics water-surface proof, and bounded multithreaded correctness smoke test. The Visualize integration build now checks out the required FSM_API source repository alongside Visualize.
+- [Gallery Validation #65](https://github.com/TrentBest/SimpleDemos/actions/runs/47985240308) passed on this exact head.
+- [CiAi live-run observer #209](https://github.com/TrentBest/SimpleDemos/actions/runs/47985240240) passed on this exact head.
+- [Sith Policy #145](https://github.com/TrentBest/SimpleDemos/actions/runs/47985240442) failed closed on this exact head because the repository has six branches rather than the required two.
+- [Pages artifact build #26](https://github.com/TrentBest/SimpleDemos/actions/runs/47982407993) passed and uploaded `github-pages` artifact ID `16133626381` from source SHA `2c591330e4b4f665e9e19749b8f6631d8509d0c5`. This artifact predates the current exact head; deployment was skipped. Do not describe it as a build of `2e6e294` or as a live Pages deployment.
+
+### Branch and proposal review — no automatic cleanup
+
+The live branch inventory is:
+
+| Branch | Current relationship | Disposition |
+|---|---|---|
+| `development` | Active integration branch; current head above | Keep |
+| `master` | Published snapshot / canonical release line | Keep |
+| `feature/ontology-paces` | Open draft PR [#2](https://github.com/TrentBest/SimpleDemos/pull/2); 46 commits; not mergeable; end-to-end repository-to-materializer-to-FSM_COS proof remains incomplete | Preserve pending explicit proposal decision |
+| `work/minesweeper-playable-wpf` | Open draft PR [#12](https://github.com/TrentBest/SimpleDemos/pull/12); 15 commits; mergeable, but PR-specific validation is outstanding and the branch is not integrated | Preserve pending review and exact-head validation |
+| `FSM_COS` | Noncanonical branch; no matching open PR surfaced in the current open-PR inventory | Candidate for owner review; do not delete automatically |
+| `FSM_NN` | Noncanonical branch; no matching open PR surfaced in the current open-PR inventory | Candidate for owner review; do not delete automatically |
+
+Draft PR [#11](https://github.com/TrentBest/SimpleDemos/pull/11) still proposes reconciling `master` into `development`; it is unmergeable and remains diagnostic. Do not merge it without reviewing the complete history and conflicts. The two open feature proposals remain separate from the active integration baseline.
+
+The next engineering slice is deliberately small: finish PR #12's review and PR-specific checks, then decide whether the ontology proof is ready to continue or should remain a clearly labeled proposal. Keep the eight-station Gauntlet honest and easy to enter; do not turn its simple demonstrations into claims of hosted applications or unverified integrations. Refresh the Pages artifact from the current exact head before any deployment decision. StoryBuilder's [repository experience roster](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md) already records this exact SimpleDemos checkpoint and preserves the split between StoryBuilder's shared narrative coordination and SimpleDemos' evidence ownership.
