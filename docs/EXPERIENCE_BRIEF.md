@@ -50,6 +50,16 @@ The visible evidence ledger is pinned to these exact, independently inspected Ac
 
 The gallery validator pins these five evidence URLs and rejects the superseded run identifiers previously embedded in the page. When refreshing this ledger, inspect the replacement Actions runs first, then update the page, validator, and this brief together. The evidence-ledger refresh is committed in site revision `b3a3f53` and validator revision `e3dff83`. The refreshed exact source `e3dff83a95b5f5df36ecba0ac20b8d0107f50c73` passed Gallery Validation [#43](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157713), CiAi observer [#191](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157701), and Pages artifact build [#18](https://github.com/TrentBest/SimpleDemos/actions/runs/47967158224); the Pages artifact `github-pages` ID `16126506269` was uploaded. The deployment job was skipped. Sith Policy [#121](https://github.com/TrentBest/SimpleDemos/actions/runs/47967157700) failed closed because the four noncanonical branches remain. No public deployment is claimed.
 
+## Latest implementation checkpoint — 2026-12-08
+
+The visitor gallery now exposes an **OWNER** and **PROOF** line on each of its eight station cards. The validator requires exactly eight stations and exactly eight ownership/proof metadata blocks. The [technical guide](../demonstrations/README.md) has been reordered to match the visitor station sequence and now records the owning authority, evidence class, and explicit limitation for every station.
+
+The Drone Construction card and guide now point to the verified [showcase run #10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515), replacing the obsolete run link. The guide preserves the distinction between Experiences simulation state, Renderer representation policy, and Visualize / GUI.SVG presentation. The CiAi guide's configured target [run #3](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/actions/runs/40027841199) was independently checked as completed successfully.
+
+Latest verified site/validator artifact: [Pages run #20](https://github.com/TrentBest/SimpleDemos/actions/runs/47981943634), artifact `github-pages` ID `16133316527`; build passed and deploy was skipped. Exact-head [Gallery Validation #50](https://github.com/TrentBest/SimpleDemos/actions/runs/47982015446) passed. [CiAi observer #193](https://github.com/TrentBest/SimpleDemos/actions/runs/47967780344) and [FSM_COS comparison validation #56](https://github.com/TrentBest/SimpleDemos/actions/runs/47967780606) passed. [Sith Policy #128](https://github.com/TrentBest/SimpleDemos/actions/runs/47982015448) failed closed; the four noncanonical branches remain `FSM_COS`, `FSM_NN`, `feature/ontology-paces`, and `work/minesweeper-playable-wpf`. No branch cleanup was performed. No deployment is claimed.
+
+The visible evidence ledger and validator now pin these five exact run URLs. The Pages artifact dynamically exposes its own exact build provenance through `build.json`; the static fallback link is a known verified artifact, not a deployment assertion.
+
 ## Station ownership and proof contract
 
 The gallery now renders an owner/proof line on every card. The distinction is intentional: SimpleDemos curates the evidence path, while the owning repositories remain authoritative for implementation truth.
