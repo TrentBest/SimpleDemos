@@ -82,8 +82,10 @@ public partial class MainWindow : Window
             var button = _cells[snapshot.Id.Row, snapshot.Id.Column];
             button.IsEnabled = _game.Status is not (MinesweeperStatus.Won or MinesweeperStatus.Lost)
                                && !snapshot.IsRevealed;
+            var showMine = snapshot.IsMine
+                           && (_game.Status == MinesweeperStatus.Lost || snapshot.IsRevealed);
             button.Content = snapshot.IsFlagged ? "⚑"
-                : snapshot.IsMine ? "✹"
+                : showMine ? "✹"
                 : snapshot.IsRevealed && snapshot.AdjacentMines > 0 ? snapshot.AdjacentMines.ToString()
                 : string.Empty;
 
