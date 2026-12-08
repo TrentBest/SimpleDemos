@@ -100,6 +100,8 @@
     .station-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .text-link { color: var(--ink); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
     .station small { color: var(--faint); font-size: 9px; text-align: right; }
+    .station .station-meta { margin-top: 7px; color: var(--faint); font-size: 9px; line-height: 1.35; letter-spacing: .015em; }
+    .station .station-meta strong { color: var(--muted); font-weight: 800; letter-spacing: .08em; }
     .ledger {
       min-height: 0; border: 1px solid var(--line); border-radius: 15px; padding: 19px;
       background: linear-gradient(160deg, rgba(20,34,57,.94), rgba(9,17,31,.92));
@@ -241,6 +243,7 @@
             <h2>The Fox &amp; the Sleeping Dog</h2>
             <p>Explore state-driven behavior through a browser illustration. A visual explanation, deliberately separate from the C# runtime.</p>
           </div>
+          <p class="station-meta">OWNER · FSM_API semantics / SimpleDemos illustration<br><strong>PROOF</strong> · Browser model only</p>
           <div class="station-foot"><span class="text-link">Explore the model ↗</span><small>Browser fixture</small></div>
         </a>
 
@@ -250,6 +253,7 @@
             <h2>Run the Real FSM</h2>
             <p>Execute the C# sample against FSM_API and export bounded frame observations for replay and inspection.</p>
           </div>
+          <p class="station-meta">OWNER · FSM_API<br><strong>PROOF</strong> · Executable C# trace</p>
           <div class="station-foot"><span class="text-link">Run &amp; inspect ↗</span><small>Source + trace recipe</small></div>
         </a>
 
@@ -259,15 +263,17 @@
             <h2>Direct vs. FSM_COS</h2>
             <p>Compare direct and composed execution using bounded, deterministic traces. Matching observations are scoped to tested scenarios.</p>
           </div>
+          <p class="station-meta">OWNER · FSM_COS + FSM_API<br><strong>PROOF</strong> · Bounded equivalence; performance unproven</p>
           <div class="station-foot"><span class="text-link">Inspect the contract ↗</span><small>CI comparison + limits</small></div>
         </a>
 
-        <a class="station" href="https://github.com/TrentBest/SimpleDemos/actions/workflows/drone-construction-showcase.yml">
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515">
           <div>
             <div class="station-top"><span class="index">04 / SIMULATION</span><span class="tag green">Build + artifact</span></div>
             <h2>Drone Construction</h2>
             <p>Watch a deterministic multi-agent construction run replayed from captured snapshots, with a separate Renderer → Visualize → GUI.SVG proof.</p>
           </div>
+          <p class="station-meta">OWNER · Experiences simulation / Renderer presentation<br><strong>PROOF</strong> · Snapshot replay + CPU/SVG artifact</p>
           <div class="station-foot"><span class="text-link">Open verified run ↗</span><small>Downloadable artifacts</small></div>
         </a>
 
@@ -277,6 +283,7 @@
             <h2>One Snapshot, Three Views</h2>
             <p>Follow one weather response through Visualize, Renderer + GUI, and a combined presentation path. CI uses a deterministic offline fixture.</p>
           </div>
+          <p class="station-meta">OWNER · Visualize / Renderer / GUI<br><strong>PROOF</strong> · Offline fixture; live API is a separate check</p>
           <div class="station-foot"><span class="text-link">Inspect the paths ↗</span><small>Adapter proof</small></div>
         </a>
 
@@ -286,6 +293,7 @@
             <h2>Minesweeper: One Domain, Many Hosts</h2>
             <p>A deterministic, host-independent game model with a proposed native WPF manifestation. The WPF work remains in its open pull request.</p>
           </div>
+          <p class="station-meta">OWNER · SimpleDemos Minesweeper domain<br><strong>PROOF</strong> · Deterministic model; WPF PR #12 open</p>
           <div class="station-foot"><span class="text-link">Inspect the WPF proposal ↗</span><small>PR #12 · not merged</small></div>
         </a>
 
@@ -295,6 +303,7 @@
             <h2>Semantic Bundle Resolution</h2>
             <p>Explore the boundary between readable bundle keys, semantic addresses, physical artifacts, integrity checks, and compiled materialization.</p>
           </div>
+          <p class="station-meta">OWNER · Ontology / ProtocolAi / MicroBundle contracts<br><strong>PROOF</strong> · Proposal PR #2 open; end-to-end gap remains</p>
           <div class="station-foot"><span class="text-link">Inspect the proposal ↗</span><small>PR #2 · not merged</small></div>
         </a>
 
@@ -304,6 +313,7 @@
             <h2>CiAi: Observe a Live Run</h2>
             <p>A cross-repository Actions demonstration that observes provider run evidence. It does not claim autonomous decisions or arbitrary execution.</p>
           </div>
+          <p class="station-meta">OWNER · CiAi<br><strong>PROOF</strong> · Read-only provider observation</p>
           <div class="station-foot"><span class="text-link">Inspect the evidence path ↗</span><small>Provider observation</small></div>
         </a>
       </div>
