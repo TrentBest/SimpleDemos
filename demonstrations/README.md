@@ -163,3 +163,10 @@ The [CiAi live-run workflow](02-ciai-live-run.md) uses the read-only client from
 - **Provider observation:** a read-only inspection of an existing external workflow run.
 
 When linking a demonstration elsewhere, state which evidence level it provides and what remains unproven.
+
+## Additional proposal shelf — Semantic Bundle Resolution
+
+The earlier [OntologyPaces proposal in PR #2](https://github.com/TrentBest/SimpleDemos/pull/2) remains available for review, but is not one of the eight current Gauntlet stations. It explores readable manifest keys, ProtocolAi symbol IDs, Ontology semantic addresses, physical artifact IDs, integrity checks, local caching, and a compiled-materializer probe against the real FSM_COS materializer.
+
+**Shows:** distinct identity layers and a compiled fixture materialized through the real assembly materializer.  
+**Does not prove:** one end-to-end path joining repository retrieval, cache verification, materialization, and FSM_COS catalog resolution. Transport is deterministic/in-memory and the proposal remains open and unmerged. Azure storage and AnyApp's compiled-in catalog are not connected.
