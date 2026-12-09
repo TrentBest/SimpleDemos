@@ -128,14 +128,20 @@ The experiment compares serial updates of one shared processing group with concu
 **Shows:** the tested workload can exercise concurrent updates to already-created independent groups while checking expected callback counts and recording environment-specific timings.  
 **Does not prove:** general FSM_API thread safety, concurrent safety of shared registries or mutation paths, or a portable performance advantage. Read the experiment's documented boundaries before interpreting its results.
 
-## 7. Semantic Bundle Resolution — ontology proposal
+## 7. Semantic Interaction — FSM_UserIO consumer proof
 
-**Owner boundary:** the proposal exercises the Ontology + ProtocolAi boundary and the MicroBundleRepository contracts; SimpleDemos hosts the proving-ground sample.
+**Owner boundary:** FSM_UserIO owns the platform-neutral semantic contracts; SimpleDemos owns the deterministic source fixtures, adapter translation, host-policy example, and consumer evidence. StoryBuilder coordinates visitor continuity but does not implement this consumer.
 
-The [OntologyPaces proposal in PR #2](https://github.com/TrentBest/SimpleDemos/pull/2) exercises readable manifest keys, ProtocolAi symbol IDs, Ontology semantic addresses, physical artifact IDs, integrity checks, local caching, and a compiled-materializer probe against the real FSM_COS materializer.
+Run the compiled .NET 10 consumer from the repository root after checking out FSM_UserIO into `dependencies/FSM_UserIO`:
 
-**Shows:** distinct identity layers and a compiled fixture materialized through the real assembly materializer.  
-**Does not prove:** one end-to-end path joining repository retrieval, cache verification, materialization, and FSM_COS catalog resolution. Transport is deterministic/in-memory and the proposal remains open and unmerged. Azure storage and AnyApp's compiled-in catalog are not connected.
+```powershell
+dotnet run --project samples/FsmUserIoSemanticProof/FsmUserIoSemanticProof.csproj --configuration Release
+```
+
+The keyboard Enter and pointer primary-click fixtures converge on the same `SemanticIntent`. The interaction carries a source observation, expression, opaque payload, and correlation context. A separate sample-owned host policy accepts the confirm intent and rejects Delete, then returns correlation-matched `SemanticFeedback`. CI checks the consumer against the FSM_UserIO development project and records the exact resolved dependency SHA in its proof artifact.
+
+**Shows:** a real compiled consumer of FSM_UserIO's expanded development contracts, deterministic adapter translation, host-owned accept/reject policy, and feedback correlation.  
+**Does not prove:** live browser-to-.NET transport, native device acquisition, authenticated source provenance, authorization by FSM_UserIO, or execution of a domain operation. The published `0.1.0-alpha.1` package remains the earlier SemanticIntent-only baseline; this consumer intentionally uses development source.
 
 ## 8. CiAi — observe a live run
 
