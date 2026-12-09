@@ -15,7 +15,7 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 ## Visitor journey
 
 1. **Threshold — arrive at the Gauntlet.** The Workshop identity and gallery purpose are immediately visible, with routes back to WebPage and StoryBuilder.
-2. **Choose a station.** The current gallery groups examples around state behavior, execution, composition, simulation, presentation, interaction, ontology, and governance.
+2. **Choose a station.** The current gallery groups examples around state behavior, execution, composition, simulation, presentation, concurrency, semantic interaction, and governance.
 3. **Inspect the proof.** Follow the station to source, deterministic fixtures, reproducible commands, pull requests, or exact Actions runs.
 4. **Read the boundary.** Distinguish browser illustration from C# execution; source comparison from general equivalence; artifact build from deployment; and navigation from integration.
 5. **Passage to the owner.** Continue to the repository that owns the implementation, then return through the Workshop's shared navigation.
@@ -38,6 +38,7 @@ A first-person walk-mode prototype now accompanies the static gallery. It presen
 - A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
 - A repository-owned CSS-3D walk-mode corridor with keyboard/touch bay navigation, left-click/Enter station inspection, an Escape exit, and a readable static fallback. Movement is explicitly presentation-only.
 - An eight-station, responsive static gallery at `site/index.html`.
+- A compiled FSM_UserIO development-source consumer with deterministic keyboard/pointer fixture adapters, host-owned accept/reject policy, correlation-preserving feedback, and a CI proof manifest recording the exact dependency SHA. The fixture is not live browser transport.
 - A no-network structural validator at `tools/validate-pages.py`.
 - A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the generated record's schema, SHA, run identity, and repository-scoped URL, and uploads it.
 - A small provenance reader in the gallery that consumes the producer's camelCase `build.json` contract (`sourceRef`, `sourceSha`, `runId`, `runAttempt`, `runUrl`) when served from Pages and links to the artifact-producing Actions run. The static validator checks the browser/producer field contract; the Pages artifact validator also parses and validates the generated record.
@@ -86,7 +87,7 @@ The gallery now renders an owner/proof line on every card. The distinction is in
 | Drone Construction | Experiences simulation; Renderer / Visualize / GUI.SVG presentation | Snapshot replay + CPU/SVG artifact | Not a hosted app, GPU proof, or 100,000-agent result |
 | One Snapshot, Three Views | Visualize / Renderer / GUI presentation adapters | Offline fixture; live API separate | No live API call in CI and no GPU claim |
 | Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Bounded concurrency correctness and timing observations | Does not establish general thread safety or portable performance |
-| Semantic Bundle Resolution | Ontology / ProtocolAi / MicroBundle contracts | Proposal PR #2 open | Full repository-to-materializer-to-FSM_COS flow is not yet end-to-end |
+| Semantic Interaction | FSM_UserIO semantic contracts; SimpleDemos fixture adapter and host policy | Compiled .NET consumer with deterministic accept/reject and correlation checks; exact dependency SHA recorded by CI | No live browser transport, native device acquisition, FSM_UserIO authorization, or domain side effect |
 | CiAi live run | CiAi observer; SimpleDemos workflow | Read-only provider observation | No LLM decision or autonomous action |
 
 The Drone Construction guide now points to verified showcase run [#10](https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515), rather than the superseded run link. The CiAi guide's configured target [run #3](https://github.com/TrentBest/TheSingularityWorkshop.CiAi/actions/runs/40027841199) was independently checked as completed successfully.
@@ -98,7 +99,8 @@ The Drone Construction guide now points to verified showcase run [#10](https://g
 - **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
 - **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration. The renderer proof consumes the authoritative Experiences snapshot through Renderer → Visualize → GUI.SVG using the source-mode FSM_API, ProtocolAi, and MicroBundleDomain dependency graph. Its current bounded presentation selects one individual agent, represents two other agents as aggregates, and adds three explicitly illustrative scenario overlays; those overlays are not simulation state. The workflow validates these semantics from the generated manifest. Each showcase job carries a source-provenance sidecar with exact resolved SHAs for every checked-out repository; the requested `development` ref alone is not an immutable reproduction identity.
 - **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
-- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; the station does not claim general FSM_API thread safety. Semantic Bundle Resolution remains a separately labeled proposal.
+- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; the station does not claim general FSM_API thread safety.
+- **Semantic Interaction:** FSM_UserIO owns source-neutral values; SimpleDemos owns fixture adapters and its example host policy. `Act` describes a capability and grants no authority. The browser corridor is not connected to the .NET process. The published Alpha 1 package remains the earlier intent-only baseline; expanded contracts are consumed from development source.
 - **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
 
 ## Ecosystem placement
