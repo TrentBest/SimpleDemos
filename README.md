@@ -93,15 +93,11 @@ The direct baseline remains in [`Stress/Program.cs`](Stress/Program.cs). The mea
 
 SimpleDemos also hosts the first cross-repository [CiAi live-run demonstration](demonstrations/02-ciai-live-run.md). The [GitHub Actions workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/ciai-live-demo.yml) shows the read-only observation runs triggered by `development` pushes. Inspect the selected run's logs for the provider facts and evidence URL. This is provider-ingestion proof—not yet an LLM-driven or action-executing workflow.
 
-## Minesweeper: deterministic game domain
+## Minesweeper: ownership handoff
 
-The repository now includes a host-independent Minesweeper domain and focused tests. The same authoritative game state is designed to support browser, WPF, SVG, or future 3D manifestations without duplicating the rules. Start with [`Minesweeper/README.md`](Minesweeper/README.md); the domain is deliberately not packaged as a NuGet dependency. A first native WPF host is under review in [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12); it is not yet part of the `development` integration baseline.
+The deterministic, host-independent Minesweeper domain and its proposed WPF host were developed here, but this capability overlaps with GitHackforFun's existing 3D Minesweeper project. Further Minesweeper feature work is paused in SimpleDemos while the ownership decision is coordinated in [GitHackforFun issue #5](https://github.com/TrentBest/GitHackforFun/issues/5).
 
-Run its tests with:
-
-```bash
-dotnet test Minesweeper.Tests/Minesweeper.Tests.csproj
-```
+The source and tests remain available in this repository for review; [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12) is still open and unmerged. No transfer, deletion, or merge is implied. The Gauntlet's current interaction/concurrency station now showcases the separate FSM_API concurrency experiment instead.
 
 ## 🔵 00 · The problem
 
