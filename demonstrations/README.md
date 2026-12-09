@@ -111,14 +111,22 @@ CI builds the console and WPF hosts and runs all three paths against a determini
 **Shows:** one shared snapshot can feed independent visual and semantic/textual presentation paths.  
 **Does not prove:** a live API call during CI, production GPU execution, Renderer-owned text serialization, or external API reliability.
 
-## 6. Minesweeper — interaction and host separation
+## 6. Independent FSM groups — bounded concurrency experiment
 
-**Owner:** SimpleDemos owns the host-independent Minesweeper game model.
+**Owner boundary:** FSM_API owns the runtime and its concurrency contract; SimpleDemos owns this bounded experiment and its measurement harness.
 
-The model keeps game rules, deterministic seeded layouts, first-reveal safety, flood reveal, and terminal state outside the proposed WPF host. The native Windows WPF manifestation is described in [PR #12](https://github.com/TrentBest/SimpleDemos/pull/12).
+**Start:** [MultiThreadedStress experiment guide](../MultiThreadedStress/README.md)
 
-**Shows:** a deterministic domain model with a proposed native host that calls into the same game rules.  
-**Does not prove:** a merged or published WPF application. PR #12 remains open and unmerged; Renderer/Visualize MicroBundle integration is later work.
+Run the deliberately bounded experiment with:
+
+```powershell
+dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release
+```
+
+The experiment compares serial updates of one shared processing group with concurrent updates of independently configured groups. It checks callback counts and records per-trial CSV observations. Its default worker count and iteration limits are intentionally conservative; larger runs should be requested explicitly and only on a known machine.
+
+**Shows:** the tested workload can exercise concurrent updates to already-created independent groups while checking expected callback counts and recording environment-specific timings.  
+**Does not prove:** general FSM_API thread safety, concurrent safety of shared registries or mutation paths, or a portable performance advantage. Read the experiment's documented boundaries before interpreting its results.
 
 ## 7. Semantic Bundle Resolution — ontology proposal
 
