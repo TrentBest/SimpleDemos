@@ -33,6 +33,12 @@ REQUIRED_TEXT = (
     "THE<br>GAUNTLET",
     "Independent FSM Groups",
     "Not a thread-safety guarantee",
+    "ENTER WALK MODE",
+    "PRESENTATION NAVIGATION",
+    "left-click inspect",
+    "station-inspection",
+    "walk-prev",
+    "walk-next",
     "Observe",
     "Trace",
     "Challenge",
@@ -183,6 +189,7 @@ def main() -> int:
         "build.run_url",
         "Minesweeper: One Domain, Many Hosts",
         "06 / INTERACTION",
+        "static gallery experience, not a hosted runtime",
     ):
         if stale.casefold() in source.casefold():
             failures.append(f"stale evidence or contract reference remains in gallery: {stale}")
