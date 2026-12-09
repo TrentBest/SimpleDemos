@@ -40,6 +40,7 @@ A first-person walk-mode prototype now accompanies the static gallery. It presen
 - An eight-station, responsive static gallery at `site/index.html`.
 - A compiled FSM_UserIO development-source consumer with deterministic keyboard/pointer fixture adapters, host-owned accept/reject policy, correlation-preserving feedback, and a CI proof manifest recording the exact dependency SHA.
 - A station-07 diegetic signal translator in the browser inspection terminal, illustrating keyboard/pointer convergence, correlation, host feedback, and the absence of execution. It is a separate browser teaching model, not the .NET assembly or live transport.
+- A pinned Playwright Chromium acceptance workflow that exercises the eight-station index, reduced motion, first-person bay navigation, station-07 semantic terminal, keyboard/pointer convergence, Delete rejection, Escape exits, mobile static index, and uncaught page errors.
 - A no-network structural validator at `tools/validate-pages.py`.
 - A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the generated record's schema, SHA, run identity, and repository-scoped URL, and uploads it.
 - A small provenance reader in the gallery that consumes the producer's camelCase `build.json` contract (`sourceRef`, `sourceSha`, `runId`, `runAttempt`, `runUrl`) when served from Pages and links to the artifact-producing Actions run. The static validator checks the browser/producer field contract; the Pages artifact validator also parses and validates the generated record.
@@ -228,4 +229,15 @@ Exact site/validator source: `4c414b59207f6bf1148c02951a0ce44f946b654d`.
 - [Pages artifact build #35](https://github.com/TrentBest/SimpleDemos/actions/runs/48223826389) passed and uploaded artifact [16246953210](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16246953210) from the exact source above. Deployment was skipped.
 - [Sith Policy #171](https://github.com/TrentBest/SimpleDemos/actions/runs/48223825891) failed closed because the four noncanonical branches remain; no branch was deleted.
 
-The CSS-3D corridor is now included in the validated artifact. It has not yet received real-browser/manual acceptance, and the artifact has not been deployed publicly.
+The CSS-3D corridor and semantic terminal are now included in the validated artifact. Automated Chromium acceptance has passed for the scripted visitor journey; manual multi-browser/device and assistive-technology review remains outstanding. The artifact has not been deployed publicly.
+
+## Semantic interaction and browser acceptance — 2026-12-09
+
+- Compiled FSM_UserIO consumer: [workflow #48245400825](https://github.com/TrentBest/SimpleDemos/actions/runs/48245400825) passed all seven semantic checks and uploaded [proof artifact 16256581228](https://github.com/TrentBest/SimpleDemos/actions/runs/48245400825/artifacts/16256581228). The exact FSM_UserIO development dependency SHA recorded by the run is `50844c04bf5bfcd52c3e831eb32aeb1d11ffe18b`.
+- Gallery validation: [#48247212251](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212251) passed for the eight-station source.
+- Pages artifact build: [#48247067275](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275) passed and uploaded artifact [16256807188](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275/artifacts/16256807188); deployment was skipped.
+- CiAi observer: [#48247212296](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212296) passed.
+- Browser acceptance: [Chromium visitor journey #48247714848](https://github.com/TrentBest/SimpleDemos/actions/runs/48247714848) passed station navigation, semantic fixture traces, policy rejection, reduced motion, Escape handling, mobile fallback, and zero page errors.
+- Sith Policy: [#48247212312](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212312) failed closed because the repository still has noncanonical branches. No branch was deleted.
+
+The exact site revision for the Pages artifact is `6d55636575ab7a590d1c8aefb84959a77f2f6bef`. Automated browser coverage is not a substitute for manual multi-browser, device, keyboard-only, screen-reader, and visual review. No deployment, release, or merge is claimed.
