@@ -182,6 +182,14 @@
     .inspection-meta { padding: 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 11px; }
     .inspection-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
     .inspection-actions a { color: var(--cyan); text-decoration: none; }
+    .semantic-lab { margin-top: 18px; padding: 16px; border: 1px solid rgba(120,217,239,.28); border-radius: 12px; background: rgba(8,18,32,.72); }
+    .semantic-lab[hidden] { display: none; }
+    .semantic-lab h3 { margin: 0 0 6px; color: var(--cyan); font: 800 10px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+    .semantic-lab p { margin: 0 0 12px; color: var(--muted); font-size: 11px; }
+    .semantic-signals { display: flex; flex-wrap: wrap; gap: 8px; }
+    .semantic-signals button { border: 1px solid rgba(120,217,239,.35); border-radius: 99px; padding: 8px 11px; background: rgba(120,217,239,.08); color: var(--ink); cursor: pointer; font: 700 9px ui-sans-serif, system-ui; }
+    .semantic-signals button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .semantic-trace { margin: 12px 0 0; padding: 12px; overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 8px; background: rgba(0,0,0,.28); color: var(--green); font: 10px/1.55 ui-monospace, monospace; }
     @media (max-width: 560px) {
       .gallery.walk-mode { min-height: 520px; }
       .gallery.walk-mode .station { width: 78vw; height: 340px; }
@@ -426,6 +434,16 @@
       <h2 id="inspection-title"></h2>
       <p id="inspection-description"></p>
       <p class="inspection-meta" id="inspection-meta"></p>
+      <section class="semantic-lab" id="semantic-lab" hidden aria-label="Semantic interaction browser teaching model">
+        <h3>Signal translator · browser teaching model</h3>
+        <p>This local illustration mirrors the consumer's contract flow; it does not load or execute the .NET assembly. Try equivalent inputs and a rejected request.</p>
+        <div class="semantic-signals">
+          <button type="button" data-semantic-signal="keyboard">Keyboard · Enter</button>
+          <button type="button" data-semantic-signal="pointer">Pointer · Primary</button>
+          <button type="button" data-semantic-signal="delete">Keyboard · Delete</button>
+        </div>
+        <pre class="semantic-trace" id="semantic-trace" aria-live="polite">Awaiting a fixture signal…</pre>
+      </section>
       <div class="inspection-actions">
         <a id="inspection-link" href="https://github.com/TrentBest/SimpleDemos">Open source and evidence ↗</a>
         <button id="inspection-close" type="button">Close inspection</button>
@@ -513,6 +531,8 @@
       const inspectionDescription = document.getElementById("inspection-description");
       const inspectionMeta = document.getElementById("inspection-meta");
       const inspectionLink = document.getElementById("inspection-link");
+      const semanticLab = document.getElementById("semantic-lab");
+      const semanticTrace = document.getElementById("semantic-trace");
       let active = 0;
       let walking = false;
 
@@ -537,6 +557,9 @@
         inspectionTitle.textContent = station.querySelector("h2").textContent;
         inspectionDescription.textContent = station.querySelector(":scope > div > p").textContent;
         inspectionMeta.textContent = station.querySelector(".station-meta").textContent;
+        const isSemanticStation = station.querySelector(".index").textContent.includes("07 / INTERACTION");
+        semanticLab.hidden = !isSemanticStation;
+        semanticTrace.textContent = "Awaiting a fixture signal…";
         inspectionLink.href = station.href;
         dialog.showModal();
         closeInspection.focus();
@@ -563,6 +586,25 @@
         toggle.focus();
       };
 
+      document.querySelectorAll("[data-semantic-signal]").forEach(button => button.addEventListener("click", () => {
+        const signal = button.dataset.semanticSignal;
+        const source = signal === "pointer" ? "pointer-fixture" : "keyboard-fixture";
+        const observation = signal === "pointer" ? "pointer.primary" : signal === "delete" ? "key.delete" : "key.enter";
+        const expression = signal === "delete" ? "delete" : "confirm";
+        const intent = expression;
+        const accepted = intent === "confirm";
+        semanticTrace.textContent = [
+          "OBSERVATION  " + observation,
+          "SOURCE       " + source + " (fixture label, not authenticated provenance)",
+          "EXPRESSION   " + expression,
+          "INTENT       " + intent,
+          "CORRELATION  6b6f2e3a-0a6c-4c13-8d0f-3a7f7a9b2c11",
+          "CAPABILITY   host.confirm-order · Act (descriptive only)",
+          "HOST POLICY  " + (accepted ? "ACCEPTED" : "REJECTED"),
+          "FEEDBACK     " + (accepted ? "Accepted" : "Rejected") + " · correlation preserved",
+          "EXECUTION    none"
+        ].join("\n");
+      }));
       toggle.addEventListener("click", () => walking ? exit() : enter());
       previous.addEventListener("click", () => move(-1));
       next.addEventListener("click", () => move(1));
