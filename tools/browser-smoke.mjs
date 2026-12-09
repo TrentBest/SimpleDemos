@@ -15,8 +15,17 @@ try {
     getComputedStyle(element, "::before").animationName);
   assert.equal(orbitAnimation, "none", "arrival orbit must respect reduced motion");
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#skip-arrival").click();
   await page.locator("#walk-toggle").click();
+  await page.locator("#walk-next").click();
+  assert.equal(await page.locator("a.station").nth(1).getAttribute("aria-current"), "true", "touch Next must advance one bay");
+  await page.locator("#walk-prev").click();
+  assert.equal(await page.locator("a.station").nth(0).getAttribute("aria-current"), "true", "touch Previous must return one bay");
+  await page.keyboard.press("d");
+  assert.equal(await page.locator("a.station").nth(1).getAttribute("aria-current"), "true", "WASD must advance one bay");
+  await page.keyboard.press("a");
+  assert.equal(await page.locator("a.station").nth(0).getAttribute("aria-current"), "true", "WASD must retreat one bay");
   for (let index = 0; index < 6; index += 1) {
     await page.keyboard.press("ArrowRight");
   }
@@ -48,10 +57,12 @@ try {
   await page.keyboard.press("Escape");
   await page.locator("#station-inspection").waitFor({ state: "hidden" });
   assert.equal(await page.locator(".gallery").evaluate(element => element.classList.contains("walk-mode")), true);
+  await page.locator("a.station").nth(6).click();
+  await page.locator("#station-inspection").waitFor({ state: "visible" });
+  await page.locator("#inspection-close").click();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator(".gallery").evaluate(element => element.classList.contains("walk-mode")), false);
 
-  await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.locator("a.station").count(), 8, "mobile layout must retain the complete static evidence index");
   assert.deepEqual(pageErrors, [], "browser runtime must not emit uncaught page errors");
 
