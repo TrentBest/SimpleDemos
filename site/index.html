@@ -585,9 +585,6 @@
         } else if (key === "s" || key === "arrowdown" || key === "a" || key === "arrowleft") {
           event.preventDefault();
           move(-1);
-        } else if (key === "enter") {
-          event.preventDefault();
-          inspect(stations[active]);
         } else if (key === "escape") {
           event.preventDefault();
           exit();
