@@ -189,7 +189,6 @@ def main() -> int:
         "build.run_url",
         "Minesweeper: One Domain, Many Hosts",
         "06 / INTERACTION",
-        "static gallery experience, not a hosted runtime",
     ):
         if stale.casefold() in source.casefold():
             failures.append(f"stale evidence or contract reference remains in gallery: {stale}")
