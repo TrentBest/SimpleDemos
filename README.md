@@ -89,6 +89,18 @@ The direct control is `dotnet run --project QuickBrownFox/QuickBrownFox.csproj -
 
 The direct baseline remains in [`Stress/Program.cs`](Stress/Program.cs). The measurement rules and known historical-baseline caveats are in [`FSM_COS stress benchmark protocol`](docs/FSM_COS_STRESS_BENCHMARK.md).
 
+## FSM_UserIO semantic interaction consumer
+
+The [compiled semantic-interaction consumer](samples/FsmUserIoSemanticProof/README.md) proves the SimpleDemos adapter/host boundary against the current FSM_UserIO development source. Deterministic keyboard and pointer fixtures converge on one intent, carry observation/expression/payload/correlation values, and receive host-owned accept/reject feedback. The [dedicated CI workflow](.github/workflows/userio-semantic-proof.yml) records the exact FSM_UserIO source SHA in a downloadable proof manifest.
+
+Clone FSM_UserIO into `dependencies/FSM_UserIO`, then run:
+
+```powershell
+dotnet run --project samples/FsmUserIoSemanticProof/FsmUserIoSemanticProof.csproj --configuration Release
+```
+
+The expanded contracts are development-source only; the published `0.1.0-alpha.1` package remains the earlier SemanticIntent-only baseline. Fixture adapters do not acquire live devices, FSM_UserIO does not authorize requests, and the sample executes no domain operation.
+
 ## AI-facing CI proof
 
 SimpleDemos also hosts the first cross-repository [CiAi live-run demonstration](demonstrations/02-ciai-live-run.md). The [GitHub Actions workflow history](https://github.com/TrentBest/SimpleDemos/actions/workflows/ciai-live-demo.yml) shows the read-only observation runs triggered by `development` pushes. Inspect the selected run's logs for the provider facts and evidence URL. This is provider-ingestion proof—not yet an LLM-driven or action-executing workflow.
