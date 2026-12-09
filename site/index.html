@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="The Singularity Workshop Demonstration Gallery: focused, reproducible proofs with explicit evidence and limits.">
+  <title>SimpleDemos | Demonstration Gallery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #eef4ff;
+      --muted: #9baac2;
+      --faint: #65758f;
+      --line: rgba(151, 177, 214, .18);
+      --panel: rgba(16, 27, 47, .82);
+      --panel-strong: rgba(20, 34, 57, .96);
+      --cyan: #78d9ef;
+      --gold: #f3c879;
+      --green: #8fe0b1;
+      --violet: #b9a4ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 12%, rgba(45, 105, 143, .22), transparent 38%),
+        radial-gradient(ellipse at 88% 82%, rgba(102, 72, 145, .19), transparent 35%),
+        linear-gradient(145deg, #080d18 0%, #0c1628 52%, #090f1d 100%);
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    .frame {
+      width: min(1600px, 100%);
+      height: 100svh;
+      min-height: 620px;
+      margin: 0 auto;
+      padding: clamp(16px, 2.2vw, 34px);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: clamp(12px, 1.5vh, 20px);
+    }
+    .topline, .footer, .eyebrow, .meta, .station-top, .ledger-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .sigil {
+      width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid rgba(120,217,239,.55);
+      border-radius: 50%; display: grid; place-items: center; color: var(--cyan);
+      box-shadow: 0 0 26px rgba(120,217,239,.12), inset 0 0 18px rgba(120,217,239,.08);
+      font-size: 20px;
+    }
+    .brand-name { font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+    .brand-sub { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .topnav { display: flex; gap: 20px; color: var(--muted); font-size: 12px; }
+    .topnav a:hover, .text-link:hover { color: var(--cyan); }
+    .intro { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; gap: 24px; }
+    .kicker { color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; }
+    h1 { margin: 7px 0 7px; font-size: clamp(30px, 4vw, 56px); line-height: .98; letter-spacing: -.045em; }
+    .lead { max-width: 760px; margin: 0; color: var(--muted); font-size: clamp(13px, 1.15vw, 16px); }
+    .path {
+      justify-self: end; text-align: right; color: var(--faint); font-size: 10px;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .path strong { color: var(--ink); font-weight: 650; }
+    .content { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr); gap: 16px; }
+    .gallery {
+      min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .station {
+      position: relative; min-width: 0; overflow: hidden; padding: 15px 17px;
+      border: 1px solid var(--line); border-radius: 13px;
+      background: linear-gradient(135deg, rgba(21,37,61,.92), rgba(11,21,38,.78));
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .station::after {
+      content: ""; position: absolute; width: 120px; height: 120px; right: -55px; bottom: -70px;
+      border-radius: 50%; border: 1px solid rgba(120,217,239,.12);
+      box-shadow: 0 0 0 15px rgba(120,217,239,.025), 0 0 0 31px rgba(120,217,239,.02);
+      pointer-events: none;
+    }
+    .station:hover { border-color: rgba(120,217,239,.62); transform: translateY(-2px); background: var(--panel-strong); }
+    .station-top { justify-content: flex-start; gap: 9px; }
+    .index { color: var(--faint); font: 700 10px/1 ui-monospace, monospace; letter-spacing: .12em; }
+    .tag {
+      border: 1px solid rgba(120,217,239,.28); border-radius: 99px; padding: 3px 8px;
+      color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .tag.green { color: var(--green); border-color: rgba(143,224,177,.3); }
+    .tag.gold { color: var(--gold); border-color: rgba(243,200,121,.3); }
+    .tag.violet { color: var(--violet); border-color: rgba(185,164,255,.3); }
+    h2 { margin: 10px 0 5px; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.12; letter-spacing: -.02em; }
+    .station p { max-width: 52ch; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .station-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .text-link { color: var(--ink); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .station small { color: var(--faint); font-size: 9px; text-align: right; }
+    .station .station-meta { margin-top: 7px; color: var(--faint); font-size: 9px; line-height: 1.35; letter-spacing: .015em; }
+    .station .station-meta strong { color: var(--muted); font-weight: 800; letter-spacing: .08em; }
+    .ledger {
+      min-height: 0; border: 1px solid var(--line); border-radius: 15px; padding: 19px;
+      background: linear-gradient(160deg, rgba(20,34,57,.94), rgba(9,17,31,.92));
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .ledger-head { align-items: flex-start; }
+    .ledger h2 { margin: 4px 0 0; font-size: 20px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); margin-top: 6px; }
+    .rule { height: 1px; background: var(--line); }
+    .sequence { display: grid; gap: 12px; }
+    .step { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
+    .step-num {
+      width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%;
+      display: grid; place-items: center; color: var(--cyan); font: 700 10px ui-monospace, monospace;
+    }
+    .step strong { display: block; font-size: 12px; }
+    .step span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .evidence { margin-top: auto; padding: 13px; border: 1px solid rgba(143,224,177,.2); border-radius: 10px; background: rgba(35,88,69,.12); }
+    .evidence strong { display: block; color: var(--green); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .evidence p { margin: 6px 0 9px; color: var(--muted); font-size: 10px; }
+    .evidence a { color: var(--green); font-size: 10px; font-weight: 750; }
+    .boundary { color: var(--faint); font-size: 9px; line-height: 1.5; }
+    .content.walking { grid-template-columns: minmax(0, 1fr); }
+    .content.walking .ledger { display: none; }
+    .gallery.walk-mode {
+      position: relative; display: block; min-height: min(68vh, 680px); overflow: hidden;
+      border: 1px solid rgba(120,217,239,.28); border-radius: 16px;
+      background: radial-gradient(ellipse at 50% 38%, rgba(40,104,142,.30), transparent 42%), linear-gradient(180deg, #0b1729 0%, #0a1424 62%, #080e19 100%);
+      perspective: 1200px; isolation: isolate;
+    }
+    .gallery.walk-mode::before {
+      content: ""; position: absolute; z-index: -1; left: -12%; right: -12%; bottom: -24%;
+      height: 58%; transform: rotateX(66deg); transform-origin: bottom center;
+      border-top: 1px solid rgba(120,217,239,.34);
+      background: repeating-linear-gradient(90deg, transparent 0 8.2%, rgba(120,217,239,.10) 8.3% 8.45%, transparent 8.55% 16.6%), repeating-linear-gradient(0deg, transparent 0 17%, rgba(120,217,239,.10) 17.2% 17.5%, transparent 17.7% 34%), linear-gradient(180deg, rgba(120,217,239,.08), rgba(120,217,239,0));
+      box-shadow: 0 -20px 80px rgba(120,217,239,.06);
+    }
+    .gallery.walk-mode::after {
+      content: ""; position: absolute; z-index: -1; left: 50%; top: 6%; width: min(42vw, 520px);
+      aspect-ratio: 1; transform: translateX(-50%); border: 1px solid rgba(185,164,255,.20);
+      border-radius: 50%; box-shadow: 0 0 0 34px rgba(185,164,255,.025), 0 0 80px rgba(120,217,239,.08);
+      pointer-events: none;
+    }
+    .gallery.walk-mode .station {
+      position: absolute; left: 50%; top: 46%; width: min(36vw, 420px);
+      height: min(55vh, 370px); min-height: 240px; margin: 0;
+      transform-origin: center center; box-shadow: 0 22px 70px rgba(0,0,0,.42);
+      border-color: rgba(120,217,239,.38); cursor: pointer; will-change: transform, opacity;
+    }
+    .gallery.walk-mode .station:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
+    .walk-hud {
+      position: absolute; z-index: 200; left: 14px; right: 14px; bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 11px 14px; border: 1px solid rgba(120,217,239,.30); border-radius: 11px;
+      background: rgba(5,12,23,.88); backdrop-filter: blur(12px); color: var(--muted);
+      font: 10px ui-monospace, monospace; letter-spacing: .04em;
+    }
+    .walk-hud[hidden] { display: none; }
+    .walk-hud-controls { display: flex; align-items: center; gap: 7px; }
+    .walk-hud button, .inspection-actions button, .inspection-actions a {
+      border: 1px solid rgba(120,217,239,.40); border-radius: 99px; padding: 8px 12px;
+      background: rgba(120,217,239,.10); color: var(--ink); cursor: pointer;
+      font: 750 9px ui-sans-serif, system-ui; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .walk-hud button:focus-visible, .inspection-actions button:focus-visible, .inspection-actions a:focus-visible {
+      outline: 2px solid var(--cyan); outline-offset: 3px;
+    }
+    .station-inspection {
+      width: min(620px, calc(100vw - 32px)); max-width: 620px; padding: 0;
+      border: 1px solid rgba(120,217,239,.42); border-radius: 16px;
+      background: #0c1728; color: var(--ink); box-shadow: 0 28px 100px rgba(0,0,0,.62);
+    }
+    .station-inspection::backdrop { background: rgba(2,6,13,.78); backdrop-filter: blur(7px); }
+    .inspection-panel { padding: clamp(20px, 4vw, 34px); }
+    .inspection-kicker { color: var(--cyan); font: 800 9px ui-monospace, monospace; letter-spacing: .2em; }
+    .inspection-panel h2 { margin: 12px 0; font-size: clamp(22px, 4vw, 34px); }
+    .inspection-panel p { color: var(--muted); line-height: 1.6; }
+    .inspection-meta { padding: 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 11px; }
+    .inspection-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .inspection-actions a { color: var(--cyan); text-decoration: none; }
+    .semantic-lab { margin-top: 18px; padding: 16px; border: 1px solid rgba(120,217,239,.28); border-radius: 12px; background: rgba(8,18,32,.72); }
+    .semantic-lab[hidden] { display: none; }
+    .semantic-lab h3 { margin: 0 0 6px; color: var(--cyan); font: 800 10px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+    .semantic-lab p { margin: 0 0 12px; color: var(--muted); font-size: 11px; }
+    .semantic-signals { display: flex; flex-wrap: wrap; gap: 8px; }
+    .semantic-signals button { border: 1px solid rgba(120,217,239,.35); border-radius: 99px; padding: 8px 11px; background: rgba(120,217,239,.08); color: var(--ink); cursor: pointer; font: 700 9px ui-sans-serif, system-ui; }
+    .semantic-signals button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .semantic-trace { margin: 12px 0 0; padding: 12px; overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 8px; background: rgba(0,0,0,.28); color: var(--green); font: 10px/1.55 ui-monospace, monospace; }
+    @media (max-width: 560px) {
+      .gallery.walk-mode { min-height: 520px; }
+      .gallery.walk-mode .station { width: 78vw; height: 340px; }
+      .walk-hud { left: 8px; right: 8px; bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .gallery.walk-mode .station { will-change: auto; } }
+    .footer { border-top: 1px solid var(--line); padding-top: 11px; color: var(--faint); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .footer strong { color: var(--muted); font-weight: 650; }
+    .arrival {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      padding: clamp(20px, 5vw, 72px); overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(45, 105, 143, .30), transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(102, 72, 145, .22), transparent 44%),
+        #070c16;
+    }
+    .arrival[hidden] { display: none; }
+    .arrival::before, .arrival::after {
+      content: ""; position: absolute; width: min(72vw, 760px); aspect-ratio: 1;
+      border: 1px solid rgba(120,217,239,.16); border-radius: 50%;
+      box-shadow: 0 0 0 38px rgba(120,217,239,.025), 0 0 0 92px rgba(120,217,239,.018);
+      animation: gauntlet-orbit 24s linear infinite;
+    }
+    .arrival::after { width: min(48vw, 510px); border-color: rgba(185,164,255,.18); animation-direction: reverse; animation-duration: 32s; }
+    @keyframes gauntlet-orbit { to { transform: rotate(360deg); } }
+    .arrival-panel { position: relative; z-index: 1; width: min(900px, 100%); text-align: center; }
+    .arrival-kicker { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: .32em; text-transform: uppercase; }
+    .arrival-title { margin: 18px 0 12px; font-size: clamp(42px, 8vw, 92px); line-height: .88; letter-spacing: -.065em; }
+    .arrival-lead { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: clamp(14px, 1.6vw, 18px); }
+    .arrival-sequence { display: flex; justify-content: center; gap: clamp(12px, 3vw, 36px); margin: 38px 0; }
+    .arrival-beat { min-width: 120px; padding: 12px 18px; border-top: 1px solid rgba(120,217,239,.35); color: var(--ink); font: 750 10px ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+    .arrival-beat span { display: block; margin-bottom: 7px; color: var(--faint); font-size: 9px; }
+    .arrival-proof { margin: -16px auto 22px; color: var(--faint); font: 10px ui-monospace, monospace; letter-spacing: .04em; }
+    .arrival-actions { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .arrival-actions button, .arrival-replay {
+      border: 1px solid rgba(120,217,239,.55); border-radius: 99px; padding: 13px 22px;
+      background: rgba(120,217,239,.10); color: var(--ink); cursor: pointer;
+      font: 800 10px ui-sans-serif, system-ui; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .arrival-actions button:hover, .arrival-replay:hover { background: rgba(120,217,239,.20); }
+    .arrival-actions .arrival-skip { border-color: transparent; background: transparent; color: var(--muted); }
+    .arrival-actions button:focus-visible, .arrival-replay:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    .arrival-replay { padding: 7px 11px; font-size: 9px; }
+    @media (max-width: 560px) {
+      .arrival-sequence { gap: 5px; margin: 28px 0; }
+      .arrival-beat { min-width: 0; padding: 10px 8px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arrival::before, .arrival::after { animation: none !important; }
+      .arrival, .station { transition: none !important; }
+    }
+    @media (max-height: 760px) {
+      .frame { gap: 10px; padding: 16px 22px; }
+      .station { padding: 11px 13px; }
+      .station p { font-size: 10px; }
+      .ledger { padding: 14px; gap: 10px; }
+      .sequence { gap: 8px; }
+    }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .frame { height: auto; min-height: 100svh; }
+      .content { grid-template-columns: 1fr; }
+      .gallery { grid-template-rows: none; grid-auto-rows: minmax(150px, auto); }
+      .ledger { min-height: 420px; }
+    }
+    @media (max-width: 560px) {
+      .topline { align-items: flex-start; }
+      .topnav { gap: 10px; flex-direction: column; text-align: right; }
+      .intro { grid-template-columns: 1fr; }
+      .path { justify-self: start; text-align: left; }
+      .gallery { grid-template-columns: 1fr; }
+      .footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <section class="arrival" id="arrival" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title" aria-describedby="arrival-description">
+    <div class="arrival-panel">
+      <div class="arrival-kicker">The Singularity Workshop · Proving Grounds</div>
+      <h1 class="arrival-title" id="arrival-title">THE<br>GAUNTLET</h1>
+      <p class="arrival-lead" id="arrival-description">Every demonstration begins with a question. Every conclusion must carry its evidence—and its limits.</p>
+      <div class="arrival-sequence" aria-label="The visitor's path">
+        <div class="arrival-beat"><span>01</span>Observe</div>
+        <div class="arrival-beat"><span>02</span>Trace</div>
+        <div class="arrival-beat"><span>03</span>Challenge</div>
+      </div>
+      <p class="arrival-proof" id="arrival-provenance">Build identity is recorded in the artifact. Build and deployment are separate proofs.</p>
+      <div class="arrival-actions">
+        <button id="enter-gauntlet" type="button">Enter the proving grounds</button>
+        <button class="arrival-skip" id="skip-arrival" type="button">Skip introduction</button>
+      </div>
+    </div>
+  </section>
+  <main class="frame">
+    <header class="topline">
+      <a class="brand" href="https://github.com/TrentBest" aria-label="The Singularity Workshop on GitHub">
+        <span class="sigil" aria-hidden="true">∿</span>
+        <span><span class="brand-name">THE SINGULARITY WORKSHOP</span><br><span class="brand-sub">SimpleDemos · Demonstration Gallery</span></span>
+      </a>
+      <nav class="topnav" aria-label="Workshop navigation">
+        <a href="https://github.com/TrentBest/WebPage">WORKSHOP FRONT DOOR ↗</a>
+        <a href="https://github.com/TrentBest/StoryBuilder">STORY ARCHIVE ↗</a>
+        <a href="https://github.com/TrentBest/SimpleDemos">SOURCE REPOSITORY ↗</a>
+        <button class="arrival-replay" id="walk-toggle" type="button">ENTER WALK MODE</button>
+        <button class="arrival-replay" id="replay-arrival" type="button" hidden>REPLAY ARRIVAL</button>
+      </nav>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="kicker">Observe · Run · Compare · Understand</div>
+        <h1 id="page-title">Build the experience.<br>Inspect the evidence.</h1>
+        <p class="lead">Small, focused demonstrations of real Workshop capabilities. Each station names the question, the observable proof, its limits, and the repository that owns the implementation.</p>
+      </div>
+      <div class="path">VISITOR PATH<br><strong>WebPage → StoryBuilder → This Gallery</strong><br>→ Owning source → Evidence → Return</div>
+    </section>
+
+    <section class="content" aria-label="Demonstration stations and evidence guide">
+      <div class="gallery">
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/fox-and-sheepdog.html">
+          <div>
+            <div class="station-top"><span class="index">01 / MODEL</span><span class="tag gold">Illustration</span></div>
+            <h2>The Fox &amp; the Sleeping Dog</h2>
+            <p>Explore state-driven behavior through a browser illustration. A visual explanation, deliberately separate from the C# runtime.</p>
+          </div>
+          <p class="station-meta">OWNER · FSM_API semantics / SimpleDemos illustration<br><strong>PROOF</strong> · Browser model only</p>
+          <div class="station-foot"><span class="text-link">Explore the model ↗</span><small>Browser fixture</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos#export-a-trace-from-the-real-c-fsm">
+          <div>
+            <div class="station-top"><span class="index">02 / EXECUTION</span><span class="tag green">Trace</span></div>
+            <h2>Run the Real FSM</h2>
+            <p>Execute the C# sample against FSM_API and export bounded frame observations for replay and inspection.</p>
+          </div>
+          <p class="station-meta">OWNER · FSM_API<br><strong>PROOF</strong> · Executable C# trace</p>
+          <div class="station-foot"><span class="text-link">Run &amp; inspect ↗</span><small>Source + trace recipe</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/FSM_COS_STRESS_BENCHMARK.md">
+          <div>
+            <div class="station-top"><span class="index">03 / COMPOSITION</span><span class="tag green">Equivalence</span></div>
+            <h2>Direct vs. FSM_COS</h2>
+            <p>Compare direct and composed execution using bounded, deterministic traces. Matching observations are scoped to tested scenarios.</p>
+          </div>
+          <p class="station-meta">OWNER · FSM_COS + FSM_API<br><strong>PROOF</strong> · Bounded equivalence; performance unproven</p>
+          <div class="station-foot"><span class="text-link">Inspect the contract ↗</span><small>CI comparison + limits</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/actions/runs/47938774515">
+          <div>
+            <div class="station-top"><span class="index">04 / SIMULATION</span><span class="tag green">Build + artifact</span></div>
+            <h2>Drone Construction</h2>
+            <p>Watch a deterministic multi-agent construction run replayed from captured snapshots, with a separate Renderer → Visualize → GUI.SVG proof.</p>
+          </div>
+          <p class="station-meta">OWNER · Experiences simulation / Renderer presentation<br><strong>PROOF</strong> · Snapshot replay + CPU/SVG artifact</p>
+          <div class="station-foot"><span class="text-link">Open verified run ↗</span><small>Downloadable artifacts</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/docs/REST_CITY_WEATHER_DEMO.md">
+          <div>
+            <div class="station-top"><span class="index">05 / PRESENTATION</span><span class="tag">Three paths</span></div>
+            <h2>One Snapshot, Three Views</h2>
+            <p>Follow one weather response through Visualize, Renderer + GUI, and a combined presentation path. CI uses a deterministic offline fixture.</p>
+          </div>
+          <p class="station-meta">OWNER · Visualize / Renderer / GUI<br><strong>PROOF</strong> · Offline fixture; live API is a separate check</p>
+          <div class="station-foot"><span class="text-link">Inspect the paths ↗</span><small>Adapter proof</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/MultiThreadedStress/README.md">
+          <div>
+            <div class="station-top"><span class="index">06 / CONCURRENCY</span><span class="tag gold">Bounded experiment</span></div>
+            <h2>Independent FSM Groups, Concurrent Hosts</h2>
+            <p>Compare serial updates of one shared processing group with concurrent updates of independently configured groups, then inspect callback-count and trial evidence.</p>
+          </div>
+          <p class="station-meta">OWNER · FSM_API concurrency contract / SimpleDemos experiment<br><strong>PROOF</strong> · Bounded correctness and timing observations</p>
+          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/tree/development/samples/FsmUserIoSemanticProof">
+          <div>
+            <div class="station-top"><span class="index">07 / INTERACTION</span><span class="tag green">Compiled proof</span></div>
+            <h2>Semantic Interaction</h2>
+            <p>Watch keyboard and pointer fixtures converge on one intent, carry correlation and source evidence, then pass through a separate host-policy decision.</p>
+          </div>
+          <p class="station-meta">OWNER · FSM_UserIO semantic contracts / SimpleDemos consumer<br><strong>PROOF</strong> · Compiled .NET consumer + deterministic checks</p>
+          <div class="station-foot"><span class="text-link">Inspect the consumer ↗</span><small>Capability is not authority</small></div>
+        </a>
+
+        <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/demonstrations/02-ciai-live-run.md">
+          <div>
+            <div class="station-top"><span class="index">08 / GOVERNANCE</span><span class="tag green">Read-only proof</span></div>
+            <h2>CiAi: Observe a Live Run</h2>
+            <p>A cross-repository Actions demonstration that observes provider run evidence. It does not claim autonomous decisions or arbitrary execution.</p>
+          </div>
+          <p class="station-meta">OWNER · CiAi<br><strong>PROOF</strong> · Read-only provider observation</p>
+          <div class="station-foot"><span class="text-link">Inspect the evidence path ↗</span><small>Provider observation</small></div>
+        </a>
+        <div class="walk-hud" id="walk-hud" hidden aria-live="polite">
+          <span id="walk-position">BAY 01 / 08 · PRESENTATION NAVIGATION</span>
+          <span>W / ↑ / D / → advance · S / ↓ / A / ← retreat · Enter or left-click inspect · Escape exit</span>
+          <span class="walk-hud-controls"><button id="walk-prev" type="button">Previous bay</button><button id="walk-next" type="button">Next bay</button></span>
+        </div>
+      </div>
+
+      <aside class="ledger" aria-labelledby="ledger-title">
+        <div class="ledger-head">
+          <div><div class="kicker">How to read a station</div><h2 id="ledger-title">The evidence sequence</h2></div>
+          <span class="live-dot" aria-label="Static gallery"></span>
+        </div>
+        <div class="rule"></div>
+        <div class="sequence">
+          <div class="step"><span class="step-num">1</span><div><strong>Question</strong><span>What capability or behavior is being examined?</span></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Model</strong><span>What rules, inputs, and boundaries define it?</span></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Run / Observe</strong><span>Which command, fixture, or provider execution produced the observation?</span></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Evidence</strong><span>Build, trace, equivalence check, or measured workload?</span></div></div>
+          <div class="step"><span class="step-num">5</span><div><strong>Limits</strong><span>What does this result explicitly not establish?</span></div></div>
+          <div class="step"><span class="step-num">6</span><div><strong>Owning repository</strong><span>Where do implementation and tests have authority?</span></div></div>
+        </div>
+        <div class="evidence">
+          <strong>Artifact provenance</strong>
+          <p id="build-provenance" aria-live="polite">This gallery's exact source revision and artifact-producing Actions run are recorded in <a href="build.json">build.json</a>. A successful artifact build is not a deployment.</p>
+          <a id="artifact-run-link" href="https://github.com/TrentBest/SimpleDemos/actions/runs/47982255918">Pages artifact build · run 24 · source a38667d · deployment skipped ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/48222388410">Gallery validation · run 77 · passed ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/48222388281">CiAi live-run observer · run 216 · passed ↗</a><br>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/48222388757">Sith Policy · run 159 · failed closed (four extra branches) ↗</a>
+          <a href="https://github.com/TrentBest/SimpleDemos/actions/runs/47967780606">FSM_COS comparison validation · run 56 · passed ↗</a>
+        </div>
+        <p class="boundary">This is a static gallery experience, not a hosted runtime for WPF applications or live simulation servers. The Pages artifact build and validation now work; publication remains a separate, explicit manual dispatch on development with deploy=true through the pinned CiAi workflow. No deployment has been initiated.</p>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span><strong>SIMPLEDEMOS</strong> · DEMONSTRATION GALLERY · SOURCE: DEVELOPMENT</span>
+      <span>Illustration ≠ execution · Build ≠ deployment · Verification ≠ authority</span>
+    </footer>
+  </main>
+  <dialog class="station-inspection" id="station-inspection" aria-labelledby="inspection-title">
+    <div class="inspection-panel">
+      <div class="inspection-kicker">GAUNTLET TERMINAL · STATION INSPECTION</div>
+      <h2 id="inspection-title"></h2>
+      <p id="inspection-description"></p>
+      <p class="inspection-meta" id="inspection-meta"></p>
+      <section class="semantic-lab" id="semantic-lab" hidden aria-label="Semantic interaction browser teaching model">
+        <h3>Signal translator · browser teaching model</h3>
+        <p>This local illustration mirrors the consumer's contract flow; it does not load or execute the .NET assembly. Try equivalent inputs and a rejected request.</p>
+        <div class="semantic-signals">
+          <button type="button" data-semantic-signal="keyboard">Keyboard · Enter</button>
+          <button type="button" data-semantic-signal="pointer">Pointer · Primary</button>
+          <button type="button" data-semantic-signal="delete">Keyboard · Delete</button>
+        </div>
+        <pre class="semantic-trace" id="semantic-trace" aria-live="polite">Awaiting a fixture signal…</pre>
+      </section>
+      <div class="inspection-actions">
+        <a id="inspection-link" href="https://github.com/TrentBest/SimpleDemos">Open source and evidence ↗</a>
+        <button id="inspection-close" type="button">Close inspection</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    // A silent, visitor-controlled threshold. No audio or timed lock-in.
+    (() => {
+      const panel = document.getElementById("arrival");
+      const enter = document.getElementById("enter-gauntlet");
+      const skip = document.getElementById("skip-arrival");
+      const replay = document.getElementById("replay-arrival");
+      const close = () => {
+        panel.hidden = true;
+        replay.focus();
+      };
+      const open = () => {
+        replay.hidden = false;
+        panel.hidden = false;
+        enter.focus();
+      };
+      enter.addEventListener("click", close);
+      skip.addEventListener("click", close);
+      replay.addEventListener("click", open);
+      panel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        } else if (event.key === "Tab") {
+          const controls = [enter, skip];
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      open();
+    })();
+  </script>
+  <script>
+    // Read provenance from this exact Pages artifact; never infer product readiness from a green build.
+    (async () => {
+      const provenance = document.getElementById("build-provenance");
+      const runLink = document.getElementById("artifact-run-link");
+      try {
+        const response = await fetch("build.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("provenance unavailable");
+        const build = await response.json();
+        if (build.schema !== "simpledemos.pages-build.v1" || !build.sourceSha || !build.runUrl || !build.sourceRef || !build.runId || !build.runAttempt) {
+          throw new Error("provenance schema mismatch");
+        }
+        const revision = build.sourceSha.slice(0, 12);
+        const identity = `Artifact: ${build.sourceRef} · ${revision} · Actions run ${build.runId} (attempt ${build.runAttempt})`;
+        provenance.textContent = identity;
+        document.getElementById("arrival-provenance").textContent = identity + " · Build identity verified; publication is a separate gate.";
+        runLink.href = build.runUrl;
+        runLink.textContent = `Pages artifact build · run ${build.runId} · source ${revision} ↗`;
+      } catch {
+        const fallback = "Build provenance is available in build.json when this artifact is served by Pages; local-file previews may not permit fetching it.";
+        provenance.textContent = fallback;
+        document.getElementById("arrival-provenance").textContent = "Artifact identity is unavailable in this preview. Build and deployment remain separate proofs.";
+      }
+    })();
+  </script>
+  <script>
+    // Local CSS-3D corridor: navigation is a presentation layer, not a simulation or renderer integration.
+    (() => {
+      const content = document.querySelector(".content");
+      const gallery = document.querySelector(".gallery");
+      const stations = Array.from(gallery.querySelectorAll("a.station"));
+      const toggle = document.getElementById("walk-toggle");
+      const hud = document.getElementById("walk-hud");
+      const position = document.getElementById("walk-position");
+      const previous = document.getElementById("walk-prev");
+      const next = document.getElementById("walk-next");
+      const dialog = document.getElementById("station-inspection");
+      const closeInspection = document.getElementById("inspection-close");
+      const inspectionTitle = document.getElementById("inspection-title");
+      const inspectionDescription = document.getElementById("inspection-description");
+      const inspectionMeta = document.getElementById("inspection-meta");
+      const inspectionLink = document.getElementById("inspection-link");
+      const semanticLab = document.getElementById("semantic-lab");
+      const semanticTrace = document.getElementById("semantic-trace");
+      let active = 0;
+      let walking = false;
+
+      const update = () => {
+        const step = Math.min(window.innerWidth * (window.innerWidth <= 560 ? 0.72 : 0.36), 480);
+        stations.forEach((station, index) => {
+          const offset = index - active;
+          station.style.transform = `translate(-50%, -50%) translate3d(${offset * step}px, 0, ${-Math.abs(offset) * 180}px) rotateY(${-offset * 17}deg)`;
+          station.style.opacity = String(Math.max(0.12, 1 - Math.abs(offset) * 0.25));
+          station.style.zIndex = String(100 - Math.abs(offset));
+          station.style.pointerEvents = Math.abs(offset) <= 1 ? "auto" : "none";
+          station.setAttribute("aria-current", index === active ? "true" : "false");
+        });
+        position.textContent = `BAY ${String(active + 1).padStart(2, "0")} / ${String(stations.length).padStart(2, "0")} · PRESENTATION NAVIGATION`;
+      };
+      const move = (direction, focusStation = false) => {
+        active = (active + direction + stations.length) % stations.length;
+        update();
+        if (focusStation) stations[active].focus({ preventScroll: true });
+      };
+      const inspect = station => {
+        inspectionTitle.textContent = station.querySelector("h2").textContent;
+        inspectionDescription.textContent = station.querySelector(":scope > div > p").textContent;
+        inspectionMeta.textContent = station.querySelector(".station-meta").textContent;
+        const isSemanticStation = station.querySelector(".index").textContent.includes("07 / INTERACTION");
+        semanticLab.hidden = !isSemanticStation;
+        semanticTrace.textContent = "Awaiting a fixture signal…";
+        inspectionLink.href = station.href;
+        dialog.showModal();
+        closeInspection.focus();
+      };
+      const enter = () => {
+        walking = true;
+        content.classList.add("walking");
+        gallery.classList.add("walk-mode");
+        hud.hidden = false;
+        toggle.textContent = "EXIT WALK MODE";
+        update();
+        stations[active].focus({ preventScroll: true });
+      };
+      const exit = () => {
+        walking = false;
+        content.classList.remove("walking");
+        gallery.classList.remove("walk-mode");
+        hud.hidden = true;
+        toggle.textContent = "ENTER WALK MODE";
+        stations.forEach(station => {
+          station.removeAttribute("aria-current");
+          station.removeAttribute("style");
+        });
+        toggle.focus();
+      };
+
+      document.querySelectorAll("[data-semantic-signal]").forEach(button => button.addEventListener("click", () => {
+        const signal = button.dataset.semanticSignal;
+        const source = signal === "pointer" ? "pointer-fixture" : "keyboard-fixture";
+        const observation = signal === "pointer" ? "pointer.primary" : signal === "delete" ? "key.delete" : "key.enter";
+        const expression = signal === "delete" ? "delete" : signal === "pointer" ? "confirm" : "confirm";
+        const intent = expression;
+        const accepted = intent === "confirm";
+        semanticTrace.textContent = [
+          "OBSERVATION  " + observation,
+          "SOURCE       " + source + " (fixture label, not authenticated provenance)",
+          "EXPRESSION   " + expression,
+          "INTENT       " + intent,
+          "CORRELATION  6b6f2e3a-0a6c-4c13-8d0f-3a7f7a9b2c11",
+          "CAPABILITY   host.confirm-order · Act (descriptive only)",
+          "HOST POLICY  " + (accepted ? "ACCEPTED" : "REJECTED"),
+          "FEEDBACK     " + (accepted ? "Accepted" : "Rejected") + " · correlation preserved",
+          "EXECUTION    none"
+        ].join("\n");
+      }));
+      toggle.addEventListener("click", () => walking ? exit() : enter());
+      previous.addEventListener("click", () => move(-1));
+      next.addEventListener("click", () => move(1));
+      closeInspection.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => {
+        if (walking) stations[active].focus({ preventScroll: true });
+      });
+      stations.forEach((station, index) => station.addEventListener("click", event => {
+        if (!walking) return;
+        event.preventDefault();
+        active = index;
+        update();
+        inspect(station);
+      }));
+      document.addEventListener("keydown", event => {
+        if (!walking || dialog.open) return;
+        const key = event.key.toLowerCase();
+        if (key === "w" || key === "arrowup" || key === "d" || key === "arrowright") {
+          event.preventDefault();
+          move(1, true);
+        } else if (key === "s" || key === "arrowdown" || key === "a" || key === "arrowleft") {
+          event.preventDefault();
+          move(-1);
+        } else if (key === "escape") {
+          event.preventDefault();
+          exit();
+        }
+      });
+      window.addEventListener("resize", () => { if (walking) update(); });
+    })();
+  </script>
+</body>
+</html>
