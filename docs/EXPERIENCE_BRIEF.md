@@ -84,7 +84,7 @@ The gallery now renders an owner/proof line on every card. The distinction is in
 | Direct vs. FSM_COS | FSM_API + FSM_COS | Bounded equivalence | No universal equivalence or performance claim |
 | Drone Construction | Experiences simulation; Renderer / Visualize / GUI.SVG presentation | Snapshot replay + CPU/SVG artifact | Not a hosted app, GPU proof, or 100,000-agent result |
 | One Snapshot, Three Views | Visualize / Renderer / GUI presentation adapters | Offline fixture; live API separate | No live API call in CI and no GPU claim |
-| Minesweeper | SimpleDemos domain model | Deterministic model; WPF PR #12 open | WPF host remains an unmerged proposal |
+| Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Bounded concurrency correctness and timing observations | Does not establish general thread safety or portable performance |
 | Semantic Bundle Resolution | Ontology / ProtocolAi / MicroBundle contracts | Proposal PR #2 open | Full repository-to-materializer-to-FSM_COS flow is not yet end-to-end |
 | CiAi live run | CiAi observer; SimpleDemos workflow | Read-only provider observation | No LLM decision or autonomous action |
 
@@ -97,7 +97,7 @@ The Drone Construction guide now points to verified showcase run [#10](https://g
 - **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
 - **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration. The renderer proof consumes the authoritative Experiences snapshot through Renderer → Visualize → GUI.SVG using the source-mode FSM_API, ProtocolAi, and MicroBundleDomain dependency graph. Its current bounded presentation selects one individual agent, represents two other agents as aggregates, and adds three explicitly illustrative scenario overlays; those overlays are not simulation state. The workflow validates these semantics from the generated manifest. Each showcase job carries a source-provenance sidecar with exact resolved SHAs for every checked-out repository; the requested `development` ref alone is not an immutable reproduction identity.
 - **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
-- **Minesweeper and Semantic Bundle Resolution:** the gallery identifies open proposals as proposals; it does not imply they have been merged.
+- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; the station does not claim general FSM_API thread safety. Semantic Bundle Resolution remains a separately labeled proposal.
 - **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
 
 ## Ecosystem placement
@@ -169,3 +169,17 @@ The next engineering slice is deliberately small: finish PR #12's review and PR-
 ### Documentation-only continuation — exact head `0df682a345558620883863ca01eaed712bcdf251`
 
 The evidence brief itself was updated on this head. [Gallery Validation #68](https://github.com/TrentBest/SimpleDemos/actions/runs/48003892305) and [CiAi observer #210](https://github.com/TrentBest/SimpleDemos/actions/runs/48003892377) both passed on the exact documentation commit. [Sith Policy #148](https://github.com/TrentBest/SimpleDemos/actions/runs/48003892394) again failed closed on the six-branch inventory. The full solution and domain checks remain from [SimpleDemos CI #88](https://github.com/TrentBest/SimpleDemos/actions/runs/47985240443) on parent implementation head `2e6e294`; this follow-up changes only the evidence brief. The Pages artifact remains #26 from `2c59133`, with deployment skipped. A new Pages artifact from `0df682a` is still required before the current source can be presented as the latest Pages build.
+
+
+## Ownership handoff and focus reset — 2026-12-09
+
+Minesweeper overlaps with GitHackforFun's existing 3D Minesweeper work. The newer deterministic, host-independent domain, focused tests, and proposed WPF host have been offered to that repository for review in [GitHackforFun issue #5](https://github.com/TrentBest/GitHackforFun/issues/5). SimpleDemos has paused further Minesweeper feature work; its source remains intact and PR #12 remains open/unmerged pending an explicit ownership decision. No files were transferred, no PR was merged, and no branch was deleted.
+
+The Gauntlet's station 06 is now **Independent FSM Groups — bounded concurrency experiment**. Its visitor card, technical guide, and repository README have been aligned to the existing MultiThreadedStress implementation and its actual limits. The static gallery remains the current Pages experience; the first-person corridor and WASD/arrow navigation remain planned work, not implemented capability.
+
+The development updates for this focus reset are:
+- Site station replacement: [4e2b5d4](https://github.com/TrentBest/SimpleDemos/commit/4e2b5d453d91eb7527a2bbfb574e33d0d196f99f)
+- Station guide alignment: [18f53f5](https://github.com/TrentBest/SimpleDemos/commit/18f53f59f1e441f2a10c18b357c6ceca50b51e08)
+- README ownership note: [1a9d736](https://github.com/TrentBest/SimpleDemos/commit/1a9d73659ce89754c1845b6409bc19d0e126a632)
+
+Next: implement the first-person Gauntlet scene while preserving the static accessible evidence index, then refresh the validator and artifact provenance against the exact source revision. Do not publish or deploy without the separate explicit authorization.
