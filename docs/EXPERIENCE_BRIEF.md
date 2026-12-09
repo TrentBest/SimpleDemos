@@ -22,7 +22,7 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 
 ## Next experience evolution — first-person Gauntlet
 
-The current eight-card static gallery is an honest evidence index and accessible fallback, not the finished visitor experience. The next Pages experience should make the proving-ground metaphor explorable rather than presenting another generic card grid.
+The eight-station static gallery remains the honest evidence index and accessible fallback. A first CSS-3D walk-mode prototype now makes the proving-ground metaphor explorable as a corridor of perspective bays; the next iteration should deepen the scene, spatial cues, and browser acceptance rather than reverting to a generic card grid.
 
 - **Arrival:** a short, repository-specific, silent cinematic establishes the Gauntlet as the Workshop proving ground. Provide Enter, Skip, and Replay; never autoplay sound or trap the visitor.
 - **Navigation:** use a first-person corridor with distinct demonstration bays. WASD and arrow keys move; left-click inspects the focused bay or terminal; Escape releases pointer capture or closes the active inspection layer.
