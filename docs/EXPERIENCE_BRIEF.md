@@ -207,3 +207,16 @@ Exact-head evidence for source `3c7a4b5d91fa32c1aab0419374aca3233a505175`:
 - [CiAi observer #224](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333149) passed.
 - [Pages artifact build #34](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333696) passed and uploaded artifact [16246742663](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16246742663). Its deployment job was skipped; this is not a public deployment.
 - [Sith Policy #167](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333155) failed closed because the six-branch inventory still contains four noncanonical branches. No branch was deleted.
+
+
+## Keyboard-focus correction and current artifact — 2026-12-09
+
+A final walk-mode correction keeps keyboard focus synchronized with the active bay after WASD/arrow movement, so Enter activates the bay the visitor is actually viewing. The touch Previous/Next buttons retain their own focus while operating. The gallery validator now passes with eight stations and 19 HTTPS links.
+
+Exact site/validator source: `4c414b59207f6bf1148c02951a0ce44f946b654d`.
+- [Gallery Validation #89](https://github.com/TrentBest/SimpleDemos/actions/runs/48223825907) passed; validator output confirms eight stations, 19 HTTPS links, and the provenance contract.
+- [CiAi observer #228](https://github.com/TrentBest/SimpleDemos/actions/runs/48223826016) passed.
+- [Pages artifact build #35](https://github.com/TrentBest/SimpleDemos/actions/runs/48223826389) passed and uploaded artifact [16246953210](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16246953210) from the exact source above. Deployment was skipped.
+- [Sith Policy #171](https://github.com/TrentBest/SimpleDemos/actions/runs/48223825891) failed closed because the four noncanonical branches remain; no branch was deleted.
+
+The CSS-3D corridor is now included in the validated artifact. It has not yet received real-browser/manual acceptance, and the artifact has not been deployed publicly.
