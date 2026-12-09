@@ -32,6 +32,8 @@ REQUIRED_TEXT = (
     "runUrl",
     "THE<br>GAUNTLET",
     "Independent FSM Groups",
+    "Semantic Interaction",
+    "FSM_UserIO",
     "Not a thread-safety guarantee",
     "ENTER WALK MODE",
     "PRESENTATION NAVIGATION",
