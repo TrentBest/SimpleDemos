@@ -528,9 +528,10 @@
         });
         position.textContent = `BAY ${String(active + 1).padStart(2, "0")} / ${String(stations.length).padStart(2, "0")} · PRESENTATION NAVIGATION`;
       };
-      const move = direction => {
+      const move = (direction, focusStation = false) => {
         active = (active + direction + stations.length) % stations.length;
         update();
+        if (focusStation) stations[active].focus({ preventScroll: true });
       };
       const inspect = station => {
         inspectionTitle.textContent = station.querySelector("h2").textContent;
@@ -581,7 +582,7 @@
         const key = event.key.toLowerCase();
         if (key === "w" || key === "arrowup" || key === "d" || key === "arrowright") {
           event.preventDefault();
-          move(1);
+          move(1, true);
         } else if (key === "s" || key === "arrowdown" || key === "a" || key === "arrowleft") {
           event.preventDefault();
           move(-1);
