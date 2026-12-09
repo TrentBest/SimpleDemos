@@ -237,7 +237,7 @@ The CSS-3D corridor and semantic terminal are now included in the validated arti
 - Gallery validation: [#48247212251](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212251) passed for the eight-station source.
 - Pages artifact build: [#48247067275](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275) passed and uploaded artifact [16256807188](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275/artifacts/16256807188); deployment was skipped.
 - CiAi observer: [#48247212296](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212296) passed.
-- Browser acceptance: [Chromium visitor journey #48247714848](https://github.com/TrentBest/SimpleDemos/actions/runs/48247714848) passed station navigation, semantic fixture traces, policy rejection, reduced motion, Escape handling, mobile fallback, and zero page errors.
+- Browser acceptance: [Chromium visitor journey #48249221309](https://github.com/TrentBest/SimpleDemos/actions/runs/48249221309) passed touch Previous/Next, WASD/arrow navigation, keyboard Enter and pointer station inspection, semantic fixture traces, Delete rejection, reduced motion, Escape handling, mobile fallback, and zero page errors.
 - Sith Policy: [#48247212312](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212312) failed closed because the repository still has noncanonical branches. No branch was deleted.
 
 The exact site revision for the Pages artifact is `6d55636575ab7a590d1c8aefb84959a77f2f6bef`. Automated browser coverage is not a substitute for manual multi-browser, device, keyboard-only, screen-reader, and visual review. No deployment, release, or merge is claimed.
