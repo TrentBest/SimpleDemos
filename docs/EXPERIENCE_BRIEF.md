@@ -233,7 +233,7 @@ The CSS-3D corridor and semantic terminal are now included in the validated arti
 
 ## Semantic interaction and browser acceptance — 2026-12-09
 
-- Compiled FSM_UserIO consumer: [workflow #48245400825](https://github.com/TrentBest/SimpleDemos/actions/runs/48245400825) passed all seven semantic checks and uploaded [proof artifact 16256581228](https://github.com/TrentBest/SimpleDemos/actions/runs/48245400825/artifacts/16256581228). The exact FSM_UserIO development dependency SHA recorded by the run is `50844c04bf5bfcd52c3e831eb32aeb1d11ffe18b`.
+- Compiled FSM_UserIO consumer: [workflow #48250249206](https://github.com/TrentBest/SimpleDemos/actions/runs/48250249206) passed all seven semantic checks and uploaded [proof artifact 16257554130](https://github.com/TrentBest/SimpleDemos/actions/runs/48245400825/artifacts/16256581228). The exact FSM_UserIO development dependency SHA recorded by the run is `a0ae8cb1ee34330d8e0c287b1099623f2f8b2596`.
 - Gallery validation: [#48247212251](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212251) passed for the eight-station source.
 - Pages artifact build: [#48247067275](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275) passed and uploaded artifact [16256807188](https://github.com/TrentBest/SimpleDemos/actions/runs/48247067275/artifacts/16256807188); deployment was skipped.
 - CiAi observer: [#48247212296](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212296) passed.
