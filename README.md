@@ -29,7 +29,7 @@ SimpleDemos is the Workshop's evidence-led proving ground: focused demonstration
 
 **[Open the guided demonstration gallery](demonstrations/README.md)** — follow the progression from illustration, to actual FSM_API execution and replayable traces, to FSM_COS equivalence checks, advanced simulation, and measured stress workloads. Each stage states what its evidence does—and does not—establish.
 
-**[Static demonstration-gallery front door](site/index.html)** — preview the immersive, no-dependency gallery locally by opening `site/index.html` in a browser. It links each station to its owning source and evidence while distinguishing implemented proofs from work still in review. This is the static Pages experience source. GitHub Actions builds and validates a provenance-stamped Pages artifact on development changes; publication is gated behind a manual workflow dispatch with `deploy=true` through CiAi.
+**[The Gauntlet experience](site/index.html)** — preview the no-dependency Pages experience locally by opening `site/index.html` in a browser. Choose the CSS-3D walk mode to move through perspective demonstration bays with WASD/arrow keys and inspect a station terminal by click/Enter, or use the accessible static evidence index. The walk mode is presentation navigation, not a simulation or Renderer integration. GitHub Actions builds and validates a provenance-stamped Pages artifact on development changes; publication is gated behind a manual workflow dispatch with `deploy=true` through CiAi.
 
 **[SimpleDemos / The Gauntlet experience brief](docs/EXPERIENCE_BRIEF.md)** — the StoryBuilder handoff describing the visitor journey, station boundaries, evidence vocabulary, ecosystem placement, and acceptance contract.
 
