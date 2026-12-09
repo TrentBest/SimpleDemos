@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.Json;
 using TheSingularityWorkshop.FSM_UserIO;
 
-const string participant = "gauntlet-visitor";
 var observedAt = DateTimeOffset.Parse("2026-01-01T00:00:00Z");
 var correlationId = Guid.Parse("6b6f2e3a-0a6c-4c13-8d0f-3a7f7a9b2c11");
 
