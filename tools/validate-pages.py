@@ -31,6 +31,8 @@ REQUIRED_TEXT = (
     "runAttempt",
     "runUrl",
     "THE<br>GAUNTLET",
+    "Independent FSM Groups",
+    "Not a thread-safety guarantee",
     "Observe",
     "Trace",
     "Challenge",
@@ -43,9 +45,9 @@ REQUIRED_TEXT = (
 
 EXPECTED_EVIDENCE_URLS = (
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47982255918",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982260480",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982260401",
-    "https://github.com/TrentBest/SimpleDemos/actions/runs/47982260421",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/48222388410",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/48222388281",
+    "https://github.com/TrentBest/SimpleDemos/actions/runs/48222388757",
     "https://github.com/TrentBest/SimpleDemos/actions/runs/47967780606",
 )
 
@@ -179,6 +181,8 @@ def main() -> int:
         "build.run_id",
         "build.run_attempt",
         "build.run_url",
+        "Minesweeper: One Domain, Many Hosts",
+        "06 / INTERACTION",
     ):
         if stale.casefold() in source.casefold():
             failures.append(f"stale evidence or contract reference remains in gallery: {stale}")
