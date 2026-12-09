@@ -1,0 +1,67 @@
+name: FSM_UserIO Semantic Proof
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - "samples/FsmUserIoSemanticProof/**"
+      - ".github/workflows/userio-semantic-proof.yml"
+  pull_request:
+    branches:
+      - development
+    paths:
+      - "samples/FsmUserIoSemanticProof/**"
+      - ".github/workflows/userio-semantic-proof.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: userio-semantic-proof-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    name: Compile and verify semantic consumer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out SimpleDemos
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Check out FSM_UserIO development source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: TrentBest/FSM_UserIO
+          ref: development
+          path: dependencies/FSM_UserIO
+          persist-credentials: false
+
+      - name: Record exact dependency revision
+        shell: bash
+        run: |
+          dependency_sha="$(git -C dependencies/FSM_UserIO rev-parse HEAD)"
+          echo "FSM_USERIO_SOURCE_SHA=$dependency_sha" >> "$GITHUB_ENV"
+          echo "FSM_UserIO development source: $dependency_sha"
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Compile and execute consumer proof
+        env:
+          FSM_USERIO_SOURCE_SHA: \${{ env.FSM_USERIO_SOURCE_SHA }}
+          PROOF_OUTPUT_DIRECTORY: \${{ runner.temp }}/userio-proof
+        run: dotnet run --project samples/FsmUserIoSemanticProof/FsmUserIoSemanticProof.csproj --configuration Release
+
+      - name: Upload proof manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fsm-userio-semantic-proof
+          path: \${{ runner.temp }}/userio-proof/userio-proof.json
+          if-no-files-found: error
+          retention-days: 30
