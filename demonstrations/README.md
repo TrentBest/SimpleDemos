@@ -140,7 +140,7 @@ dotnet run --project samples/FsmUserIoSemanticProof/FsmUserIoSemanticProof.cspro
 
 The keyboard Enter and pointer primary-click fixtures converge on the same `SemanticIntent`. The interaction carries a source observation, expression, opaque payload, and correlation context. A separate sample-owned host policy accepts the confirm intent and rejects Delete, then returns correlation-matched `SemanticFeedback`. CI checks the consumer against the FSM_UserIO development project and records the exact resolved dependency SHA in its proof artifact.
 
-**Browser teaching model:** the Gauntlet terminal has a local signal translator for keyboard Enter, pointer primary, and Delete. It is an authored illustration of the semantic flow, not the .NET assembly or live transport.  
+**Browser teaching model:** the Gauntlet terminal has a local signal translator for keyboard Enter, pointer primary, and Delete. It is an authored illustration of the semantic flow, not the .NET assembly or live transport. The [Chromium visitor-journey workflow](../.github/workflows/pages-browser-smoke.yml) verifies station navigation, the semantic terminal, accepted/rejected fixture traces, reduced motion, Escape handling, mobile fallback, and zero uncaught page errors.  
 
 **Shows:** a real compiled consumer of FSM_UserIO's expanded development contracts, deterministic adapter translation, host-owned accept/reject policy, and feedback correlation.  
 **Does not prove:** live browser-to-.NET transport, native device acquisition, authenticated source provenance, authorization by FSM_UserIO, or execution of a domain operation. The published `0.1.0-alpha.1` package remains the earlier SemanticIntent-only baseline; this consumer intentionally uses development source.
