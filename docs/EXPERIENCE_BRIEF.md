@@ -183,3 +183,13 @@ The development updates for this focus reset are:
 - README ownership note: [1a9d736](https://github.com/TrentBest/SimpleDemos/commit/1a9d73659ce89754c1845b6409bc19d0e126a632)
 
 Next: implement the first-person Gauntlet scene while preserving the static accessible evidence index, then refresh the validator and artifact provenance against the exact source revision. Do not publish or deploy without the separate explicit authorization.
+
+
+## Exact-head evidence — 2026-12-09, source `77cfcc5dafde6af54e6f4f9187a2d4719eb30a6c`
+
+- [Gallery Validation #79](https://github.com/TrentBest/SimpleDemos/actions/runs/48222543516) passed against the exact source head.
+- [CiAi live-run observer #218](https://github.com/TrentBest/SimpleDemos/actions/runs/48222543065) passed against the exact source head.
+- [Pages artifact build #29](https://github.com/TrentBest/SimpleDemos/actions/runs/48222543210) passed and uploaded `github-pages` artifact [16246941086](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16246941086) from this exact source SHA. The run was a push-triggered build; the manual deploy gate did not run. This is an artifact build, not a public deployment.
+- [Sith Policy #161](https://github.com/TrentBest/SimpleDemos/actions/runs/48222543118) failed closed because the repository still has six branches, including the four noncanonical branches `FSM_COS`, `FSM_NN`, `feature/ontology-paces`, and `work/minesweeper-playable-wpf`. No branches were deleted.
+
+The artifact contains the updated eight-station index, with station 06 reassigned from Minesweeper to the bounded concurrency experiment. The first-person navigation remains the next implementation slice; the current artifact is still the static evidence gallery with the silent arrival threshold.
