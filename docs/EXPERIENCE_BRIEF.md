@@ -114,6 +114,12 @@ The Drone Construction guide now points to verified showcase run [#10](https://g
 
 A link between destinations is navigation, not proof of a package dependency or runtime integration.
 
+## Additional proposal shelf — Semantic Bundle Resolution
+
+The [OntologyPaces proposal in PR #2](https://github.com/TrentBest/SimpleDemos/pull/2) remains available for review but is not one of the eight current Gauntlet stations. It explores readable manifest keys, ProtocolAi symbol IDs, Ontology semantic addresses, physical artifact IDs, integrity checks, local caching, and a compiled-materializer probe against the real FSM_COS materializer.
+
+This proposal demonstrates distinct identity layers and a compiled fixture materialized through the real assembly materializer. It does not prove an end-to-end repository retrieval, cache verification, materialization, and FSM_COS catalog-resolution path. Transport remains deterministic/in-memory; Azure storage and AnyApp's compiled-in catalog are not connected.
+
 ## Experience acceptance
 
 - The first screen opens with the Gauntlet identity and a silent, skippable threshold; visitors can choose the CSS-3D walk mode or use the static evidence index.
