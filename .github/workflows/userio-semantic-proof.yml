@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: userio-semantic-proof-\${{ github.ref }}
+  group: userio-semantic-proof-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -54,14 +54,14 @@ jobs:
 
       - name: Compile and execute consumer proof
         env:
-          FSM_USERIO_SOURCE_SHA: \${{ env.FSM_USERIO_SOURCE_SHA }}
-          PROOF_OUTPUT_DIRECTORY: \${{ runner.temp }}/userio-proof
+          FSM_USERIO_SOURCE_SHA: ${{ env.FSM_USERIO_SOURCE_SHA }}
+          PROOF_OUTPUT_DIRECTORY: ${{ runner.temp }}/userio-proof
         run: dotnet run --project samples/FsmUserIoSemanticProof/FsmUserIoSemanticProof.csproj --configuration Release
 
       - name: Upload proof manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fsm-userio-semantic-proof
-          path: \${{ runner.temp }}/userio-proof/userio-proof.json
+          path: ${{ runner.temp }}/userio-proof/userio-proof.json
           if-no-files-found: error
           retention-days: 30
