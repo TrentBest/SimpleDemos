@@ -31,11 +31,12 @@ The current eight-card static gallery is an honest evidence index and accessible
 - **Accessibility:** respect reduced motion, preserve visible focus, provide a no-audio path, and keep the essential experience usable on narrow screens.
 - **Technical truth:** SimpleDemos owns its scene and station interactions; StoryBuilder coordinates narrative continuity; Renderer/Visualize integration is claimed only after the actual source path and its validation are present.
 
-The first-person scene is a planned evolution, not a capability of the current static gallery. Its movement model must be labelled as presentation navigation unless it is actually backed by an owning simulation/runtime. The static gallery remains the no-WebGL/no-pointer-capture fallback.
+A first-person walk-mode prototype now accompanies the static gallery. It presents the eight stations as a CSS-3D corridor; WASD/arrow keys advance or retreat between bays, left-click or native keyboard activation opens a diegetic inspection terminal, Escape exits, and touch-friendly Previous/Next controls remain available. This is presentation navigation only: it is not a simulation, game-world physics, pointer-locked FPS camera, or Renderer/Visualize integration. The static evidence index remains the accessible fallback.
 
 ## What exists now
 
 - A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
+- A repository-owned CSS-3D walk-mode corridor with keyboard/touch bay navigation, left-click/Enter station inspection, an Escape exit, and a readable static fallback. Movement is explicitly presentation-only.
 - An eight-station, responsive static gallery at `site/index.html`.
 - A no-network structural validator at `tools/validate-pages.py`.
 - A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the generated record's schema, SHA, run identity, and repository-scoped URL, and uploads it.
@@ -112,7 +113,7 @@ A link between destinations is navigation, not proof of a package dependency or 
 
 ## Experience acceptance
 
-- The first screen opens with the Gauntlet identity and a silent, skippable threshold; the gallery then communicates purpose, status, and a path into the demonstrations.
+- The first screen opens with the Gauntlet identity and a silent, skippable threshold; visitors can choose the CSS-3D walk mode or use the static evidence index.
 - The arrival has explicit Enter, Skip, and Replay controls; it never autoplays sound or traps the visitor behind a timed sequence.
 - Every station has a named subject, evidence destination, and honest classification.
 - The gallery works without audio and supports keyboard focus, responsive layouts, and reduced motion.
@@ -193,3 +194,16 @@ Next: implement the first-person Gauntlet scene while preserving the static acce
 - [Sith Policy #161](https://github.com/TrentBest/SimpleDemos/actions/runs/48222543118) failed closed because the repository still has six branches, including the four noncanonical branches `FSM_COS`, `FSM_NN`, `feature/ontology-paces`, and `work/minesweeper-playable-wpf`. No branches were deleted.
 
 The artifact contains the updated eight-station index, with station 06 reassigned from Minesweeper to the bounded concurrency experiment. The first-person navigation remains the next implementation slice; the current artifact is still the static evidence gallery with the silent arrival threshold.
+
+
+## Walk-mode implementation checkpoint — 2026-12-09
+
+The Gauntlet now has a lightweight, dependency-free CSS-3D corridor prototype. Station cards become perspective bays, keyboard movement advances/retreats through the station sequence, click/Enter opens a station terminal with its owner/proof summary and source link, Escape exits the walk mode, and Previous/Next controls provide a touch-friendly route. The prototype is deliberately not described as a physics-backed FPS or renderer integration. It is a presentation/navigation layer over the same eight evidence stations.
+
+The implementation is in [site commit `a3db21e`](https://github.com/TrentBest/SimpleDemos/commit/a3db21e08542c2e4321d9e2c3d5c73313f2c47f5), with the follow-up keyboard/fallback correction in [site commit `76d34ae`](https://github.com/TrentBest/SimpleDemos/commit/76d34aea9ada1886787a31be18ac2c02a4c8a28e) and structural contract in [validator commit `3c7a4b5`](https://github.com/TrentBest/SimpleDemos/commit/3c7a4b5d91fa32c1aab0419374aca3233a505175). The static validator and artifact assembly passed; no real-browser acceptance test has yet been run.
+
+Exact-head evidence for source `3c7a4b5d91fa32c1aab0419374aca3233a505175`:
+- [Gallery Validation #85](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333113) passed.
+- [CiAi observer #224](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333149) passed.
+- [Pages artifact build #34](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333696) passed and uploaded artifact [16246742663](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16246742663). Its deployment job was skipped; this is not a public deployment.
+- [Sith Policy #167](https://github.com/TrentBest/SimpleDemos/actions/runs/48223333155) failed closed because the six-branch inventory still contains four noncanonical branches. No branch was deleted.
