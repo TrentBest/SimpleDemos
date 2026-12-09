@@ -30,7 +30,7 @@ var checks = new Dictionary<string, bool>
         && pointerFeedback.CorrelationId == pointer.Context.CorrelationId
         && destructiveFeedback.CorrelationId == destructive.Context.CorrelationId,
     ["Act capability does not bypass host policy"] = capabilities.Any(x => x.Mode == InteractionMode.Act)
-        && HostPolicy.Decide(KeyboardAdapter.Translate("Delete", Guid.NewGuid(), observedAt)).Kind == FeedbackKind.Rejected,
+        && HostPolicy.Decide(KeyboardAdapter.Translate("Delete", correlationId, observedAt)).Kind == FeedbackKind.Rejected,
     ["fixture evidence is carried without becoming authority"] = keyboard.Observation?.Source == "keyboard-fixture"
         && keyboard.Expression?.Name == "confirm"
         && keyboard.Payload is not null
