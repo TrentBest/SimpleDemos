@@ -124,7 +124,7 @@ static class InteractionFixture
         DateTimeOffset observedAt) =>
         new(
             new SemanticIntent(intent),
-            new InteractionContext(correlationId, participant),
+            new InteractionContext(correlationId, "gauntlet-visitor"),
             new SemanticObservation(observation, observedAt, source, Confidence: 1d),
             new SemanticExpression(expression, observedAt, source),
             new SemanticPayload(
