@@ -210,7 +210,12 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
                         .Transition("Active", "Completed", ShouldTransitionToCompleted)
                         .BuildDefinition();
                     cycleContext.Status = FSM_API.Create.CreateInstance(definition, cycleContext, group);
+                    // First tick evaluates the transition and marks the target state as not-yet-entered.
+                    // The next tick executes the target state's OnEnter callback.
                     FSM_API.Interaction.Update(group);
+                    FSM_API.Interaction.Update(group);
+                    if (cycleContext.Status.CurrentState != "Completed")
+                        throw new InvalidOperationException($"Expected lifecycle FSM to reach Completed; observed '{cycleContext.Status.CurrentState}'.");
                 }
                 finally
                 {
