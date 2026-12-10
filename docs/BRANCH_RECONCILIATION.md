@@ -1,0 +1,38 @@
+# SimpleDemos branch reconciliation checkpoint
+
+**Snapshot:** 2026-12-09 (repository state observed during the current review)  
+**Canonical working branch:** `development`  
+**Published branch:** `master`  
+**Policy target:** exactly `development` + `master`
+
+This is a preservation and review ledger, not a cleanup operation. The repository currently has six branches. No branch has been deleted, rewritten, merged, or force-updated as part of this review.
+
+## Branch inventory
+
+| Branch | Head at snapshot | Relationship to `development` | Existing work / review state | Disposition |
+|---|---|---:|---|---|
+| `development` | `aab94e85e079fa8522ff3192ae3c425fd2e69857` | Working head | Current implementation, tests, docs, Gauntlet, and evidence workflows. | Keep as the sole active work branch. |
+| `master` | `6188af6ac47115cb81c14e07cad01fa4c384d6be` | `development` is 271 commits ahead; `master` is 68 commits ahead. | Published history. Diagnostic [PR #11](https://github.com/TrentBest/SimpleDemos/pull/11) proposes reconciling `master` into `development`; it is draft and currently not mergeable. | Preserve. Review the complete diff and conflicts before any reconciliation. Do not merge PR #11 blindly. |
+| `FSM_COS` | `d02e23eaca3ad34cb700cf3023f093b6b2b496c1` | 1 unique commit ahead; 299 commits behind. | Adds a legacy `FSM-COS/` project and `FSM_COS.Tests/` files not present on `development`. No open PR was found for this branch. | Owner review required. Inspect and preserve any useful unique work before manual retirement. |
+| `FSM_NN` | `73ebb393e9d15bbc38d824492acb3d6cd89f81f6` | 1 unique commit ahead; 299 commits behind. | Adds an `FSM_NN/` project and a solution entry not present on `development`. No open PR was found for this branch. | Owner review required. Inspect and preserve any useful unique work before manual retirement. |
+| `feature/ontology-paces` | `7356fe07cd3036e859df599ef2a76e58212e6128` | 46 commits ahead; 262 commits behind. | Draft [PR #2](https://github.com/TrentBest/SimpleDemos/pull/2), currently not mergeable. Its unique contribution is the `OntologyPaces` sample, compiled materializer probe, manifest/config fixtures, workflow, and documentation. The sample is not part of `development`. | Do not merge wholesale. Decide whether the old proposal still has a current owner/use case; if retained, port only reviewed value onto current `development`. |
+| `work/minesweeper-playable-wpf` | `09a82c3fb1881df917c57144dde9604c0db2076e` | 19 commits ahead; 119 commits behind. | Draft [PR #12](https://github.com/TrentBest/SimpleDemos/pull/12), currently mergeable, adds a native WPF host and related tests/docs/CI. Minesweeper feature work in SimpleDemos is paused for ownership review in [GitHackforFun #5](https://github.com/TrentBest/GitHackforFun/issues/5). GitHackforFun's review recommends keeping its existing `GitHackforFun.Core` as the authoritative game domain rather than transferring or maintaining a second game engine. | Keep the proposal isolated pending the owner's ownership decision. Do not merge, transfer, or delete it as part of SimpleDemos work. |
+
+## Open pull-request gates
+
+| PR | Direction | State | Why it is not an automatic merge |
+|---|---|---|---|
+| [#11 — Reconcile published master history into development](https://github.com/TrentBest/SimpleDemos/pull/11) | `master` → `development` | Draft; not mergeable | Diverged history and conflicts require complete diff review and an explicit preservation decision. |
+| [#2 — Add OntologyPaces semantic bundle-resolution demo](https://github.com/TrentBest/SimpleDemos/pull/2) | `feature/ontology-paces` → `development` | Draft; not mergeable | 46-commit proposal is 262 commits behind current development; its end-to-end limits and upstream contracts must be reassessed. |
+| [#12 — Add playable WPF Minesweeper demonstration](https://github.com/TrentBest/SimpleDemos/pull/12) | `work/minesweeper-playable-wpf` → `development` | Draft; mergeable | Technical mergeability does not resolve the cross-repository ownership decision. GitHackforFun #5 currently recommends a single authoritative GitHackforFun game domain. |
+
+## Working rules
+
+1. Continue implementation and documentation work directly on `development`.
+2. Treat `master` as published history, not the working integration target.
+3. Preserve unique branch work until it has been inspected and the owner chooses its disposition.
+4. Do not infer that a green workflow makes a branch safe to merge or delete.
+5. Do not treat GitHub's `mergeable` flag as an ownership or architectural approval.
+6. Recompute this inventory before any later branch-retirement decision; commit distances are a snapshot and will change as `development` advances.
+
+**Current result:** the repository remains outside the exact-two-branch policy (six branches observed). This review identifies the blockers and their unique work; it does not perform branch cleanup.
