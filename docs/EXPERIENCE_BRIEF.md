@@ -186,7 +186,7 @@ The evidence brief itself was updated on this head. [Gallery Validation #68](htt
 
 Minesweeper overlaps with GitHackforFun's existing 3D Minesweeper work. The newer deterministic, host-independent domain, focused tests, and proposed WPF host have been offered to that repository for review in [GitHackforFun issue #5](https://github.com/TrentBest/GitHackforFun/issues/5). SimpleDemos has paused further Minesweeper feature work; its source remains intact and PR #12 remains open/unmerged pending an explicit ownership decision. No files were transferred, no PR was merged, and no branch was deleted.
 
-The Gauntlet's station 06 is now **Independent FSM Groups — bounded concurrency experiment**. Its visitor card, technical guide, and repository README have been aligned to the existing MultiThreadedStress implementation and its actual limits. The static gallery remains the current Pages experience; the first-person corridor and WASD/arrow navigation remain planned work, not implemented capability.
+The Gauntlet's station 06 is now **FSM Concurrency & Lifecycle Lab**. Its visitor card, technical guide, and repository README describe the same five-scenario runner: serial shared-group updates, concurrent independent groups, repeated serial create/enter/update/exit/destroy cycles, and two non-FSM controls. The CSS-3D corridor and WASD/arrow presentation navigation are implemented over the accessible static evidence index; this is not a physics-backed FPS or Renderer integration.
 
 The development updates for this focus reset are:
 - Site station replacement: [4e2b5d4](https://github.com/TrentBest/SimpleDemos/commit/4e2b5d453d91eb7527a2bbfb574e33d0d196f99f)
@@ -263,3 +263,12 @@ Implementation source: [`4140a74f`](https://github.com/TrentBest/SimpleDemos/com
 - [MultiThreadedStress Benchmark #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816) passed all four worker/max-parallelism configurations (1/2/4/8), seven measured trials per scenario, and uploaded four raw CSV/log artifacts.
 
 The observed serial/concurrent independent-group median times were 40.17/40.80 ms (1 worker), 16.93/16.46 ms (2), 18.51/19.15 ms (4), and 9.94/13.34 ms (8). The concurrent path was slightly faster only at two workers and slower at one, four, and eight. This is mixed scaling on one hosted runner, not a consistent speedup, general performance conclusion, or thread-safety claim. FSM_API internal error observability and repeated create/destroy stress remain open research slices.
+
+
+## MultiThreadedStress lifecycle and diagnostic follow-up — 2026-12-10
+
+The experiment now includes a distinct serial lifecycle scenario controlled by `--lifecycle-cycles`. Each cycle creates a processing group and definition, creates one FSM instance, executes one update, then removes the group. The runner verifies the expected enter, update, and exit callback counts. This scenario deliberately keeps structural mutation separate from concurrent independent-group ticking.
+
+The runner subscribes to the public `FSM_API.Error.OnInternalApiError` event, records emitted messages/exceptions, and treats any diagnostic as a failed correctness gate. CSV rows distinguish correctness from timing eligibility; failed scenarios retain their diagnostic evidence but do not contribute timing summaries. Passing scenarios report minimum, median, and maximum elapsed time and throughput.
+
+Implementation and benchmark workflow changes are on `development`; exact-source CI and benchmark validation are pending. No claim of thread safety, universal speedup, deployment, release, merge, or branch cleanup is made.
