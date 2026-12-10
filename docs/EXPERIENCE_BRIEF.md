@@ -241,3 +241,15 @@ The CSS-3D corridor and semantic terminal are now included in the validated arti
 - Sith Policy: [#48247212312](https://github.com/TrentBest/SimpleDemos/actions/runs/48247212312) failed closed because the repository still has noncanonical branches. No branch was deleted.
 
 The exact site revision for the Pages artifact is `6d55636575ab7a590d1c8aefb84959a77f2f6bef`. Automated browser coverage is not a substitute for manual multi-browser, device, keyboard-only, screen-reader, and visual review. No deployment, release, or merge is claimed.
+
+## Concurrency station refresh and current Pages artifact — 2026-12-09
+
+Station 06 is now titled **Independent FSM Groups Under Load**. Its card distinguishes the serial and concurrent paths, states the per-worker correctness gate, links to the current evidence, and retains the explicit warning that this experiment is not a thread-safety guarantee. The evidence guide and repository README report the same limits.
+
+Exact site source: [`1d2461a3`](https://github.com/TrentBest/SimpleDemos/commit/1d2461a3ce6e7190d98a9aa97c8c30679daa5f04).
+- [Gallery Validation #133](https://github.com/TrentBest/SimpleDemos/actions/runs/48457605304) passed.
+- [Pages artifact build #41](https://github.com/TrentBest/SimpleDemos/actions/runs/48457605744) passed and uploaded the `github-pages` artifact [16360036197](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16360036197).
+- [Chromium visitor acceptance #4](https://github.com/TrentBest/SimpleDemos/actions/runs/48457605354) passed the eight-station index, reduced-motion behavior, walk navigation, semantic teaching trace, host-policy rejection, Escape exit, mobile fallback, and zero page errors.
+- [Sith Policy #217](https://github.com/TrentBest/SimpleDemos/actions/runs/48457605326) failed closed because six branches remain. The [branch reconciliation ledger](BRANCH_RECONCILIATION.md) records their unique work and review gates; no branch was deleted.
+
+The artifact is validated and uploaded, but the deployment job was skipped. This is not a public Pages deployment. Manual multi-browser/device and assistive-technology review remains outstanding.
