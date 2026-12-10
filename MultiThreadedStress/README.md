@@ -49,16 +49,17 @@ The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baselin
 
 ## Latest observed fixed-workload run
 
-The latest completed matrix is [MultiThreadedStress Benchmark #9](https://github.com/TrentBest/SimpleDemos/actions/runs/48457254644), against source commit [`7ed29b2`](https://github.com/TrentBest/SimpleDemos/commit/7ed29b24c5e896dea15bef65c97e739cba7130e0). All four worker-count jobs built, ran seven measured trials for all four scenarios, passed the aggregate and per-worker correctness gates, and uploaded their raw CSV/log artifacts. The same source passed [SimpleDemos CI #103](https://github.com/TrentBest/SimpleDemos/actions/runs/48457254753), including the solution build and bounded correctness smoke test.
+The latest completed matrix is [MultiThreadedStress Benchmark #12](https://github.com/TrentBest/SimpleDemos/actions/runs/48457890954), against source commit [`ee9b017a`](https://github.com/TrentBest/SimpleDemos/commit/ee9b017a292c51e1827eedc878022b349924e20b). All four worker-count jobs built, ran seven measured trials for all four scenarios, passed the aggregate and per-worker correctness gates, and uploaded raw CSV/log artifacts. The same source passed [SimpleDemos CI #104](https://github.com/TrentBest/SimpleDemos/actions/runs/48457891120), including the solution build and bounded correctness smoke test.
 
 | Workers | Serial shared-group median | Concurrent independent-groups median |
 |---:|---:|---:|
-| 1 | 25.38 ms | 25.42 ms |
-| 2 | 18.58 ms | 20.52 ms |
-| 4 | 13.88 ms | 14.89 ms |
-| 8 | 10.85 ms | 11.50 ms |
+| 1 | 25.32 ms | 25.68 ms |
+| 2 | 18.94 ms | 19.32 ms |
+| 4 | 18.53 ms | 19.08 ms |
+| 8 | 10.89 ms | 13.69 ms |
 
 Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, four logical processors, 40,000 callbacks per scenario per trial. In this run the concurrent FSM path was not faster than the serial path at any tested worker count. This is one hosted-machine observation, not a universal performance conclusion or evidence that FSM_API supports concurrent update calls. The independent-group path remains explicitly exploratory because the API's shared registries and designated update-thread guidance still constrain thread-safety claims.
+
 
 ## Reading the evidence correctly
 
