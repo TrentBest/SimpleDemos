@@ -47,6 +47,19 @@ For an initial set of comparable numbers without needing to run locally:
 
 The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baseline for that hosted environment, not as your PC's performance. Keep worker count, total work, runtime, and OS the same when comparing runs. The regular CI correctness smoke test is deliberately tiny (2 workers, 100 iterations, 1 trial) and is **not** a performance benchmark. These measurements help us discover bottlenecks and scaling shape; they are not yet statistically rigorous BenchmarkDotNet results, and shared-host load can affect timings.
 
+## Latest observed fixed-workload run
+
+The latest completed matrix is [MultiThreadedStress Benchmark #9](https://github.com/TrentBest/SimpleDemos/actions/runs/48457254644), against source commit [`7ed29b2`](https://github.com/TrentBest/SimpleDemos/commit/7ed29b24c5e896dea15bef65c97e739cba7130e0). All four worker-count jobs built, ran seven measured trials for all four scenarios, passed the aggregate and per-worker correctness gates, and uploaded their raw CSV/log artifacts. The same source passed [SimpleDemos CI #103](https://github.com/TrentBest/SimpleDemos/actions/runs/48457254753), including the solution build and bounded correctness smoke test.
+
+| Workers | Serial shared-group median | Concurrent independent-groups median |
+|---:|---:|---:|
+| 1 | 25.38 ms | 25.42 ms |
+| 2 | 18.58 ms | 20.52 ms |
+| 4 | 13.88 ms | 14.89 ms |
+| 8 | 10.85 ms | 11.50 ms |
+
+Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, four logical processors, 40,000 callbacks per scenario per trial. In this run the concurrent FSM path was not faster than the serial path at any tested worker count. This is one hosted-machine observation, not a universal performance conclusion or evidence that FSM_API supports concurrent update calls. The independent-group path remains explicitly exploratory because the API's shared registries and designated update-thread guidance still constrain thread-safety claims.
+
 ## Reading the evidence correctly
 
 1. **Correctness first.** The aggregate callback count and every worker's expected callback count must match. This catches a worker that misses or duplicates work even when another worker's excess count would otherwise cancel it in the aggregate. The shared-counter control reports its one aggregate counter separately. A failed gate is a result, not a number to average away.
