@@ -5,7 +5,7 @@
 **Published branch:** `master`  
 **Policy target:** exactly `development` + `master`
 
-This is a preservation and review ledger, not a cleanup operation. The repository currently has six branches. No branch has been deleted, rewritten, merged, or force-updated as part of this review.
+This is a preservation and review ledger, not a cleanup operation. The repository currently has six branches. No branch has been deleted, rewritten, merged, or force-updated as part of this review. Ahead/behind distances are measured against the `development` comparison-base SHA shown in the first row; later documentation and evidence commits may advance `development` without changing the reviewed branch inventory.
 
 ## Branch inventory
 
