@@ -30,9 +30,9 @@ Use `--help` to see accepted bounds. The maximums protect against accidentally l
 - **ParallelControlIndependentCounters:** a non-FSM control that runs the same payload in parallel against worker-local counters. This helps separate general task/payload cost from FSM_API update cost.
 - **ParallelControlSharedCounter:** a non-FSM contention control in which all workers increment one shared `long` using `Interlocked.Increment`. This measures a deliberately synchronized shared-state workload; it is not an FSM_API test.
 
-The FSM callbacks and independent control execute the same payload: increment a per-worker integer, convert it to a string, and perform a small branch. The shared-counter control isolates atomic contention and intentionally does not perform the string conversion. Keep those workload differences in mind when comparing timings.
+The FSM callbacks and independent control execute the same payload: increment a per-worker integer, convert it to a string, and perform a small branch. The shared-counter control isolates atomic contention and intentionally does not perform the string conversion. Keep those workload differences in mind when comparing timings. After each FSM scenario, the runner removes its processing group in a `finally` block using the published FSM_API 1.0.13 `RemoveProcessingGroup` contract; the call runs after all measured worker updates have stopped, and releases the scenario's definitions and instances before the next trial.
 
-Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, per-worker callback counts (or the shared-counter aggregate), correctness, runtime, OS, logical processor count, and .NET version. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
+Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, per-worker callback counts (or the shared-counter aggregate), any captured task-execution error, correctness, runtime, OS, logical processor count, and .NET version. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
 
 ## Capture a repeatable GitHub-hosted run
 
@@ -67,16 +67,16 @@ Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, four logical proces
 3. **Frame dependencies define the parallel boundary.** If an operation consumes data produced earlier in the current frame, that dependency must remain on the same sequential execution path unless an explicit dependency/synchronization boundary guarantees the producer has completed before the consumer runs. Do not parallelize frame-dependent work merely because its callbacks can be dispatched to separate workers. Logical independence is a correctness property; speedup is a separate measurement.
 4. **Contention still matters.** Independent paths may compete for CPU time, cache lines, locks, memory allocation, or other shared resources. A worker-count slowdown is useful evidence to investigate, but it does not by itself prove a data dependency or identify the contended resource.
 5. **Performance third.** Throughput and allocations are observations, not portable promises. Repeat runs and retain the raw CSV.
-6. **Keep API limitations visible.** FSM_API catches some callback exceptions internally. This runner's count gate detects missing or duplicated callback executions; it does not yet expose every internal API error counter. A passing count gate therefore does not prove the absence of all internal errors.
+6. **Keep API limitations visible.** Exceptions escaping `Parallel.For` are captured in the `ExecutionError` CSV column and fail the correctness gate. FSM_API catches some callback exceptions internally; this runner does not yet expose every internal API error counter. A passing count gate therefore does not prove the absence of all internal errors.
 7. **No unsafe structural mutation.** This first runner does not create, destroy, or modify definitions/instances while update tasks are running. That is a separate stress axis and should not be mixed into the first result.
 
 ## Next experiments
 
 - Run on different core counts and record the same CSV metadata.
 - Add configurable warm-up and, if useful, duration-based runs; the current CLI performs one fixed warm-up per scenario and accepts iteration counts.
-- Strengthen failure capture with task/worker exception reporting and FSM_API internal-error observability where the public API permits it.
+- Add FSM_API internal-error observability where the public API permits it; task exceptions escaping `Parallel.For` are now captured in each trial's CSV row.
 - Add a deliberate shared-group concurrent-update probe as a separately labelled, potentially unsafe experiment; do not confuse it with the independent-group path.
-- Add lifecycle cleanup and repeated create/destroy scenarios after checking the API's supported lifecycle semantics.
+- Add repeated create/destroy stress scenarios after checking the API's supported lifecycle semantics; each current FSM trial already cleans up its processing groups after execution.
 - Compare the string-backed and integer-backed APIs when the integer path is ready, keeping work equivalence and timing boundaries identical.
 - Add CI correctness smoke tests with small bounded inputs. CI timing is not a performance baseline.
 
