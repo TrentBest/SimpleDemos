@@ -53,6 +53,7 @@ jobs:
           WORKERS: ${{ matrix.workers }}
           CONCURRENCY: ${{ matrix.workers }}
           WARMUP_ITERATIONS: 2000
+          LIFECYCLE_CYCLES: 500
           TOTAL_CALLBACKS: 40000
           TRIALS: ${{ inputs.trials || '7' }}
         run: |
@@ -62,12 +63,13 @@ jobs:
             exit 2
           fi
           ITERATIONS=$((TOTAL_CALLBACKS / WORKERS))
-          echo "Fixed workload: $TOTAL_CALLBACKS callbacks; workers=$WORKERS; max parallelism=$CONCURRENCY; iterations per worker=$ITERATIONS; warm-up iterations=$WARMUP_ITERATIONS; trials=$TRIALS"
+          echo "Fixed workload: $TOTAL_CALLBACKS callbacks; workers=$WORKERS; max parallelism=$CONCURRENCY; iterations per worker=$ITERATIONS; warm-up iterations=$WARMUP_ITERATIONS; lifecycle cycles=$LIFECYCLE_CYCLES; trials=$TRIALS"
           dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release --no-build -- \
             --workers "$WORKERS" \
             --concurrency "$CONCURRENCY" \
             --iterations "$ITERATIONS" \
             --warmup-iterations "$WARMUP_ITERATIONS" \
+            --lifecycle-cycles "$LIFECYCLE_CYCLES" \
             --trials "$TRIALS" | tee multithreaded_stress_run.log
 
       - name: Upload raw CSV and console summary
