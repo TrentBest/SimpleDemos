@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -17,7 +18,7 @@ Console.WriteLine("SimpleDemos — FSM_API multithreaded stress");
 Console.WriteLine($"Runtime: {RuntimeInformation.FrameworkDescription}");
 Console.WriteLine($"OS: {RuntimeInformation.OSDescription}");
 Console.WriteLine($"Logical processors: {Environment.ProcessorCount}");
-Console.WriteLine($"Workers: {options.Workers}; max parallelism: {options.Concurrency}; iterations per worker: {options.Iterations}; warm-up iterations: {options.WarmupIterations}; trials: {options.Trials}");
+Console.WriteLine($"Workers: {options.Workers}; max parallelism: {options.Concurrency}; iterations per worker: {options.Iterations}; warm-up iterations: {options.WarmupIterations}; lifecycle cycles: {options.LifecycleCycles}; trials: {options.Trials}");
 Console.WriteLine();
 Console.WriteLine("This is an exploratory concurrency test, not a claim that every FSM_API operation is thread-safe.");
 Console.WriteLine("Definitions and instances are created before timing. Structural mutation is not performed during the measured ticks.");
@@ -29,6 +30,16 @@ var sourceCommit = Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "unknown"
 Console.WriteLine($"Build configuration: {buildConfiguration}");
 Console.WriteLine($"Source ref: {sourceRef}; commit: {sourceCommit}");
 
+var internalApiDiagnostics = new ConcurrentQueue<string>();
+void CaptureInternalApiDiagnostic(string message, Exception exception)
+{
+    var detail = exception is null
+        ? message
+        : $"{message} | {exception.GetType().FullName}: {exception.Message}";
+    internalApiDiagnostics.Enqueue(detail.Replace(Environment.NewLine, " | "));
+}
+FSM_API.Error.OnInternalApiError += CaptureInternalApiDiagnostic;
+
 var rows = new List<TrialRow>();
 
 // Warm-up is independently configurable and excluded from measured CSV rows.
@@ -37,6 +48,7 @@ var warmupRows = new[]
 {
     RunTrial(Scenario.SerialSharedGroup, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.ConcurrentIndependentGroups, warmupOptions, trial: 0, isWarmup: true),
+    RunTrial(Scenario.RepeatedCreateDestroy, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.ParallelControlIndependentCounters, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.ParallelControlSharedCounter, warmupOptions, trial: 0, isWarmup: true)
 };
@@ -47,6 +59,7 @@ for (var trial = 1; trial <= options.Trials; trial++)
 {
     rows.Add(RunTrial(Scenario.SerialSharedGroup, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.ConcurrentIndependentGroups, options, trial, isWarmup: false));
+    rows.Add(RunTrial(Scenario.RepeatedCreateDestroy, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.ParallelControlIndependentCounters, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.ParallelControlSharedCounter, options, trial, isWarmup: false));
 }
@@ -55,12 +68,21 @@ WriteCsv(CsvPath, rows);
 PrintSummary(rows);
 if (rows.Any(row => !row.CorrectnessPassed))
     Environment.ExitCode = 1;
+if (!internalApiDiagnostics.IsEmpty)
+{
+    Console.WriteLine();
+    Console.WriteLine("FSM_API internal diagnostics observed during this process:");
+    foreach (var diagnostic in internalApiDiagnostics)
+        Console.WriteLine($"  {diagnostic}");
+    Environment.ExitCode = 1;
+}
 Console.WriteLine();
 Console.WriteLine($"Raw trial data: {Path.GetFullPath(CsvPath)}");
 
 TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
 {
     var setupWatch = Stopwatch.StartNew();
+    var diagnosticStart = internalApiDiagnostics.Count;
     var runId = Guid.NewGuid().ToString("N")[..8];
     var workers = new WorkerContext[config.Workers];
 
@@ -97,7 +119,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             watch.Stop();
             var allocated = Math.Max(0, GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore);
             return BuildRow(scenario, config, trial, isWarmup, setupWatch.Elapsed.TotalMilliseconds,
-                watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError);
+                watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError, diagnosticStart);
         }
         finally
         {
@@ -145,7 +167,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             watch.Stop();
             var allocated = Math.Max(0, GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore);
             return BuildRow(scenario, config, trial, isWarmup, setupWatch.Elapsed.TotalMilliseconds,
-                watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError);
+                watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError, diagnosticStart);
         }
         finally
         {
@@ -153,6 +175,46 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             foreach (var group in createdGroups)
                 FSM_API.Interaction.RemoveProcessingGroup(group);
         }
+    }
+    else if (scenario == Scenario.RepeatedCreateDestroy)
+    {
+        var lifecycle = new WorkerContext("lifecycle");
+        setupWatch.Stop();
+        var allocatedBefore = GC.GetTotalAllocatedBytes(precise: true);
+        var watch = Stopwatch.StartNew();
+        string? executionError = null;
+        try
+        {
+            for (var cycle = 0; cycle < config.LifecycleCycles; cycle++)
+            {
+                var group = $"MTS_Lifecycle_{runId}_{cycle}";
+                var definition = $"MTS_LifecycleWorker_{runId}_{cycle}";
+                FSM_API.Create.CreateProcessingGroup(group);
+                try
+                {
+                    FSM_API.Create.CreateFiniteStateMachine(definition, 1, group)
+                        .State("Active", OnEnter, OnUpdate, OnExit)
+                        .BuildDefinition();
+                    lifecycle.Status = FSM_API.Create.CreateInstance(definition, lifecycle, group);
+                    FSM_API.Interaction.Update(group);
+                }
+                finally
+                {
+                    FSM_API.Interaction.RemoveProcessingGroup(group);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            executionError = exception.ToString().Replace(Environment.NewLine, " | ");
+        }
+        watch.Stop();
+        var allocated = Math.Max(0, GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore);
+        workers[0] = lifecycle;
+        for (var i = 1; i < workers.Length; i++)
+            workers[i] = new WorkerContext($"worker-{i}");
+        return BuildRow(scenario, config, trial, isWarmup, setupWatch.Elapsed.TotalMilliseconds,
+            watch.Elapsed, allocated, workers, config.LifecycleCycles, executionError, diagnosticStart);
     }
     else if (scenario == Scenario.ParallelControlIndependentCounters)
     {
@@ -179,7 +241,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         watch.Stop();
         var allocated = Math.Max(0, GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore);
         return BuildRow(scenario, config, trial, isWarmup, setupWatch.Elapsed.TotalMilliseconds,
-            watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError);
+            watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError, diagnosticStart);
     }
     else
     {
@@ -208,8 +270,22 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         for (var i = 1; i < workers.Length; i++)
             workers[i] = new WorkerContext($"worker-{i}");
         return BuildRow(scenario, config, trial, isWarmup, setupWatch.Elapsed.TotalMilliseconds,
-            watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError);
+            watch.Elapsed, allocated, workers, checked((long)config.Workers * config.Iterations), executionError, diagnosticStart);
     }
+}
+
+static void OnEnter(IStateContext stateContext)
+{
+    if (stateContext is not WorkerContext worker)
+        throw new InvalidOperationException($"Unexpected FSM context type: {stateContext.GetType().FullName}");
+    Interlocked.Increment(ref worker.EnterCount);
+}
+
+static void OnExit(IStateContext stateContext)
+{
+    if (stateContext is not WorkerContext worker)
+        throw new InvalidOperationException($"Unexpected FSM context type: {stateContext.GetType().FullName}");
+    Interlocked.Increment(ref worker.ExitCount);
 }
 
 static void ExecutePayload(WorkerContext worker)
@@ -233,20 +309,35 @@ static void OnUpdate(IStateContext stateContext)
 
 TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     double setupMilliseconds, TimeSpan elapsed, long allocatedBytes, WorkerContext[] workers, long expected,
-    string? executionError = null)
+    string? executionError = null, int diagnosticStart = 0)
 {
     var workerCounts = workers.Select(worker => Interlocked.Read(ref worker.DataValue)).ToArray();
     var completed = workerCounts.Sum();
-    var workerCountsPassed = scenario == Scenario.ParallelControlSharedCounter
-        ? workerCounts[0] == expected && workerCounts.Skip(1).All(count => count == 0)
-        : workerCounts.All(count => count == config.Iterations);
-    var passed = completed == expected && workerCountsPassed && string.IsNullOrWhiteSpace(executionError);
-    var workerCountEvidence = scenario == Scenario.ParallelControlSharedCounter
-        ? $"aggregate:{workerCounts[0]}"
-        : string.Join(";", workerCounts.Select((count, index) => $"worker-{index}:{count}"));
+    var workerCountsPassed = scenario switch
+    {
+        Scenario.ParallelControlSharedCounter or Scenario.RepeatedCreateDestroy =>
+            workerCounts[0] == expected && workerCounts.Skip(1).All(count => count == 0),
+        _ => workerCounts.All(count => count == config.Iterations)
+    };
+    var diagnostics = internalApiDiagnostics.Skip(diagnosticStart).ToArray();
+    var lifecyclePassed = scenario != Scenario.RepeatedCreateDestroy ||
+        (Interlocked.Read(ref workers[0].EnterCount) == config.LifecycleCycles &&
+         Interlocked.Read(ref workers[0].ExitCount) == config.LifecycleCycles);
+    var passed = completed == expected && workerCountsPassed && lifecyclePassed &&
+        string.IsNullOrWhiteSpace(executionError) && diagnostics.Length == 0;
+    var workerCountEvidence = scenario switch
+    {
+        Scenario.ParallelControlSharedCounter => $"aggregate:{workerCounts[0]}",
+        Scenario.RepeatedCreateDestroy => $"cycles:{workerCounts[0]};enter:{workers[0].EnterCount};exit:{workers[0].ExitCount}",
+        _ => string.Join(";", workerCounts.Select((count, index) => $"worker-{index}:{count}"))
+    };
 
     if (!string.IsNullOrWhiteSpace(executionError))
         Console.WriteLine($"EXECUTION FAILURE: {scenario}; {executionError}");
+    if (diagnostics.Length > 0)
+        Console.WriteLine($"FSM_API DIAGNOSTICS: {scenario}; {string.Join(" || ", diagnostics)}");
+    if (scenario == Scenario.RepeatedCreateDestroy && !lifecyclePassed)
+        Console.WriteLine($"LIFECYCLE FAILURE: expected enter/exit callbacks {config.LifecycleCycles:N0}/{config.LifecycleCycles:N0}; observed {workers[0].EnterCount:N0}/{workers[0].ExitCount:N0}");
     if (!passed && !warmup)
         Console.WriteLine($"CORRECTNESS FAILURE: {scenario}; expected total {expected:N0}, observed {completed:N0}; per-worker: {workerCountEvidence}");
 
@@ -258,9 +349,11 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
 
     return new TrialRow(
         DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
-        scenario.ToString(), trial, config.Workers, scenario == Scenario.SerialSharedGroup ? 1 : config.Concurrency, config.Iterations, config.WarmupIterations, expected, completed, workerCountEvidence,
-        executionError ?? string.Empty,
-        elapsed.TotalMilliseconds, elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
+        scenario.ToString(), trial, config.Workers,
+        scenario is Scenario.SerialSharedGroup or Scenario.RepeatedCreateDestroy ? 1 : config.Concurrency,
+        config.Iterations, config.WarmupIterations, config.LifecycleCycles, expected, completed, workerCountEvidence,
+        executionError ?? string.Empty, diagnostics.Length, string.Join(" || ", diagnostics),
+        elapsed.TotalMilliseconds, passed && elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
         setupMilliseconds, allocatedBytes, passed, RuntimeInformation.FrameworkDescription,
         RuntimeInformation.OSDescription, Environment.ProcessorCount,
         Environment.Version.ToString(), buildConfiguration, sourceRef, sourceCommit, warmup);
@@ -269,12 +362,19 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
 static void PrintSummary(List<TrialRow> rows)
 {
     Console.WriteLine();
-    Console.WriteLine("Summary (median elapsed time; compare only on the same machine/runtime):");
+    Console.WriteLine("Summary (min / median / max; timing summaries require every trial to pass correctness):");
     foreach (var group in rows.GroupBy(row => row.Scenario))
     {
+        var failed = group.Count(row => !row.CorrectnessPassed);
+        if (failed > 0)
+        {
+            Console.WriteLine($"  {group.Key,-30} PERFORMANCE SUPPRESSED — correctness failed in {failed}/{group.Count()} measured trials");
+            continue;
+        }
+
         var elapsed = group.Select(row => row.ElapsedMilliseconds).OrderBy(value => value).ToArray();
         var throughput = group.Select(row => row.CallbacksPerSecond).OrderBy(value => value).ToArray();
-        Console.WriteLine($"  {group.Key,-30} median {Median(elapsed):F2} ms | median {Median(throughput):N0} callbacks/s | correctness {(group.All(row => row.CorrectnessPassed) ? "PASS" : "FAIL")}");
+        Console.WriteLine($"  {group.Key,-30} elapsed {elapsed[0]:F2} / {Median(elapsed):F2} / {elapsed[^1]:F2} ms | throughput {throughput[0]:N0} / {Median(throughput):N0} / {throughput[^1]:N0} callbacks/s | correctness PASS");
     }
 }
 
@@ -285,7 +385,7 @@ static double Median(double[] values) => values.Length % 2 == 0
 static void WriteCsv(string path, List<TrialRow> rows)
 {
     using var writer = new StreamWriter(path, false);
-    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
+    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,LifecycleCycles,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,InternalApiDiagnosticCount,InternalApiDiagnostics,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,PerformanceEligible,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
     foreach (var row in rows)
     {
         writer.WriteLine(string.Join(",", new[]
@@ -293,10 +393,13 @@ static void WriteCsv(string path, List<TrialRow> rows)
             Csv(row.TimestampUtc), Csv(row.Scenario), row.Trial.ToString(CultureInfo.InvariantCulture),
             row.Workers.ToString(CultureInfo.InvariantCulture), row.MaxParallelism.ToString(CultureInfo.InvariantCulture),
             row.IterationsPerWorker.ToString(CultureInfo.InvariantCulture), row.WarmupIterations.ToString(CultureInfo.InvariantCulture),
+            row.LifecycleCycles.ToString(CultureInfo.InvariantCulture),
             row.ExpectedCallbacks.ToString(CultureInfo.InvariantCulture), row.CompletedCallbacks.ToString(CultureInfo.InvariantCulture),
-            Csv(row.WorkerCompletedCallbacks), Csv(row.ExecutionError), row.ElapsedMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
+            Csv(row.WorkerCompletedCallbacks), Csv(row.ExecutionError),
+            row.InternalApiDiagnosticCount.ToString(CultureInfo.InvariantCulture), Csv(row.InternalApiDiagnostics),
+            row.ElapsedMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
             row.CallbacksPerSecond.ToString("F2", CultureInfo.InvariantCulture), row.SetupMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
-            row.AllocatedBytes.ToString(CultureInfo.InvariantCulture), row.CorrectnessPassed.ToString(),
+            row.AllocatedBytes.ToString(CultureInfo.InvariantCulture), row.CorrectnessPassed.ToString(), row.PerformanceEligible.ToString(),
             Csv(row.Runtime), Csv(row.OS), row.LogicalProcessors.ToString(CultureInfo.InvariantCulture),
             Csv(row.DotnetVersion), Csv(row.BuildConfiguration), Csv(row.SourceRef), Csv(row.SourceCommit), row.IsWarmup.ToString()
         }));
@@ -309,6 +412,7 @@ enum Scenario
 {
     SerialSharedGroup,
     ConcurrentIndependentGroups,
+    RepeatedCreateDestroy,
     ParallelControlIndependentCounters,
     ParallelControlSharedCounter
 }
@@ -317,6 +421,8 @@ sealed class WorkerContext : IStateContext
 {
     public WorkerContext(string name) => Name = name;
     public long DataValue;
+    public long EnterCount;
+    public long ExitCount;
     public int LastPayloadLength;
     public bool IsValid { get; set; } = true;
     public string Name { get; set; }
@@ -324,13 +430,14 @@ sealed class WorkerContext : IStateContext
 }
 
 sealed record TrialRow(
-    string TimestampUtc, string Scenario, int Trial, int Workers, int MaxParallelism, int IterationsPerWorker, int WarmupIterations,
-    long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks, string ExecutionError, double ElapsedMilliseconds,
-    double CallbacksPerSecond, double SetupMilliseconds, long AllocatedBytes, bool CorrectnessPassed,
+    string TimestampUtc, string Scenario, int Trial, int Workers, int MaxParallelism, int IterationsPerWorker, int WarmupIterations, int LifecycleCycles,
+    long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks, string ExecutionError,
+    int InternalApiDiagnosticCount, string InternalApiDiagnostics, double ElapsedMilliseconds,
+    double CallbacksPerSecond, double SetupMilliseconds, long AllocatedBytes, bool CorrectnessPassed, bool PerformanceEligible,
     string Runtime, string OS, int LogicalProcessors, string DotnetVersion, string BuildConfiguration,
     string SourceRef, string SourceCommit, bool IsWarmup);
 
-sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIterations, int Trials, bool Help)
+sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIterations, int LifecycleCycles, int Trials, bool Help)
 {
     public static Options Parse(string[] args)
     {
@@ -338,6 +445,7 @@ sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIt
         var concurrency = 0;
         var iterations = 2_000;
         var warmupIterations = 2_000;
+        var lifecycleCycles = 100;
         var trials = 3;
         var help = false;
 
@@ -357,6 +465,9 @@ sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIt
                 case "--warmup-iterations":
                     warmupIterations = ReadPositive(args, ref i, "--warmup-iterations", 1, 1_000_000);
                     break;
+                case "--lifecycle-cycles":
+                    lifecycleCycles = ReadPositive(args, ref i, "--lifecycle-cycles", 1, 100_000);
+                    break;
                 case "--trials":
                     trials = ReadPositive(args, ref i, "--trials", 1, 25);
                     break;
@@ -374,7 +485,7 @@ sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIt
         if (concurrency > workers)
             throw new ArgumentException("--concurrency cannot exceed --workers.");
 
-        return new Options(workers, concurrency, iterations, warmupIterations, trials, help);
+        return new Options(workers, concurrency, iterations, warmupIterations, lifecycleCycles, trials, help);
     }
 
     private static int ReadPositive(string[] args, ref int index, string option, int min, int max)
@@ -393,6 +504,7 @@ sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIt
         Console.WriteLine("  --concurrency N          Maximum parallel operations (1-workers; default: min(workers, logical CPUs))");
         Console.WriteLine("  --iterations N           Measured ticks per worker (1-1000000; default: 2000)");
         Console.WriteLine("  --warmup-iterations N    Warm-up ticks per worker (1-1000000; default: 2000)");
+        Console.WriteLine("  --lifecycle-cycles N     Repeated serial FSM create/update/destroy cycles (1-100000; default: 100)");
         Console.WriteLine("  --trials N               Measured trials (1-25; default: 3)");
         Console.WriteLine("  --help                   Show this help");
     }
