@@ -88,7 +88,7 @@ The gallery now renders an owner/proof line on every card. The distinction is in
 | Direct vs. FSM_COS | FSM_API + FSM_COS | Bounded equivalence | No universal equivalence or performance claim |
 | Drone Construction | Experiences simulation; Renderer / Visualize / GUI.SVG presentation | Snapshot replay + CPU/SVG artifact | Not a hosted app, GPU proof, or 100,000-agent result |
 | One Snapshot, Three Views | Visualize / Renderer / GUI presentation adapters | Offline fixture; live API separate | No live API call in CI and no GPU claim |
-| Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Bounded concurrency correctness and timing observations | Does not establish general thread safety or portable performance |
+| Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Fixed-workload timing observations with per-worker callback correctness gates and raw CSV evidence | Does not establish general thread safety or portable performance |
 | Semantic Interaction | FSM_UserIO semantic contracts; SimpleDemos fixture adapter and host policy | Compiled .NET consumer with deterministic accept/reject and correlation checks; exact dependency SHA recorded by CI | No live browser transport, native device acquisition, FSM_UserIO authorization, or domain side effect |
 | CiAi live run | CiAi observer; SimpleDemos workflow | Read-only provider observation | No LLM decision or autonomous action |
 
@@ -101,7 +101,7 @@ The Drone Construction guide now points to verified showcase run [#10](https://g
 - **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
 - **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration. The renderer proof consumes the authoritative Experiences snapshot through Renderer → Visualize → GUI.SVG using the source-mode FSM_API, ProtocolAi, and MicroBundleDomain dependency graph. Its current bounded presentation selects one individual agent, represents two other agents as aggregates, and adds three explicitly illustrative scenario overlays; those overlays are not simulation state. The workflow validates these semantics from the generated manifest. Each showcase job carries a source-provenance sidecar with exact resolved SHAs for every checked-out repository; the requested `development` ref alone is not an immutable reproduction identity.
 - **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
-- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; the station does not claim general FSM_API thread safety.
+- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; each worker's expected callback count is checked separately and recorded in the raw CSV. The station does not claim general FSM_API thread safety or a performance advantage.
 - **Semantic Interaction:** FSM_UserIO owns source-neutral values; SimpleDemos owns fixture adapters and its example host policy. `Act` describes a capability and grants no authority. The browser corridor is not connected to the .NET process. The published Alpha 1 package remains the earlier intent-only baseline; expanded contracts are consumed from development source.
 - **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
 
