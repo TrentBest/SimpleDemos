@@ -88,7 +88,7 @@ The gallery now renders an owner/proof line on every card. The distinction is in
 | Direct vs. FSM_COS | FSM_API + FSM_COS | Bounded equivalence | No universal equivalence or performance claim |
 | Drone Construction | Experiences simulation; Renderer / Visualize / GUI.SVG presentation | Snapshot replay + CPU/SVG artifact | Not a hosted app, GPU proof, or 100,000-agent result |
 | One Snapshot, Three Views | Visualize / Renderer / GUI presentation adapters | Offline fixture; live API separate | No live API call in CI and no GPU claim |
-| Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Fixed-workload timing observations with per-worker callback correctness gates and raw CSV evidence | Does not establish general thread safety or portable performance |
+| Independent FSM groups | FSM_API runtime contract; SimpleDemos experiment | Fixed-workload timing observations, per-worker callback correctness gates, per-trial FSM cleanup, and raw CSV/error evidence | Does not establish general thread safety or portable performance |
 | Semantic Interaction | FSM_UserIO semantic contracts; SimpleDemos fixture adapter and host policy | Compiled .NET consumer with deterministic accept/reject and correlation checks; exact dependency SHA recorded by CI | No live browser transport, native device acquisition, FSM_UserIO authorization, or domain side effect |
 | CiAi live run | CiAi observer; SimpleDemos workflow | Read-only provider observation | No LLM decision or autonomous action |
 
@@ -101,7 +101,7 @@ The Drone Construction guide now points to verified showcase run [#10](https://g
 - **Direct vs. FSM_COS:** bounded deterministic comparison, not a universal performance or equivalence claim.
 - **Drone Construction:** snapshot/replay and presentation evidence must remain distinct from live simulation and renderer integration. The renderer proof consumes the authoritative Experiences snapshot through Renderer → Visualize → GUI.SVG using the source-mode FSM_API, ProtocolAi, and MicroBundleDomain dependency graph. Its current bounded presentation selects one individual agent, represents two other agents as aggregates, and adds three explicitly illustrative scenario overlays; those overlays are not simulation state. The workflow validates these semantics from the generated manifest. Each showcase job carries a source-provenance sidecar with exact resolved SHAs for every checked-out repository; the requested `development` ref alone is not an immutable reproduction identity.
 - **One Snapshot, Three Views:** deterministic offline fixture demonstrates adapter/presentation paths, not a live weather service.
-- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; each worker's expected callback count is checked separately and recorded in the raw CSV. The station does not claim general FSM_API thread safety or a performance advantage.
+- **Concurrency experiment:** concurrent updates are limited to the tested, already-created independent groups; each worker's expected callback count is checked separately and recorded in the raw CSV. FSM processing groups are removed after each trial, and escaped task exceptions are recorded as failed trials. The station does not claim general FSM_API thread safety or a performance advantage.
 - **Semantic Interaction:** FSM_UserIO owns source-neutral values; SimpleDemos owns fixture adapters and its example host policy. `Act` describes a capability and grants no authority. The browser corridor is not connected to the .NET process. The published Alpha 1 package remains the earlier intent-only baseline; expanded contracts are consumed from development source.
 - **CiAi live run:** provider observation evidence, not autonomous authorization or arbitrary execution.
 
@@ -253,3 +253,13 @@ Exact site source: [`1d2461a3`](https://github.com/TrentBest/SimpleDemos/commit/
 - [Sith Policy #217](https://github.com/TrentBest/SimpleDemos/actions/runs/48457605326) failed closed because six branches remain. The [branch reconciliation ledger](BRANCH_RECONCILIATION.md) records their unique work and review gates; no branch was deleted.
 
 The artifact is validated and uploaded, but the deployment job was skipped. This is not a public Pages deployment. Manual multi-browser/device and assistive-technology review remains outstanding.
+
+## MultiThreadedStress lifecycle and failure-reporting update — 2026-12-09
+
+The concurrency experiment now releases every FSM processing group in a `finally` block after its measured update work has stopped, using the published FSM_API 1.0.13 `RemoveProcessingGroup` contract. Exceptions escaping `Parallel.For` are recorded in the per-trial CSV and fail the correctness gate. Per-worker callback counts remain independently checked; the shared-counter control remains explicitly aggregate-only.
+
+Exact implementation source: [`ee9b017a`](https://github.com/TrentBest/SimpleDemos/commit/ee9b017a292c51e1827eedc878022b349924e20b).
+- [SimpleDemos CI #104](https://github.com/TrentBest/SimpleDemos/actions/runs/48457891120) passed the full solution build and bounded correctness smoke.
+- [MultiThreadedStress Benchmark #12](https://github.com/TrentBest/SimpleDemos/actions/runs/48457890954) passed all four worker-count jobs (1/2/4/8), seven measured trials per scenario, and uploaded four raw CSV/log artifacts.
+
+The observed serial/concurrent independent-group median times were 25.32/25.68 ms (1 worker), 18.94/19.32 ms (2), 18.53/19.08 ms (4), and 10.89/13.69 ms (8). The concurrent path was slower in this one hosted environment. This remains a workload-specific observation, not a general performance conclusion or thread-safety claim. FSM_API internal error observability and repeated create/destroy stress remain open research slices.
