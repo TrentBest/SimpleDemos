@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using TheSingularityWorkshop.FSM_API;
 
 const string CsvPath = "multithreaded_stress.csv";
@@ -16,21 +17,28 @@ Console.WriteLine("SimpleDemos — FSM_API multithreaded stress");
 Console.WriteLine($"Runtime: {RuntimeInformation.FrameworkDescription}");
 Console.WriteLine($"OS: {RuntimeInformation.OSDescription}");
 Console.WriteLine($"Logical processors: {Environment.ProcessorCount}");
-Console.WriteLine($"Workers: {options.Workers}; iterations per worker: {options.Iterations}; trials: {options.Trials}");
+Console.WriteLine($"Workers: {options.Workers}; max parallelism: {options.Concurrency}; iterations per worker: {options.Iterations}; warm-up iterations: {options.WarmupIterations}; trials: {options.Trials}");
 Console.WriteLine();
 Console.WriteLine("This is an exploratory concurrency test, not a claim that every FSM_API operation is thread-safe.");
 Console.WriteLine("Definitions and instances are created before timing. Structural mutation is not performed during the measured ticks.");
 Console.WriteLine();
 
+var buildConfiguration = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration ?? "unknown";
+var sourceRef = Environment.GetEnvironmentVariable("GITHUB_REF") ?? "local";
+var sourceCommit = Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "unknown";
+Console.WriteLine($"Build configuration: {buildConfiguration}");
+Console.WriteLine($"Source ref: {sourceRef}; commit: {sourceCommit}");
+
 var rows = new List<TrialRow>();
 
-// Warm up both paths. The warm-up is deliberately excluded from all reported measurements.
+// Warm-up is independently configurable and excluded from measured CSV rows.
+var warmupOptions = options with { Iterations = options.WarmupIterations };
 var warmupRows = new[]
 {
-    RunTrial(Scenario.SerialSharedGroup, options, trial: 0, isWarmup: true),
-    RunTrial(Scenario.ConcurrentIndependentGroups, options, trial: 0, isWarmup: true),
-    RunTrial(Scenario.ParallelControlIndependentCounters, options, trial: 0, isWarmup: true),
-    RunTrial(Scenario.ParallelControlSharedCounter, options, trial: 0, isWarmup: true)
+    RunTrial(Scenario.SerialSharedGroup, warmupOptions, trial: 0, isWarmup: true),
+    RunTrial(Scenario.ConcurrentIndependentGroups, warmupOptions, trial: 0, isWarmup: true),
+    RunTrial(Scenario.ParallelControlIndependentCounters, warmupOptions, trial: 0, isWarmup: true),
+    RunTrial(Scenario.ParallelControlSharedCounter, warmupOptions, trial: 0, isWarmup: true)
 };
 if (warmupRows.Any(row => !row.CorrectnessPassed))
     Environment.ExitCode = 1;
@@ -124,7 +132,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             string? executionError = null;
             try
             {
-                Parallel.For(0, config.Workers, workerIndex =>
+                Parallel.For(0, config.Workers, new ParallelOptions { MaxDegreeOfParallelism = config.Concurrency }, workerIndex =>
                 {
                     for (var iteration = 0; iteration < config.Iterations; iteration++)
                         FSM_API.Interaction.Update(groups[workerIndex]);
@@ -157,7 +165,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         string? executionError = null;
         try
         {
-            Parallel.For(0, config.Workers, workerIndex =>
+            Parallel.For(0, config.Workers, new ParallelOptions { MaxDegreeOfParallelism = config.Concurrency }, workerIndex =>
             {
                 var worker = workers[workerIndex];
                 for (var iteration = 0; iteration < config.Iterations; iteration++)
@@ -182,7 +190,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         string? executionError = null;
         try
         {
-            Parallel.For(0, config.Workers, _ =>
+            Parallel.For(0, config.Workers, new ParallelOptions { MaxDegreeOfParallelism = config.Concurrency }, _ =>
             {
                 for (var iteration = 0; iteration < config.Iterations; iteration++)
                     Interlocked.Increment(ref sharedCounter);
@@ -223,7 +231,7 @@ static void OnUpdate(IStateContext stateContext)
     ExecutePayload(worker);
 }
 
-static TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
+TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     double setupMilliseconds, TimeSpan elapsed, long allocatedBytes, WorkerContext[] workers, long expected,
     string? executionError = null)
 {
@@ -250,12 +258,12 @@ static TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warm
 
     return new TrialRow(
         DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
-        scenario.ToString(), trial, config.Workers, config.Iterations, expected, completed, workerCountEvidence,
+        scenario.ToString(), trial, config.Workers, scenario == Scenario.SerialSharedGroup ? 1 : config.Concurrency, config.Iterations, config.WarmupIterations, expected, completed, workerCountEvidence,
         executionError ?? string.Empty,
         elapsed.TotalMilliseconds, elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
         setupMilliseconds, allocatedBytes, passed, RuntimeInformation.FrameworkDescription,
         RuntimeInformation.OSDescription, Environment.ProcessorCount,
-        Environment.Version.ToString(), warmup);
+        Environment.Version.ToString(), buildConfiguration, sourceRef, sourceCommit, warmup);
 }
 
 static void PrintSummary(List<TrialRow> rows)
@@ -277,19 +285,20 @@ static double Median(double[] values) => values.Length % 2 == 0
 static void WriteCsv(string path, List<TrialRow> rows)
 {
     using var writer = new StreamWriter(path, false);
-    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,IterationsPerWorker,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,Runtime,OS,LogicalProcessors,DotnetVersion,IsWarmup");
+    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
     foreach (var row in rows)
     {
         writer.WriteLine(string.Join(",", new[]
         {
             Csv(row.TimestampUtc), Csv(row.Scenario), row.Trial.ToString(CultureInfo.InvariantCulture),
-            row.Workers.ToString(CultureInfo.InvariantCulture), row.IterationsPerWorker.ToString(CultureInfo.InvariantCulture),
+            row.Workers.ToString(CultureInfo.InvariantCulture), row.MaxParallelism.ToString(CultureInfo.InvariantCulture),
+            row.IterationsPerWorker.ToString(CultureInfo.InvariantCulture), row.WarmupIterations.ToString(CultureInfo.InvariantCulture),
             row.ExpectedCallbacks.ToString(CultureInfo.InvariantCulture), row.CompletedCallbacks.ToString(CultureInfo.InvariantCulture),
             Csv(row.WorkerCompletedCallbacks), Csv(row.ExecutionError), row.ElapsedMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
             row.CallbacksPerSecond.ToString("F2", CultureInfo.InvariantCulture), row.SetupMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
             row.AllocatedBytes.ToString(CultureInfo.InvariantCulture), row.CorrectnessPassed.ToString(),
             Csv(row.Runtime), Csv(row.OS), row.LogicalProcessors.ToString(CultureInfo.InvariantCulture),
-            Csv(row.DotnetVersion), row.IsWarmup.ToString()
+            Csv(row.DotnetVersion), Csv(row.BuildConfiguration), Csv(row.SourceRef), Csv(row.SourceCommit), row.IsWarmup.ToString()
         }));
     }
 }
@@ -315,17 +324,20 @@ sealed class WorkerContext : IStateContext
 }
 
 sealed record TrialRow(
-    string TimestampUtc, string Scenario, int Trial, int Workers, int IterationsPerWorker,
+    string TimestampUtc, string Scenario, int Trial, int Workers, int MaxParallelism, int IterationsPerWorker, int WarmupIterations,
     long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks, string ExecutionError, double ElapsedMilliseconds,
     double CallbacksPerSecond, double SetupMilliseconds, long AllocatedBytes, bool CorrectnessPassed,
-    string Runtime, string OS, int LogicalProcessors, string DotnetVersion, bool IsWarmup);
+    string Runtime, string OS, int LogicalProcessors, string DotnetVersion, string BuildConfiguration,
+    string SourceRef, string SourceCommit, bool IsWarmup);
 
-sealed record Options(int Workers, int Iterations, int Trials, bool Help)
+sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIterations, int Trials, bool Help)
 {
     public static Options Parse(string[] args)
     {
         var workers = Math.Clamp(Environment.ProcessorCount, 2, 8);
+        var concurrency = 0;
         var iterations = 2_000;
+        var warmupIterations = 2_000;
         var trials = 3;
         var help = false;
 
@@ -336,8 +348,14 @@ sealed record Options(int Workers, int Iterations, int Trials, bool Help)
                 case "--workers":
                     workers = ReadPositive(args, ref i, "--workers", 1, 64);
                     break;
+                case "--concurrency":
+                    concurrency = ReadPositive(args, ref i, "--concurrency", 1, 64);
+                    break;
                 case "--iterations":
                     iterations = ReadPositive(args, ref i, "--iterations", 1, 1_000_000);
+                    break;
+                case "--warmup-iterations":
+                    warmupIterations = ReadPositive(args, ref i, "--warmup-iterations", 1, 1_000_000);
                     break;
                 case "--trials":
                     trials = ReadPositive(args, ref i, "--trials", 1, 25);
@@ -351,7 +369,12 @@ sealed record Options(int Workers, int Iterations, int Trials, bool Help)
             }
         }
 
-        return new Options(workers, iterations, trials, help);
+        if (concurrency == 0)
+            concurrency = Math.Min(workers, Math.Clamp(Environment.ProcessorCount, 1, 8));
+        if (concurrency > workers)
+            throw new ArgumentException("--concurrency cannot exceed --workers.");
+
+        return new Options(workers, concurrency, iterations, warmupIterations, trials, help);
     }
 
     private static int ReadPositive(string[] args, ref int index, string option, int min, int max)
@@ -366,9 +389,11 @@ sealed record Options(int Workers, int Iterations, int Trials, bool Help)
         Console.WriteLine("MultiThreadedStress");
         Console.WriteLine("  dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj -c Release");
         Console.WriteLine("Options:");
-        Console.WriteLine("  --workers N       Worker count (1-64; default: bounded by logical CPU count)");
-        Console.WriteLine("  --iterations N    Ticks per worker (1-1000000; default: 2000)");
-        Console.WriteLine("  --trials N        Measured trials (1-25; default: 3)");
-        Console.WriteLine("  --help            Show this help");
+        Console.WriteLine("  --workers N             Independent worker contexts/groups (1-64; default: bounded by logical CPU count)");
+        Console.WriteLine("  --concurrency N          Maximum parallel operations (1-workers; default: min(workers, logical CPUs))");
+        Console.WriteLine("  --iterations N           Measured ticks per worker (1-1000000; default: 2000)");
+        Console.WriteLine("  --warmup-iterations N    Warm-up ticks per worker (1-1000000; default: 2000)");
+        Console.WriteLine("  --trials N               Measured trials (1-25; default: 3)");
+        Console.WriteLine("  --help                   Show this help");
     }
 }
