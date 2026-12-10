@@ -363,11 +363,11 @@
         <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/MultiThreadedStress/README.md">
           <div>
             <div class="station-top"><span class="index">06 / CONCURRENCY</span><span class="tag gold">Bounded experiment</span></div>
-            <h2>FSM Concurrency &amp; Lifecycle Lab</h2>
-            <p>Compare serial and concurrent Independent FSM Groups, then inspect repeated create, enter, update, exit, and destroy cycles. The 500-cycle lifecycle checks passed; Run #28 found concurrent updates slower at all four worker counts, with correctness and API diagnostics gated before timing.</p>
+            <h2>FSM Update Ownership &amp; Lifecycle Lab</h2>
+            <p>Compare one shared FSM group with independent groups, all ticked sequentially on the designated update-owner thread. The 500-cycle lifecycle probe verifies condition-driven Active → Completed transitions and cleanup; separate non-FSM controls demonstrate parallel worker behavior without concurrent registry access.</p>
           </div>
-          <p class="station-meta">OWNER · FSM_API runtime contract / SimpleDemos experiment<br><strong>PROOF</strong> · 1/2/4/8 worker matrix, lifecycle checks, internal diagnostic capture</p>
-          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee · Run #28: concurrent slower at 1/2/4/8</small></div>
+          <p class="station-meta">OWNER · FSM_API runtime contract / SimpleDemos experiment<br><strong>PROOF</strong> · 1/2/4/8 worker matrix, state transitions, failure/cancellation cleanup, API diagnostics</p>
+          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee · One FSM update owner; parallel controls are non-FSM</small></div>
         </a>
 
         <a class="station" href="https://github.com/TrentBest/SimpleDemos/tree/development/samples/FsmUserIoSemanticProof">
