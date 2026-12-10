@@ -53,7 +53,7 @@ var warmupOptions = options with { Iterations = options.WarmupIterations };
 var warmupRows = new[]
 {
     RunTrial(Scenario.SerialSharedGroup, warmupOptions, trial: 0, isWarmup: true),
-    RunTrial(Scenario.ConcurrentIndependentGroups, warmupOptions, trial: 0, isWarmup: true),
+    RunTrial(Scenario.SerialIndependentGroups, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.RepeatedCreateDestroy, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.ParallelControlIndependentCounters, warmupOptions, trial: 0, isWarmup: true),
     RunTrial(Scenario.ParallelControlSharedCounter, warmupOptions, trial: 0, isWarmup: true)
@@ -64,7 +64,7 @@ if (warmupRows.Any(row => !row.CorrectnessPassed))
 for (var trial = 1; trial <= options.Trials; trial++)
 {
     rows.Add(RunTrial(Scenario.SerialSharedGroup, options, trial, isWarmup: false));
-    rows.Add(RunTrial(Scenario.ConcurrentIndependentGroups, options, trial, isWarmup: false));
+    rows.Add(RunTrial(Scenario.SerialIndependentGroups, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.RepeatedCreateDestroy, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.ParallelControlIndependentCounters, options, trial, isWarmup: false));
     rows.Add(RunTrial(Scenario.ParallelControlSharedCounter, options, trial, isWarmup: false));
@@ -138,7 +138,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             FSM_API.Interaction.RemoveProcessingGroup(group);
         }
     }
-    else if (scenario == Scenario.ConcurrentIndependentGroups)
+    else if (scenario == Scenario.SerialIndependentGroups)
     {
         var groups = new string[config.Workers];
         var createdGroups = new List<string>(config.Workers);
@@ -146,7 +146,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         {
             for (var i = 0; i < workers.Length; i++)
             {
-                groups[i] = $"MTS_Parallel_{runId}_{i}";
+                groups[i] = $"MTS_Independent_{runId}_{i}";
                 var definition = $"MTS_Worker_{runId}_{i}";
                 FSM_API.Create.CreateProcessingGroup(groups[i]);
                 createdGroups.Add(groups[i]);
@@ -164,11 +164,11 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
             string? executionError = null;
             try
             {
-                Parallel.For(0, config.Workers, new ParallelOptions { MaxDegreeOfParallelism = config.Concurrency }, workerIndex =>
-                {
-                    for (var iteration = 0; iteration < config.Iterations; iteration++)
+                // FSM_API's central registry is owned by one designated update thread.
+                // Keep every FSM_API.Update call on this thread; only non-FSM controls use Parallel.For.
+                for (var iteration = 0; iteration < config.Iterations; iteration++)
+                    for (var workerIndex = 0; workerIndex < config.Workers; workerIndex++)
                         FSM_API.Interaction.Update(groups[workerIndex]);
-                });
             }
             catch (Exception exception)
             {
@@ -181,7 +181,7 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
         }
         finally
         {
-            // Parallel.For has completed (or thrown) before the sequential cleanup begins.
+            // All FSM updates are complete before the designated owner thread cleans up the groups.
             foreach (var group in createdGroups)
                 FSM_API.Interaction.RemoveProcessingGroup(group);
         }
@@ -378,7 +378,7 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     return new TrialRow(
         DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
         scenario.ToString(), trial, config.Workers,
-        scenario is Scenario.SerialSharedGroup or Scenario.RepeatedCreateDestroy ? 1 : config.Concurrency,
+        scenario is Scenario.SerialSharedGroup or Scenario.SerialIndependentGroups or Scenario.RepeatedCreateDestroy ? 1 : config.Concurrency,
         config.Iterations, config.WarmupIterations, config.LifecycleCycles, expected, completed, workerCountEvidence,
         executionError ?? string.Empty, diagnostics.Length, diagnosticErrors, diagnosticWarnings, string.Join(" || ", diagnostics),
         elapsed.TotalMilliseconds, passed && elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
