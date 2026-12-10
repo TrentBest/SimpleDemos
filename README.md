@@ -33,11 +33,13 @@ SimpleDemos is the Workshop's evidence-led proving ground: focused demonstration
 
 **[SimpleDemos / The Gauntlet experience brief](docs/EXPERIENCE_BRIEF.md)** — the StoryBuilder handoff describing the visitor journey, station boundaries, evidence vocabulary, ecosystem placement, and acceptance contract.
 
+**[Branch reconciliation checkpoint](docs/BRANCH_RECONCILIATION.md)** — preserves the current six-branch inventory, unique work, and draft-PR blockers without deleting or merging anything.
+
 **[New: Drone Construction living proof](projects/DroneConstruction/README.md)** — run the real deterministic construction simulation in CI, download the generated animated HTML artifact, and inspect the evidence and limits. This is a small real-snapshot showcase, not a claim of 100,000 construction agents or production GPU rendering.
 
 **[REST city-weather demonstration](docs/REST_CITY_WEATHER_DEMO.md)** — compare Visualize-only, Renderer + GUI textual, and combined paths over one free Open-Meteo REST response. The Visualize artifact is a CPU-side static SVG proof; the WPF host uses GUI.WPF for the textual tree.
 
-The original C#/.NET fox-and-dog playground remains the starter sample: learn how finite state machines coordinate behavior, inspect the larger 2D multi-agent implementation, and run the separate worker-throughput benchmark. The wider repository also carries bounded composition, simulation, presentation, interaction, ontology, and workflow-governance demonstrations; each station distinguishes a browser illustration, executable proof, proposal, or provider observation.
+The original C#/.NET fox-and-dog playground remains the starter sample: learn how finite state machines coordinate behavior, inspect the larger 2D multi-agent implementation, and run the separate worker-throughput benchmark. The wider repository also carries bounded composition, simulation, presentation, interaction, and workflow-governance demonstrations; each station distinguishes a browser illustration, executable proof, proposal, or provider observation. The separate OntologyPaces proposal remains isolated on a stale draft branch and is not part of `development`.
 
 **The point is not to animate a fox. The point is to make behavior explicit:** agents have state, conditions trigger transitions, and state callbacks determine what happens next.
 
