@@ -155,4 +155,4 @@ jobs:
           retention-days: 14
 
       - name: Run bounded multithreaded correctness smoke test
-        run: dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release --no-build -- --workers 2 --iterations 100 --trials 1
+        run: dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release --no-build -- --workers 2 --concurrency 2 --iterations 100 --warmup-iterations 100 --trials 1
