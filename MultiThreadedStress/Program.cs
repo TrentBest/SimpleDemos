@@ -47,13 +47,14 @@ void CaptureInternalApiDiagnostic(string message, Exception exception)
 }
 FSM_API.Error.OnInternalApiError += CaptureInternalApiDiagnostic;
 
-RunCleanupPathSelfTests(options.Concurrency);
+var cleanupSelfTestsPassed = RunCleanupPathSelfTests(options.Concurrency);
 
-void RunCleanupPathSelfTests(int maxParallelism)
+bool RunCleanupPathSelfTests(int maxParallelism)
 {
     RunFailureCleanupSelfTest();
     RunCancellationCleanupSelfTest(maxParallelism);
     Console.WriteLine("Failure/cancellation cleanup probes: PASS (expected failure caught, canceled workers joined, FSM contexts exited and invalidated).");
+    return true;
 }
 
 void RunFailureCleanupSelfTest()
@@ -468,8 +469,12 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
          Interlocked.Read(ref workers[0].ExitCount) == config.LifecycleCycles &&
          Interlocked.Read(ref workers[0].TransitionEnterCount) == config.LifecycleCycles &&
          Interlocked.Read(ref workers[0].CompletedExitCount) == config.LifecycleCycles);
+    var lifecycleEnterCallbacks = scenario == Scenario.RepeatedCreateDestroy ? Interlocked.Read(ref workers[0].EnterCount) : 0;
+    var lifecycleActiveExitCallbacks = scenario == Scenario.RepeatedCreateDestroy ? Interlocked.Read(ref workers[0].ExitCount) : 0;
+    var stateTransitionCount = scenario == Scenario.RepeatedCreateDestroy ? Interlocked.Read(ref workers[0].TransitionEnterCount) : 0;
+    var lifecycleCompletedExitCallbacks = scenario == Scenario.RepeatedCreateDestroy ? Interlocked.Read(ref workers[0].CompletedExitCount) : 0;
     var passed = completed == expected && workerCountsPassed && lifecyclePassed &&
-        string.IsNullOrWhiteSpace(executionError) && diagnosticErrors == 0;
+        string.IsNullOrWhiteSpace(executionError) && diagnosticErrors == 0 && cleanupSelfTestsPassed;
     var workerCountEvidence = scenario switch
     {
         Scenario.ParallelControlSharedCounter => $"aggregate:{workerCounts[0]}",
@@ -507,7 +512,9 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
         scenario.ToString(), trial, config.Workers,
         scenario is Scenario.SerialSharedGroup or Scenario.SerialIndependentGroups or Scenario.RepeatedCreateDestroy ? 1 : config.Concurrency,
         config.Iterations, config.WarmupIterations, config.LifecycleCycles, expected, completed, workerCountEvidence,
-        executionError ?? string.Empty, diagnostics.Length, diagnosticErrors, diagnosticWarnings, string.Join(" || ", diagnostics),
+        lifecycleEnterCallbacks, lifecycleActiveExitCallbacks, stateTransitionCount, lifecycleCompletedExitCallbacks,
+        cleanupSelfTestsPassed, executionError ?? string.Empty,
+        diagnostics.Length, diagnosticErrors, diagnosticWarnings, string.Join(" || ", diagnostics),
         elapsed.TotalMilliseconds, passed && elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
         setupMilliseconds, allocatedBytes, passed, passed, RuntimeInformation.FrameworkDescription,
         RuntimeInformation.OSDescription, Environment.ProcessorCount,
@@ -541,7 +548,7 @@ static double Median(double[] values) => values.Length % 2 == 0
 static void WriteCsv(string path, List<TrialRow> rows)
 {
     using var writer = new StreamWriter(path, false);
-    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,LifecycleCycles,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,InternalApiDiagnosticCount,InternalApiErrorCount,InternalApiWarningCount,InternalApiDiagnostics,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,PerformanceEligible,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
+    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,LifecycleCycles,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,LifecycleEnterCallbacks,LifecycleActiveExitCallbacks,StateTransitionCount,LifecycleCompletedExitCallbacks,CleanupSelfTestsPassed,ExecutionError,InternalApiDiagnosticCount,InternalApiErrorCount,InternalApiWarningCount,InternalApiDiagnostics,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,PerformanceEligible,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
     foreach (var row in rows)
     {
         writer.WriteLine(string.Join(",", new[]
@@ -551,7 +558,12 @@ static void WriteCsv(string path, List<TrialRow> rows)
             row.IterationsPerWorker.ToString(CultureInfo.InvariantCulture), row.WarmupIterations.ToString(CultureInfo.InvariantCulture),
             row.LifecycleCycles.ToString(CultureInfo.InvariantCulture),
             row.ExpectedCallbacks.ToString(CultureInfo.InvariantCulture), row.CompletedCallbacks.ToString(CultureInfo.InvariantCulture),
-            Csv(row.WorkerCompletedCallbacks), Csv(row.ExecutionError),
+            Csv(row.WorkerCompletedCallbacks),
+            row.LifecycleEnterCallbacks.ToString(CultureInfo.InvariantCulture),
+            row.LifecycleActiveExitCallbacks.ToString(CultureInfo.InvariantCulture),
+            row.StateTransitionCount.ToString(CultureInfo.InvariantCulture),
+            row.LifecycleCompletedExitCallbacks.ToString(CultureInfo.InvariantCulture),
+            row.CleanupSelfTestsPassed.ToString(), Csv(row.ExecutionError),
             row.InternalApiDiagnosticCount.ToString(CultureInfo.InvariantCulture), row.InternalApiErrorCount.ToString(CultureInfo.InvariantCulture),
             row.InternalApiWarningCount.ToString(CultureInfo.InvariantCulture), Csv(row.InternalApiDiagnostics),
             row.ElapsedMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
@@ -591,7 +603,9 @@ sealed class WorkerContext : IStateContext
 
 sealed record TrialRow(
     string TimestampUtc, string Scenario, int Trial, int Workers, int MaxParallelism, int IterationsPerWorker, int WarmupIterations, int LifecycleCycles,
-    long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks, string ExecutionError,
+    long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks,
+    long LifecycleEnterCallbacks, long LifecycleActiveExitCallbacks, long StateTransitionCount, long LifecycleCompletedExitCallbacks,
+    bool CleanupSelfTestsPassed, string ExecutionError,
     int InternalApiDiagnosticCount, int InternalApiErrorCount, int InternalApiWarningCount, string InternalApiDiagnostics, double ElapsedMilliseconds,
     double CallbacksPerSecond, double SetupMilliseconds, long AllocatedBytes, bool CorrectnessPassed, bool PerformanceEligible,
     string Runtime, string OS, int LogicalProcessors, string DotnetVersion, string BuildConfiguration,
