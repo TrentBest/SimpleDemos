@@ -37,7 +37,10 @@ void CaptureInternalApiDiagnostic(string message, Exception exception)
         ? message
         : $"{message} | {exception.GetType().FullName}: {exception.Message}";
     var isRegistrationNotice = message.EndsWith(" newly registered.", StringComparison.OrdinalIgnoreCase);
-    internalApiDiagnostics.Enqueue($"{(isRegistrationNotice ? "INFO" : "ERROR")} | {detail.Replace(Environment.NewLine, " | ")}");
+    var isPerformanceWarning = message.Contains("tick took", StringComparison.OrdinalIgnoreCase) &&
+        message.Contains("Threshold:", StringComparison.OrdinalIgnoreCase);
+    var severity = isRegistrationNotice ? "INFO" : isPerformanceWarning ? "WARNING" : "ERROR";
+    internalApiDiagnostics.Enqueue($"{severity} | {detail.Replace(Environment.NewLine, " | ")}");
 }
 FSM_API.Error.OnInternalApiError += CaptureInternalApiDiagnostic;
 
@@ -69,14 +72,17 @@ WriteCsv(CsvPath, rows);
 PrintSummary(rows);
 if (rows.Any(row => !row.CorrectnessPassed))
     Environment.ExitCode = 1;
-if (!internalApiDiagnostics.IsEmpty)
-{
-    Console.WriteLine();
-    Console.WriteLine("FSM_API internal diagnostics observed during this process:");
-    foreach (var diagnostic in internalApiDiagnostics)
-        Console.WriteLine($"  {diagnostic}");
-}
-if (internalApiDiagnostics.Any(diagnostic => diagnostic.StartsWith("ERROR |", StringComparison.Ordinal)))
+var processDiagnostics = internalApiDiagnostics.ToArray();
+var processErrors = processDiagnostics.Count(diagnostic => diagnostic.StartsWith("ERROR |", StringComparison.Ordinal));
+var processWarnings = processDiagnostics.Count(diagnostic => diagnostic.StartsWith("WARNING |", StringComparison.Ordinal));
+var processInfo = processDiagnostics.Length - processErrors - processWarnings;
+Console.WriteLine();
+Console.WriteLine($"FSM_API diagnostic totals: INFO={processInfo}; WARNING={processWarnings}; ERROR={processErrors}");
+foreach (var diagnostic in processDiagnostics.Where(diagnostic =>
+    diagnostic.StartsWith("ERROR |", StringComparison.Ordinal) ||
+    diagnostic.StartsWith("WARNING |", StringComparison.Ordinal)).Take(25))
+    Console.WriteLine($"  {diagnostic}");
+if (processErrors > 0)
     Environment.ExitCode = 1;
 Console.WriteLine();
 Console.WriteLine($"Raw trial data: {Path.GetFullPath(CsvPath)}");
@@ -329,6 +335,7 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     };
     var diagnostics = internalApiDiagnostics.Skip(diagnosticStart).ToArray();
     var diagnosticErrors = diagnostics.Count(diagnostic => diagnostic.StartsWith("ERROR |", StringComparison.Ordinal));
+    var diagnosticWarnings = diagnostics.Count(diagnostic => diagnostic.StartsWith("WARNING |", StringComparison.Ordinal));
     var lifecyclePassed = scenario != Scenario.RepeatedCreateDestroy ||
         (Interlocked.Read(ref workers[0].EnterCount) == config.LifecycleCycles &&
          Interlocked.Read(ref workers[0].ExitCount) == config.LifecycleCycles);
@@ -368,7 +375,7 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
         scenario.ToString(), trial, config.Workers,
         scenario is Scenario.SerialSharedGroup or Scenario.RepeatedCreateDestroy ? 1 : config.Concurrency,
         config.Iterations, config.WarmupIterations, config.LifecycleCycles, expected, completed, workerCountEvidence,
-        executionError ?? string.Empty, diagnostics.Length, diagnosticErrors, string.Join(" || ", diagnostics),
+        executionError ?? string.Empty, diagnostics.Length, diagnosticErrors, diagnosticWarnings, string.Join(" || ", diagnostics),
         elapsed.TotalMilliseconds, passed && elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
         setupMilliseconds, allocatedBytes, passed, passed, RuntimeInformation.FrameworkDescription,
         RuntimeInformation.OSDescription, Environment.ProcessorCount,
@@ -390,7 +397,8 @@ static void PrintSummary(List<TrialRow> rows)
 
         var elapsed = group.Select(row => row.ElapsedMilliseconds).OrderBy(value => value).ToArray();
         var throughput = group.Select(row => row.CallbacksPerSecond).OrderBy(value => value).ToArray();
-        Console.WriteLine($"  {group.Key,-30} elapsed {elapsed[0]:F2} / {Median(elapsed):F2} / {elapsed[^1]:F2} ms | throughput {throughput[0]:N0} / {Median(throughput):N0} / {throughput[^1]:N0} callbacks/s | correctness PASS");
+        var apiWarnings = group.Sum(row => row.InternalApiWarningCount);
+        Console.WriteLine($"  {group.Key,-30} elapsed {elapsed[0]:F2} / {Median(elapsed):F2} / {elapsed[^1]:F2} ms | throughput {throughput[0]:N0} / {Median(throughput):N0} / {throughput[^1]:N0} callbacks/s | correctness PASS | API warnings: {apiWarnings}");
     }
 }
 
@@ -401,7 +409,7 @@ static double Median(double[] values) => values.Length % 2 == 0
 static void WriteCsv(string path, List<TrialRow> rows)
 {
     using var writer = new StreamWriter(path, false);
-    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,LifecycleCycles,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,InternalApiDiagnosticCount,InternalApiErrorCount,InternalApiDiagnostics,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,PerformanceEligible,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
+    writer.WriteLine("TimestampUtc,Scenario,Trial,Workers,MaxParallelism,IterationsPerWorker,WarmupIterations,LifecycleCycles,ExpectedCallbacks,CompletedCallbacks,WorkerCompletedCallbacks,ExecutionError,InternalApiDiagnosticCount,InternalApiErrorCount,InternalApiWarningCount,InternalApiDiagnostics,ElapsedMilliseconds,CallbacksPerSecond,SetupMilliseconds,AllocatedBytes,CorrectnessPassed,PerformanceEligible,Runtime,OS,LogicalProcessors,DotnetVersion,BuildConfiguration,SourceRef,SourceCommit,IsWarmup");
     foreach (var row in rows)
     {
         writer.WriteLine(string.Join(",", new[]
@@ -412,7 +420,8 @@ static void WriteCsv(string path, List<TrialRow> rows)
             row.LifecycleCycles.ToString(CultureInfo.InvariantCulture),
             row.ExpectedCallbacks.ToString(CultureInfo.InvariantCulture), row.CompletedCallbacks.ToString(CultureInfo.InvariantCulture),
             Csv(row.WorkerCompletedCallbacks), Csv(row.ExecutionError),
-            row.InternalApiDiagnosticCount.ToString(CultureInfo.InvariantCulture), row.InternalApiErrorCount.ToString(CultureInfo.InvariantCulture), Csv(row.InternalApiDiagnostics),
+            row.InternalApiDiagnosticCount.ToString(CultureInfo.InvariantCulture), row.InternalApiErrorCount.ToString(CultureInfo.InvariantCulture),
+            row.InternalApiWarningCount.ToString(CultureInfo.InvariantCulture), Csv(row.InternalApiDiagnostics),
             row.ElapsedMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
             row.CallbacksPerSecond.ToString("F2", CultureInfo.InvariantCulture), row.SetupMilliseconds.ToString("F4", CultureInfo.InvariantCulture),
             row.AllocatedBytes.ToString(CultureInfo.InvariantCulture), row.CorrectnessPassed.ToString(), row.PerformanceEligible.ToString(),
@@ -448,7 +457,7 @@ sealed class WorkerContext : IStateContext
 sealed record TrialRow(
     string TimestampUtc, string Scenario, int Trial, int Workers, int MaxParallelism, int IterationsPerWorker, int WarmupIterations, int LifecycleCycles,
     long ExpectedCallbacks, long CompletedCallbacks, string WorkerCompletedCallbacks, string ExecutionError,
-    int InternalApiDiagnosticCount, int InternalApiErrorCount, string InternalApiDiagnostics, double ElapsedMilliseconds,
+    int InternalApiDiagnosticCount, int InternalApiErrorCount, int InternalApiWarningCount, string InternalApiDiagnostics, double ElapsedMilliseconds,
     double CallbacksPerSecond, double SetupMilliseconds, long AllocatedBytes, bool CorrectnessPassed, bool PerformanceEligible,
     string Runtime, string OS, int LogicalProcessors, string DotnetVersion, string BuildConfiguration,
     string SourceRef, string SourceCommit, bool IsWarmup);
