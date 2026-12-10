@@ -111,6 +111,17 @@ The deterministic, host-independent Minesweeper domain and its proposed WPF host
 
 The source and tests remain available in this repository for review; [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12) is still open and unmerged. No transfer, deletion, or merge is implied. The Gauntlet's current interaction/concurrency station now showcases the separate FSM_API concurrency experiment instead.
 
+
+## Ontology and manifest-driven bundle resolution
+
+The new [OntologyPaces project](OntologyPaces/README.md) is the executable proving ground for semantic identity and MicroBundle delivery. It maps nine readable bundle keys through ProtocolAI integer symbols into Ontology addresses while keeping the physical repository blob path separate. CI now verifies two layers: the deterministic manifest/Core demo (identity separation, order, SHA-256 cache integrity, and configuration overrides) and a compiled-fixture probe that passes real assembly bytes through the FSMB envelope and FSM_COS assembly materializer, including malformed/mismatched input rejection. The full repository-retrieval-to-catalog path, Azure storage, and AnyApp integration remain the next stage.
+
+Run it with:
+
+```bash
+dotnet run --project OntologyPaces/OntologyPaces.csproj
+```
+
 ## 🔵 00 · The problem
 
 A fox walks toward a goal. A dog is asleep in its path. The fox can see obstacles, jump, collide, or flee; the dog can wake, chase, and catch the fox. The outcome depends on what each agent can observe and which transition conditions become true.
