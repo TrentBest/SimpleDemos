@@ -50,17 +50,24 @@ The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baselin
 
 ## Latest observed fixed-workload run
 
-The last pre-lifecycle fixed-workload baseline is [MultiThreadedStress Benchmark #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816), against source commit [`f307ffb3`](https://github.com/TrentBest/SimpleDemos/commit/f307ffb3709624c51b92988252657c4d6ffd6e24). All four worker-count jobs built, ran seven measured trials for the four then-existing scenarios, passed the aggregate and per-worker correctness gates, and uploaded raw CSV/log artifacts. This historical artifact predates the new lifecycle scenario and internal-diagnostic columns. The same implementation passed [SimpleDemos CI #106](https://github.com/TrentBest/SimpleDemos/actions/runs/48458669071), including the solution build and bounded smoke test.
+The latest completed matrix is [MultiThreadedStress Benchmark #28](https://github.com/TrentBest/SimpleDemos/actions/runs/48485328038), against exact source commit [`fdbfd8ef`](https://github.com/TrentBest/SimpleDemos/commit/fdbfd8ef5c75b43cc8be344313653a66f9a4c9db). All four worker-count jobs built and completed seven measured trials for all five scenarios. Each artifact contains 35 measured CSV rows and the console summary. Every row passed correctness and was timing-eligible; all jobs reported zero unexpected API errors and zero update-tick threshold warnings. The lifecycle scenario completed 500 cycles per trial, with exactly 500 enter, 500 update, and 500 exit callbacks.
 
-| Workers / max parallelism | Serial shared-group median | Concurrent independent-groups median |
-|---:|---:|---:|
-| 1 | 40.17 ms | 40.80 ms |
-| 2 | 16.93 ms | 16.46 ms |
-| 4 | 18.51 ms | 19.15 ms |
-| 8 | 9.94 ms | 13.34 ms |
+| Workers / max parallelism | Serial shared-group median | Concurrent independent-groups median | Concurrent delta | Lifecycle median (500 cycles) |
+|---:|---:|---:|---:|---:|
+| 1 | 37.53 ms | 38.05 ms | +1.4% slower | 2.95 ms |
+| 2 | 18.78 ms | 19.56 ms | +4.2% slower | 2.29 ms |
+| 4 | 13.81 ms | 14.15 ms | +2.5% slower | 2.26 ms |
+| 8 | 10.93 ms | 14.93 ms | +36.6% slower | 2.29 ms |
 
-Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, Release, four logical processors, 40,000 callbacks per scenario per measured trial, 2,000 warm-up iterations per worker, seven measured trials, and maximum parallelism explicitly set equal to worker count. The 2-worker concurrent sample was slightly faster; the 1-, 4-, and 8-worker samples were slower. This is mixed scaling, not a consistent speedup. `MaxDegreeOfParallelism` is an upper bound rather than a guarantee of the number of simultaneously running threads. The source ref and commit, build configuration, worker count, max parallelism, warm-up/iteration counts, and per-worker callback evidence are now included in each CSV row. This is one hosted-machine observation, not a universal performance conclusion or evidence that FSM_API supports concurrent update calls.
+Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, Release, four logical processors, 40,000 callbacks per scenario per measured trial, 2,000 warm-up iterations per worker, 500 lifecycle cycles per trial, seven measured trials, and maximum parallelism explicitly set equal to worker count. On this run, concurrent independent-group updates were slower than serial shared-group updates at all four worker counts. This is one hosted-machine observation, not a universal performance conclusion or evidence about the safety of arbitrary concurrent API calls. The CSV includes min/median/max source measurements, API INFO/WARNING/ERROR counts, callback evidence, and exact build/source provenance.
 
+Download the raw CSV and console summary from each matrix artifact:
+- 1 worker: [artifact 16372865316](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372865316)
+- 2 workers: [artifact 16372676060](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372676060)
+- 4 workers: [artifact 16372781703](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372781703)
+- 8 workers: [artifact 16372271260](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372271260)
+
+The exact-head implementation also passed [SimpleDemos CI #112](https://github.com/TrentBest/SimpleDemos/actions/runs/48485328032), including the full solution build and bounded correctness smoke test. The earlier [run #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816) is now a historical four-scenario baseline and is superseded by this five-scenario result.
 
 ## Reading the evidence correctly
 
