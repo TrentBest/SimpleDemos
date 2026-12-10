@@ -343,8 +343,15 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
 
     if (!warmup)
     {
-        var opsPerSecond = elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0;
-        Console.WriteLine($"{scenario,-30} trial {trial}: {elapsed.TotalMilliseconds,10:F2} ms | {opsPerSecond,14:N0} callbacks/s | correctness: {(passed ? "PASS" : "FAIL")}");
+        if (passed)
+        {
+            var opsPerSecond = elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0;
+            Console.WriteLine($"{scenario,-30} trial {trial}: {elapsed.TotalMilliseconds,10:F2} ms | {opsPerSecond,14:N0} callbacks/s | correctness: PASS");
+        }
+        else
+        {
+            Console.WriteLine($"{scenario,-30} trial {trial}: correctness FAIL | raw elapsed {elapsed.TotalMilliseconds:F2} ms retained; performance ineligible");
+        }
     }
 
     return new TrialRow(
@@ -354,7 +361,7 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
         config.Iterations, config.WarmupIterations, config.LifecycleCycles, expected, completed, workerCountEvidence,
         executionError ?? string.Empty, diagnostics.Length, string.Join(" || ", diagnostics),
         elapsed.TotalMilliseconds, passed && elapsed.TotalSeconds > 0 ? completed / elapsed.TotalSeconds : 0,
-        setupMilliseconds, allocatedBytes, passed, RuntimeInformation.FrameworkDescription,
+        setupMilliseconds, allocatedBytes, passed, passed, RuntimeInformation.FrameworkDescription,
         RuntimeInformation.OSDescription, Environment.ProcessorCount,
         Environment.Version.ToString(), buildConfiguration, sourceRef, sourceCommit, warmup);
 }
