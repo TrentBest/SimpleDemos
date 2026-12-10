@@ -13,15 +13,15 @@ Requires the .NET 10 SDK (the repository pins SDK `10.0.100`) and internet acces
 dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release
 ```
 
-The default run is intentionally bounded: a worker count capped at eight, 2,000 updates per worker, three measured trials, and one warm-up. It writes `multithreaded_stress.csv` to the current working directory.
+The default run is intentionally bounded: a worker count capped at eight, a maximum parallelism bounded by worker count and logical CPU count, 2,000 measured updates per worker, 2,000 warm-up updates per worker, and three measured trials. It writes `multithreaded_stress.csv` to the current working directory.
 
 Tune a run explicitly:
 
 ```powershell
-dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release -- --workers 4 --iterations 10000 --trials 5
+dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release -- --workers 4 --concurrency 2 --iterations 10000 --warmup-iterations 1000 --trials 5
 ```
 
-Use `--help` to see accepted bounds. The maximums protect against accidentally launching an unbounded machine-saturating experiment; increase them deliberately when testing a known machine.
+`--workers` controls the number of independent worker contexts/groups. `--concurrency` sets `Parallel.For`'s `MaxDegreeOfParallelism` for the parallel scenarios; it is an upper bound, not a promise that exactly that many threads will run simultaneously. `--warmup-iterations` independently controls the per-worker warm-up workload. Use `--help` to see accepted bounds. The maximums protect against accidentally launching an unbounded machine-saturating experiment; increase them deliberately when testing a known machine.
 
 ## What is compared
 
@@ -32,7 +32,7 @@ Use `--help` to see accepted bounds. The maximums protect against accidentally l
 
 The FSM callbacks and independent control execute the same payload: increment a per-worker integer, convert it to a string, and perform a small branch. The shared-counter control isolates atomic contention and intentionally does not perform the string conversion. Keep those workload differences in mind when comparing timings. After each FSM scenario, the runner removes its processing group in a `finally` block using the published FSM_API 1.0.13 `RemoveProcessingGroup` contract; the call runs after all measured worker updates have stopped, and releases the scenario's definitions and instances before the next trial.
 
-Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, per-worker callback counts (or the shared-counter aggregate), any captured task-execution error, correctness, runtime, OS, logical processor count, and .NET version. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
+Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, per-worker callback counts (or the shared-counter aggregate), any captured task-execution error, correctness, runtime, OS, logical processor count, .NET version, build configuration, source ref, source commit, worker count, maximum parallelism, measured iterations, and warm-up iterations. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
 
 ## Capture a repeatable GitHub-hosted run
 
@@ -41,8 +41,8 @@ For an initial set of comparable numbers without needing to run locally:
 1. Open the repository's **Actions** tab.
 2. Select **MultiThreadedStress Benchmark**.
 3. Choose **Run workflow** on the `development` branch.
-4. The workflow runs a fixed total of 40,000 callbacks at worker counts 1, 2, 4, and 8 (iterations per worker are adjusted to keep total work constant).
-5. Set the measured trial count explicitly; the workflow default is 7 (allowed range 1–25).
+4. The workflow runs a fixed total of 40,000 callbacks at worker counts 1, 2, 4, and 8 (iterations per worker are adjusted to keep total work constant); maximum parallelism is explicitly set equal to the worker count.
+5. Warm-up is explicitly fixed at 2,000 iterations per worker, and measured trials default to 7 (allowed range 1–25).
 6. When complete, download the four `multithreaded-stress-<run-id>-workers-<worker-count>` artifacts. Each contains that worker-count's raw `multithreaded_stress.csv` and console summary.
 
 The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baseline for that hosted environment, not as your PC's performance. Keep worker count, total work, runtime, and OS the same when comparing runs. The regular CI correctness smoke test is deliberately tiny (2 workers, 100 iterations, 1 trial) and is **not** a performance benchmark. These measurements help us discover bottlenecks and scaling shape; they are not yet statistically rigorous BenchmarkDotNet results, and shared-host load can affect timings.
@@ -74,7 +74,7 @@ Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, four logical proces
 ## Next experiments
 
 - Run on different core counts and record the same CSV metadata.
-- Add configurable warm-up and, if useful, duration-based runs; the current CLI performs one fixed warm-up per scenario and accepts iteration counts.
+- Add duration-based runs if they answer a distinct question; measured work is currently iteration-count based and warm-up is independently configurable.
 - Add FSM_API internal-error observability where the public API permits it; task exceptions escaping `Parallel.For` are now captured in each trial's CSV row.
 - Add a deliberate shared-group concurrent-update probe as a separately labelled, potentially unsafe experiment; do not confuse it with the independent-group path.
 - Add repeated create/destroy stress scenarios after checking the API's supported lifecycle semantics; each current FSM trial already cleans up its processing groups after execution.
