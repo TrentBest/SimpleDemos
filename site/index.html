@@ -363,11 +363,11 @@
         <a class="station" href="https://github.com/TrentBest/SimpleDemos/blob/development/MultiThreadedStress/README.md">
           <div>
             <div class="station-top"><span class="index">06 / CONCURRENCY</span><span class="tag gold">Bounded experiment</span></div>
-            <h2>Independent FSM Groups Under Load</h2>
-            <p>Compare serial and concurrent updates under fixed total work. Every worker must meet its own callback count, and the raw CSV records per-worker evidence.</p>
+            <h2>FSM Concurrency &amp; Lifecycle Lab</h2>
+            <p>Compare serial and concurrent independent-group updates, then inspect repeated create, enter, update, exit, and destroy cycles. Worker counts, lifecycle callbacks, and API diagnostics all pass before timing is eligible.</p>
           </div>
-          <p class="station-meta">OWNER · FSM_API concurrency contract / SimpleDemos experiment<br><strong>PROOF</strong> · Four worker counts, explicit max parallelism, per-worker correctness gate</p>
-          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee · Run #16: mixed scaling</small></div>
+          <p class="station-meta">OWNER · FSM_API runtime contract / SimpleDemos experiment<br><strong>PROOF</strong> · 1/2/4/8 worker matrix, lifecycle checks, internal diagnostic capture</p>
+          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>No blanket thread-safety claim · Correctness-gated min/median/max</small></div>
         </a>
 
         <a class="station" href="https://github.com/TrentBest/SimpleDemos/tree/development/samples/FsmUserIoSemanticProof">
