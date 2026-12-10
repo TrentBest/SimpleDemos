@@ -351,7 +351,10 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     if (!string.IsNullOrWhiteSpace(executionError))
         Console.WriteLine($"EXECUTION FAILURE: {scenario}; {executionError}");
     if (diagnostics.Length > 0)
-        Console.WriteLine($"FSM_API DIAGNOSTICS: {scenario}; {string.Join(" || ", diagnostics)}");
+    {
+        var infoCount = diagnostics.Count(diagnostic => diagnostic.StartsWith("INFO |", StringComparison.Ordinal));
+        Console.WriteLine($"FSM_API DIAGNOSTICS: {scenario}; info={infoCount}; warnings={diagnosticWarnings}; errors={diagnosticErrors}; samples={string.Join(" || ", diagnostics.Where(diagnostic => !diagnostic.StartsWith("INFO |", StringComparison.Ordinal)).Take(3))}");
+    }
     if (scenario == Scenario.RepeatedCreateDestroy && !lifecyclePassed)
         Console.WriteLine($"LIFECYCLE FAILURE: expected enter/exit callbacks {config.LifecycleCycles:N0}/{config.LifecycleCycles:N0}; observed {workers[0].EnterCount:N0}/{workers[0].ExitCount:N0}");
     if (!passed && !warmup)
