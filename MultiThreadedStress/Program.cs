@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Reflection;
 using TheSingularityWorkshop.FSM_API;
 
@@ -20,8 +21,8 @@ Console.WriteLine($"OS: {RuntimeInformation.OSDescription}");
 Console.WriteLine($"Logical processors: {Environment.ProcessorCount}");
 Console.WriteLine($"Workers: {options.Workers}; max parallelism: {options.Concurrency}; iterations per worker: {options.Iterations}; warm-up iterations: {options.WarmupIterations}; lifecycle cycles: {options.LifecycleCycles}; trials: {options.Trials}");
 Console.WriteLine();
-Console.WriteLine("This is an exploratory concurrency test, not a claim that every FSM_API operation is thread-safe.");
-Console.WriteLine("Definitions and instances are created before timing. Structural mutation is not performed during the measured ticks.");
+Console.WriteLine("FSM_API updates remain serialized on one designated owner thread; only non-FSM control workloads use Parallel.For.");
+Console.WriteLine("The lifecycle probe is serial and exercises create, update, transition, exit, and destruction.");
 Console.WriteLine();
 
 var buildConfiguration = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration ?? "unknown";
@@ -45,6 +46,95 @@ void CaptureInternalApiDiagnostic(string message, Exception exception)
     internalApiDiagnostics.Enqueue($"{severity} | {detail.Replace(Environment.NewLine, " | ")}");
 }
 FSM_API.Error.OnInternalApiError += CaptureInternalApiDiagnostic;
+
+RunCleanupPathSelfTests(options.Concurrency);
+
+void RunCleanupPathSelfTests(int maxParallelism)
+{
+    RunFailureCleanupSelfTest();
+    RunCancellationCleanupSelfTest(maxParallelism);
+    Console.WriteLine("Failure/cancellation cleanup probes: PASS (expected failure caught, canceled workers joined, FSM contexts exited and invalidated).");
+}
+
+void RunFailureCleanupSelfTest()
+{
+    const string expectedFailureMessage = "Expected MultiThreadedStress cleanup-path failure injection.";
+    var group = $"MTS_FailureCleanup_{Guid.NewGuid():N}";
+    var definition = $"{group}_Worker";
+    var context = new WorkerContext("failure-cleanup");
+    var expectedFailureObserved = false;
+
+    FSM_API.Create.CreateProcessingGroup(group);
+    try
+    {
+        FSM_API.Create.CreateFiniteStateMachine(definition, 1, group)
+            .State("Active", OnEnter, OnUpdate, OnExit)
+            .BuildDefinition();
+        context.Status = FSM_API.Create.CreateInstance(definition, context, group);
+        FSM_API.Interaction.Update(group);
+        throw new InvalidOperationException(expectedFailureMessage);
+    }
+    catch (InvalidOperationException exception) when (exception.Message == expectedFailureMessage)
+    {
+        expectedFailureObserved = true;
+    }
+    finally
+    {
+        FSM_API.Interaction.RemoveProcessingGroup(group);
+    }
+
+    if (!expectedFailureObserved || context.IsValid ||
+        Interlocked.Read(ref context.EnterCount) != 1 ||
+        Interlocked.Read(ref context.ExitCount) != 1)
+        throw new InvalidOperationException("Failure-path cleanup probe did not stop and invalidate its FSM instance.");
+}
+
+void RunCancellationCleanupSelfTest(int maxParallelism)
+{
+    var group = $"MTS_CancellationCleanup_{Guid.NewGuid():N}";
+    var definition = $"{group}_Worker";
+    var context = new WorkerContext("cancellation-cleanup");
+    var cancellationObserved = false;
+
+    FSM_API.Create.CreateProcessingGroup(group);
+    try
+    {
+        FSM_API.Create.CreateFiniteStateMachine(definition, 1, group)
+            .State("Active", OnEnter, OnUpdate, OnExit)
+            .BuildDefinition();
+        context.Status = FSM_API.Create.CreateInstance(definition, context, group);
+        FSM_API.Interaction.Update(group);
+
+        using var cancellation = new CancellationTokenSource();
+        try
+        {
+            Parallel.For(0, 100_000, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = maxParallelism,
+                CancellationToken = cancellation.Token
+            }, iteration =>
+            {
+                if (iteration == 0)
+                    cancellation.Cancel();
+                Thread.SpinWait(256);
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            cancellationObserved = true;
+        }
+    }
+    finally
+    {
+        // Parallel.For has joined/stopped its workers before this FSM cleanup runs.
+        FSM_API.Interaction.RemoveProcessingGroup(group);
+    }
+
+    if (!cancellationObserved || context.IsValid ||
+        Interlocked.Read(ref context.EnterCount) != 1 ||
+        Interlocked.Read(ref context.ExitCount) != 1)
+        throw new InvalidOperationException("Cancellation-path cleanup probe did not stop workers and invalidate its FSM instance.");
+}
 
 var rows = new List<TrialRow>();
 
@@ -571,7 +661,7 @@ sealed record Options(int Workers, int Concurrency, int Iterations, int WarmupIt
         Console.WriteLine("  dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj -c Release");
         Console.WriteLine("Options:");
         Console.WriteLine("  --workers N             Independent worker contexts/groups (1-64; default: bounded by logical CPU count)");
-        Console.WriteLine("  --concurrency N          Maximum parallel operations (1-workers; default: min(workers, logical CPUs))");
+        Console.WriteLine("  --concurrency N          Max parallelism for non-FSM controls (1-workers; default: min(workers, logical CPUs))");
         Console.WriteLine("  --iterations N           Measured ticks per worker (1-1000000; default: 2000)");
         Console.WriteLine("  --warmup-iterations N    Warm-up ticks per worker (1-1000000; default: 2000)");
         Console.WriteLine("  --lifecycle-cycles N     Repeated serial FSM create/update/destroy cycles (1-100000; default: 100)");
