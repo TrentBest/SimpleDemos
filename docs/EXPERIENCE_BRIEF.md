@@ -254,12 +254,12 @@ Exact site source: [`4d251d08`](https://github.com/TrentBest/SimpleDemos/commit/
 
 The artifact is validated and uploaded, but the deployment job was skipped. This is not a public Pages deployment. Manual multi-browser/device and assistive-technology review remains outstanding.
 
-## MultiThreadedStress lifecycle and failure-reporting update — 2026-12-09
+## MultiThreadedStress controls, lifecycle, and evidence — 2026-12-09
 
-The concurrency experiment now releases every FSM processing group in a `finally` block after its measured update work has stopped, using the published FSM_API 1.0.13 `RemoveProcessingGroup` contract. Exceptions escaping `Parallel.For` are recorded in the per-trial CSV and fail the correctness gate. Per-worker callback counts remain independently checked; the shared-counter control remains explicitly aggregate-only.
+The concurrency experiment now has independent controls for worker count, maximum parallelism, measured iterations, warm-up iterations, and trial count. `Parallel.For` receives an explicit `MaxDegreeOfParallelism` for parallel scenarios; this is an upper bound, not a promise of exact simultaneous threads. Each FSM processing group is removed in a `finally` block after its measured work stops, using the published FSM_API 1.0.13 `RemoveProcessingGroup` contract. Escaped task exceptions are written to the per-trial `ExecutionError` field and fail the correctness gate. Each CSV row also records build configuration, source ref/commit, max parallelism, warm-up/iteration counts, per-worker completion counts, and environment metadata.
 
-Exact implementation source: [`ee9b017a`](https://github.com/TrentBest/SimpleDemos/commit/ee9b017a292c51e1827eedc878022b349924e20b).
-- [SimpleDemos CI #104](https://github.com/TrentBest/SimpleDemos/actions/runs/48457891120) passed the full solution build and bounded correctness smoke.
-- [MultiThreadedStress Benchmark #12](https://github.com/TrentBest/SimpleDemos/actions/runs/48457890954) passed all four worker-count jobs (1/2/4/8), seven measured trials per scenario, and uploaded four raw CSV/log artifacts.
+Implementation source: [`4140a74f`](https://github.com/TrentBest/SimpleDemos/commit/4140a74f454d42017bfed09e4a48b182a5531334); exact benchmark source including its workflow parameters: [`f307ffb3`](https://github.com/TrentBest/SimpleDemos/commit/f307ffb3709624c51b92988252657c4d6ffd6e24).
+- [SimpleDemos CI #106](https://github.com/TrentBest/SimpleDemos/actions/runs/48458669071) passed the full solution build and bounded correctness smoke.
+- [MultiThreadedStress Benchmark #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816) passed all four worker/max-parallelism configurations (1/2/4/8), seven measured trials per scenario, and uploaded four raw CSV/log artifacts.
 
-The observed serial/concurrent independent-group median times were 25.32/25.68 ms (1 worker), 18.94/19.32 ms (2), 18.53/19.08 ms (4), and 10.89/13.69 ms (8). The concurrent path was slower in this one hosted environment. This remains a workload-specific observation, not a general performance conclusion or thread-safety claim. FSM_API internal error observability and repeated create/destroy stress remain open research slices.
+The observed serial/concurrent independent-group median times were 40.17/40.80 ms (1 worker), 16.93/16.46 ms (2), 18.51/19.15 ms (4), and 9.94/13.34 ms (8). The concurrent path was slightly faster only at two workers and slower at one, four, and eight. This is mixed scaling on one hosted runner, not a consistent speedup, general performance conclusion, or thread-safety claim. FSM_API internal error observability and repeated create/destroy stress remain open research slices.
