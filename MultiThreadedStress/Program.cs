@@ -204,7 +204,10 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
                 try
                 {
                     FSM_API.Create.CreateFiniteStateMachine(definition, 1, group)
-                        .State("Active", OnEnter, OnUpdate, OnExit)
+                        .State("Active", OnEnter, OnLifecycleUpdate, OnExit)
+                        .State("Completed", OnTransitionEnter, null, OnTransitionExit)
+                        .WithInitialState("Active")
+                        .Transition("Active", "Completed", ShouldTransitionToCompleted)
                         .BuildDefinition();
                     cycleContext.Status = FSM_API.Create.CreateInstance(definition, cycleContext, group);
                     FSM_API.Interaction.Update(group);
@@ -217,6 +220,8 @@ TrialRow RunTrial(Scenario scenario, Options config, int trial, bool isWarmup)
                     Interlocked.Add(ref lifecycleTotals.DataValue, Interlocked.Read(ref cycleContext.DataValue));
                     Interlocked.Add(ref lifecycleTotals.EnterCount, Interlocked.Read(ref cycleContext.EnterCount));
                     Interlocked.Add(ref lifecycleTotals.ExitCount, Interlocked.Read(ref cycleContext.ExitCount));
+                    Interlocked.Add(ref lifecycleTotals.TransitionEnterCount, Interlocked.Read(ref cycleContext.TransitionEnterCount));
+                    Interlocked.Add(ref lifecycleTotals.CompletedExitCount, Interlocked.Read(ref cycleContext.CompletedExitCount));
                 }
             }
         }
@@ -304,6 +309,31 @@ static void OnExit(IStateContext stateContext)
     Interlocked.Increment(ref worker.ExitCount);
 }
 
+static void OnLifecycleUpdate(IStateContext stateContext)
+{
+    OnUpdate(stateContext);
+    if (stateContext is not WorkerContext worker)
+        throw new InvalidOperationException($"Unexpected FSM context type: {stateContext.GetType().FullName}");
+    worker.ShouldComplete = true;
+}
+
+static bool ShouldTransitionToCompleted(IStateContext stateContext) =>
+    stateContext is WorkerContext worker && worker.ShouldComplete;
+
+static void OnTransitionEnter(IStateContext stateContext)
+{
+    if (stateContext is not WorkerContext worker)
+        throw new InvalidOperationException($"Unexpected FSM context type: {stateContext.GetType().FullName}");
+    Interlocked.Increment(ref worker.TransitionEnterCount);
+}
+
+static void OnTransitionExit(IStateContext stateContext)
+{
+    if (stateContext is not WorkerContext worker)
+        throw new InvalidOperationException($"Unexpected FSM context type: {stateContext.GetType().FullName}");
+    Interlocked.Increment(ref worker.CompletedExitCount);
+}
+
 static void ExecutePayload(WorkerContext worker)
 {
     var value = Interlocked.Increment(ref worker.DataValue);
@@ -340,13 +370,15 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
     var diagnosticWarnings = diagnostics.Count(diagnostic => diagnostic.StartsWith("WARNING |", StringComparison.Ordinal));
     var lifecyclePassed = scenario != Scenario.RepeatedCreateDestroy ||
         (Interlocked.Read(ref workers[0].EnterCount) == config.LifecycleCycles &&
-         Interlocked.Read(ref workers[0].ExitCount) == config.LifecycleCycles);
+         Interlocked.Read(ref workers[0].ExitCount) == config.LifecycleCycles &&
+         Interlocked.Read(ref workers[0].TransitionEnterCount) == config.LifecycleCycles &&
+         Interlocked.Read(ref workers[0].CompletedExitCount) == config.LifecycleCycles);
     var passed = completed == expected && workerCountsPassed && lifecyclePassed &&
         string.IsNullOrWhiteSpace(executionError) && diagnosticErrors == 0;
     var workerCountEvidence = scenario switch
     {
         Scenario.ParallelControlSharedCounter => $"aggregate:{workerCounts[0]}",
-        Scenario.RepeatedCreateDestroy => $"cycles:{workerCounts[0]};enter:{workers[0].EnterCount};exit:{workers[0].ExitCount}",
+        Scenario.RepeatedCreateDestroy => $"cycles:{workerCounts[0]};enter:{workers[0].EnterCount};activeExit:{workers[0].ExitCount};transitions:{workers[0].TransitionEnterCount};completedExit:{workers[0].CompletedExitCount}",
         _ => string.Join(";", workerCounts.Select((count, index) => $"worker-{index}:{count}"))
     };
 
@@ -358,7 +390,7 @@ TrialRow BuildRow(Scenario scenario, Options config, int trial, bool warmup,
         Console.WriteLine($"FSM_API DIAGNOSTICS: {scenario}; info={infoCount}; warnings={diagnosticWarnings}; errors={diagnosticErrors}; samples={string.Join(" || ", diagnostics.Where(diagnostic => !diagnostic.StartsWith("INFO |", StringComparison.Ordinal)).Take(3))}");
     }
     if (scenario == Scenario.RepeatedCreateDestroy && !lifecyclePassed)
-        Console.WriteLine($"LIFECYCLE FAILURE: expected enter/exit callbacks {config.LifecycleCycles:N0}/{config.LifecycleCycles:N0}; observed {workers[0].EnterCount:N0}/{workers[0].ExitCount:N0}");
+        Console.WriteLine($"LIFECYCLE FAILURE: expected active enter/exit, completed transition-enter/exit callbacks all {config.LifecycleCycles:N0}; observed {workers[0].EnterCount:N0}/{workers[0].ExitCount:N0}/{workers[0].TransitionEnterCount:N0}/{workers[0].CompletedExitCount:N0}");
     if (!passed && !warmup)
         Console.WriteLine($"CORRECTNESS FAILURE: {scenario}; expected total {expected:N0}, observed {completed:N0}; per-worker: {workerCountEvidence}");
 
@@ -453,6 +485,9 @@ sealed class WorkerContext : IStateContext
     public long DataValue;
     public long EnterCount;
     public long ExitCount;
+    public long TransitionEnterCount;
+    public long CompletedExitCount;
+    public bool ShouldComplete;
     public int LastPayloadLength;
     public bool IsValid { get; set; } = true;
     public string Name { get; set; }
