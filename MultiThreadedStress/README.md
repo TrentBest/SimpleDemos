@@ -49,16 +49,16 @@ The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baselin
 
 ## Latest observed fixed-workload run
 
-The latest completed matrix is [MultiThreadedStress Benchmark #12](https://github.com/TrentBest/SimpleDemos/actions/runs/48457890954), against source commit [`ee9b017a`](https://github.com/TrentBest/SimpleDemos/commit/ee9b017a292c51e1827eedc878022b349924e20b). All four worker-count jobs built, ran seven measured trials for all four scenarios, passed the aggregate and per-worker correctness gates, and uploaded raw CSV/log artifacts. The same source passed [SimpleDemos CI #104](https://github.com/TrentBest/SimpleDemos/actions/runs/48457891120), including the solution build and bounded correctness smoke test.
+The latest completed matrix is [MultiThreadedStress Benchmark #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816), against source commit [`f307ffb3`](https://github.com/TrentBest/SimpleDemos/commit/f307ffb3709624c51b92988252657c4d6ffd6e24). All four worker-count jobs built, ran seven measured trials for all four scenarios, passed the aggregate and per-worker correctness gates, and uploaded raw CSV/log artifacts. The same implementation passed [SimpleDemos CI #106](https://github.com/TrentBest/SimpleDemos/actions/runs/48458669071), including the solution build and bounded smoke test.
 
-| Workers | Serial shared-group median | Concurrent independent-groups median |
+| Workers / max parallelism | Serial shared-group median | Concurrent independent-groups median |
 |---:|---:|---:|
-| 1 | 25.32 ms | 25.68 ms |
-| 2 | 18.94 ms | 19.32 ms |
-| 4 | 18.53 ms | 19.08 ms |
-| 8 | 10.89 ms | 13.69 ms |
+| 1 | 40.17 ms | 40.80 ms |
+| 2 | 16.93 ms | 16.46 ms |
+| 4 | 18.51 ms | 19.15 ms |
+| 8 | 9.94 ms | 13.34 ms |
 
-Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, four logical processors, 40,000 callbacks per scenario per trial. In this run the concurrent FSM path was not faster than the serial path at any tested worker count. This is one hosted-machine observation, not a universal performance conclusion or evidence that FSM_API supports concurrent update calls. The independent-group path remains explicitly exploratory because the API's shared registries and designated update-thread guidance still constrain thread-safety claims.
+Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, Release, four logical processors, 40,000 callbacks per scenario per measured trial, 2,000 warm-up iterations per worker, seven measured trials, and maximum parallelism explicitly set equal to worker count. The 2-worker concurrent sample was slightly faster; the 1-, 4-, and 8-worker samples were slower. This is mixed scaling, not a consistent speedup. `MaxDegreeOfParallelism` is an upper bound rather than a guarantee of the number of simultaneously running threads. The source ref and commit, build configuration, worker count, max parallelism, warm-up/iteration counts, and per-worker callback evidence are now included in each CSV row. This is one hosted-machine observation, not a universal performance conclusion or evidence that FSM_API supports concurrent update calls.
 
 
 ## Reading the evidence correctly
