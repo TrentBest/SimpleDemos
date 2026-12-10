@@ -26,7 +26,7 @@ dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configurat
 ## What is compared
 
 - **SerialSharedGroup:** one host thread calls `FSM_API.Interaction.Update` repeatedly for one group containing all worker instances.
-- **ConcurrentIndependentGroups:** each worker owns a separate processing group and instance, and worker tasks call `Update(group)` concurrently. All definitions and instances are created before timing; no structural changes are made during measured updates.
+- **SerialIndependentGroups:** each worker owns a separate processing group and instance, and worker tasks call `Update(group)` concurrently. All definitions and instances are created before timing; no structural changes are made during measured updates.
 - **RepeatedCreateDestroy:** repeatedly creates one processing group, builds a definition, creates an instance, executes one update, and removes the group before the next cycle. Enter, update, and exit callback counts must each equal the configured cycle count. This is a serial lifecycle probe; it does not mutate structures while the parallel update scenario is running.
 - **ParallelControlIndependentCounters:** a non-FSM control that runs the same payload in parallel against worker-local counters. This helps separate general task/payload cost from FSM_API update cost.
 - **ParallelControlSharedCounter:** a non-FSM contention control in which all workers increment one shared `long` using `Interlocked.Increment`. This measures a deliberately synchronized shared-state workload; it is not an FSM_API test.
@@ -48,36 +48,40 @@ For an initial set of comparable numbers without needing to run locally:
 
 The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baseline for that hosted environment, not as your PC's performance. Keep worker count, total work, runtime, and OS the same when comparing runs. The regular CI correctness smoke test is deliberately tiny (2 workers, 100 iterations, 1 trial, and the bounded default 100 lifecycle cycles) and is **not** a performance benchmark. These measurements help us discover bottlenecks and scaling shape; they are not yet statistically rigorous BenchmarkDotNet results, and shared-host load can affect timings.
 
-## Latest observed fixed-workload run
+## Latest supported fixed-workload run
 
-The latest completed matrix is [MultiThreadedStress Benchmark #28](https://github.com/TrentBest/SimpleDemos/actions/runs/48485328038), against exact source commit [`fdbfd8ef`](https://github.com/TrentBest/SimpleDemos/commit/fdbfd8ef5c75b43cc8be344313653a66f9a4c9db). All four worker-count jobs built and completed seven measured trials for all five scenarios. Each artifact contains 35 measured CSV rows and the console summary. Every row passed correctness and was timing-eligible; all jobs reported zero unexpected API errors and zero update-tick threshold warnings. The lifecycle scenario completed 500 cycles per trial, with exactly 500 enter, 500 update, and 500 exit callbacks.
+The latest completed matrix is [MultiThreadedStress Benchmark #35](https://github.com/TrentBest/SimpleDemos/actions/runs/48486672804), against exact source commit [`0649c344`](https://github.com/TrentBest/SimpleDemos/commit/0649c344b352b4129eba8ba58449c27519804ca0). All four worker-count jobs completed seven measured trials across five scenarios. Each artifact contains 35 measured rows and 35 columns. Every row passed correctness, marked `CleanupSelfTestsPassed=true`, and was timing-eligible. There were zero unexpected API errors; one 9 ms update-tick threshold warning (5 ms threshold) was retained in the four-worker shared-group trial 6.
 
-| Workers / max parallelism | Serial shared-group median | Concurrent independent-groups median | Concurrent delta | Lifecycle median (500 cycles) |
+The lifecycle scenario runs 500 cycles per trial. Its explicit numeric evidence columns each recorded 500 initial-state enters, 500 active-state exits, 500 condition-driven `Active` → `Completed` transitions, and 500 completed-state exits. The runner performs the second update tick because FSM_API defers the target state's `OnEnter` until that next tick, and it asserts `CurrentState == "Completed"`. Two preflight cleanup self-tests also passed: an injected expected exception and a canceled non-FSM `Parallel.For` workload both stop/join their work before removing a live FSM group, then verify `OnExit` and context invalidation.
+
+| Workers | Shared-group serial median | Independent-groups serial median | Independent-group delta | Lifecycle median (500 cycles) |
 |---:|---:|---:|---:|---:|
-| 1 | 37.53 ms | 38.05 ms | +1.4% slower | 2.95 ms |
-| 2 | 18.78 ms | 19.56 ms | +4.2% slower | 2.29 ms |
-| 4 | 13.81 ms | 14.15 ms | +2.5% slower | 2.26 ms |
-| 8 | 10.93 ms | 14.93 ms | +36.6% slower | 2.29 ms |
+| 1 | 30.62 ms | 29.22 ms | 4.6% faster | 2.57 ms |
+| 2 | 18.69 ms | 28.60 ms | 53.0% slower | 3.27 ms |
+| 4 | 15.70 ms | 35.61 ms | 126.8% slower | 2.88 ms |
+| 8 | 10.72 ms | 28.46 ms | 165.5% slower | 3.20 ms |
 
-Environment: GitHub-hosted Ubuntu 24.04.5 LTS, .NET 10.0.16, Release, four logical processors, 40,000 callbacks per scenario per measured trial, 2,000 warm-up iterations per worker, 500 lifecycle cycles per trial, seven measured trials, and maximum parallelism explicitly set equal to worker count. On this run, concurrent independent-group updates were slower than serial shared-group updates at all four worker counts. This is one hosted-machine observation, not a universal performance conclusion or evidence about the safety of arbitrary concurrent API calls. The CSV includes min/median/max source measurements, API INFO/WARNING/ERROR counts, callback evidence, and exact build/source provenance.
+**Interpretation:** both FSM scenarios run sequentially on the one designated FSM_API update-owner thread. `SerialIndependentGroups` ticks each independent group in turn; the table measures group/update-call overhead versus ticking all instances in one shared group, not FSM parallel scaling. `--concurrency` applies only to the two non-FSM parallel controls. This is a bounded GitHub-hosted Ubuntu 24.04.5 LTS / .NET 10.0.16 / Release observation on four logical processors, with 40,000 callbacks per scenario per measured trial, 2,000 warm-up iterations per worker, 500 lifecycle cycles, and seven measured trials. It is not a portable performance promise.
+
+An earlier [run #28](https://github.com/TrentBest/SimpleDemos/actions/runs/48485328038) directly called FSM_API `Update(group)` concurrently from multiple workers. That was outside FSM_API's documented single-update-owner registry contract and is retained only as a historical adversarial stress observation—not a supported scenario, baseline, or recommendation. The current runner does not make concurrent FSM_API update calls.
 
 Download the raw CSV and console summary from each matrix artifact:
-- 1 worker: [artifact 16372865316](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372865316)
-- 2 workers: [artifact 16372676060](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372676060)
-- 4 workers: [artifact 16372781703](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372781703)
-- 8 workers: [artifact 16372271260](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372271260)
+- 1 worker: [artifact 16372393256](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372393256)
+- 2 workers: [artifact 16373147461](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16373147461)
+- 4 workers: [artifact 16371993991](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16371993991)
+- 8 workers: [artifact 16372058933](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16372058933)
 
-The exact-head implementation also passed [SimpleDemos CI #112](https://github.com/TrentBest/SimpleDemos/actions/runs/48485328032), including the full solution build and bounded correctness smoke test. The earlier [run #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816) is now a historical four-scenario baseline and is superseded by this five-scenario result.
+Exact-head [SimpleDemos CI #118](https://github.com/TrentBest/SimpleDemos/actions/runs/48486672813) passed the full solution build and bounded correctness smoke test. The historical four-scenario [run #16](https://github.com/TrentBest/SimpleDemos/actions/runs/48458662816) is superseded.
 
 ## Reading the evidence correctly
 
 1. **Correctness first.** The aggregate callback count and every worker's expected callback count must match. This catches a worker that misses or duplicates work even when another worker's excess count would otherwise cancel it in the aggregate. The shared-counter control reports its one aggregate counter separately. A failed gate is a result, not a number to average away.
-2. **Concurrency second.** Independent groups are the first probe. A successful run is evidence for that workload and environment only; it is not a blanket thread-safety guarantee.
+2. **FSM ownership first.** FSM_API's central registry is confined to one designated update-owner thread. Both FSM scenarios therefore call `Update(group)` sequentially on that owner thread. Parallelism is exercised only by the non-FSM worker-local and shared-counter controls. Run #28 is a historical adversarial test outside this contract, not supported usage.
 3. **Frame dependencies define the parallel boundary.** If an operation consumes data produced earlier in the current frame, that dependency must remain on the same sequential execution path unless an explicit dependency/synchronization boundary guarantees the producer has completed before the consumer runs. Do not parallelize frame-dependent work merely because its callbacks can be dispatched to separate workers. Logical independence is a correctness property; speedup is a separate measurement.
 4. **Contention still matters.** Independent paths may compete for CPU time, cache lines, locks, memory allocation, or other shared resources. A worker-count slowdown is useful evidence to investigate, but it does not by itself prove a data dependency or identify the contended resource.
 5. **Performance third.** Throughput and allocations are observations, not portable promises. Repeat runs and retain the raw CSV.
 6. **Keep API limitations visible.** Exceptions escaping `Parallel.For` are captured in `ExecutionError`. The runner also subscribes to the public `FSM_API.Error.OnInternalApiError` event and records its messages/exceptions. Normal `newly registered` notices are informational, and API update-tick threshold notices are performance warnings. Only unexpected API error messages fail the scenario's correctness gate; warning counts remain visible in the raw CSV and timing summary. This observes diagnostics emitted through that event, not every possible internal condition or every mutable error registry.
-7. **Keep lifecycle separate from parallel ticking.** `RepeatedCreateDestroy` performs structural changes serially, between updates, and verifies enter/update/exit callbacks. The concurrent independent-group scenario still creates all groups and instances before timing and does not mutate structure while update tasks run.
+7. **Keep lifecycle separate from parallel ticking.** `RepeatedCreateDestroy` performs structural changes serially, between updates, and verifies enter/update/exit callbacks. The serialized independent-group scenario still creates all groups and instances before timing and does not mutate structure while update tasks run.
 
 ## Next experiments
 
