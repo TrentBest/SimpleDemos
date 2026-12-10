@@ -364,10 +364,10 @@
           <div>
             <div class="station-top"><span class="index">06 / CONCURRENCY</span><span class="tag gold">Bounded experiment</span></div>
             <h2>FSM Concurrency &amp; Lifecycle Lab</h2>
-            <p>Compare serial updates with concurrent Independent FSM Groups, then inspect repeated create, enter, update, exit, and destroy cycles. Worker counts, lifecycle callbacks, and API diagnostics all pass before timing is eligible.</p>
+            <p>Compare serial and concurrent Independent FSM Groups, then inspect repeated create, enter, update, exit, and destroy cycles. The 500-cycle lifecycle checks passed; Run #28 found concurrent updates slower at all four worker counts, with correctness and API diagnostics gated before timing.</p>
           </div>
           <p class="station-meta">OWNER · FSM_API runtime contract / SimpleDemos experiment<br><strong>PROOF</strong> · 1/2/4/8 worker matrix, lifecycle checks, internal diagnostic capture</p>
-          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee · Correctness-gated min/median/max</small></div>
+          <div class="station-foot"><span class="text-link">Inspect the experiment ↗</span><small>Not a thread-safety guarantee · Run #28: concurrent slower at 1/2/4/8</small></div>
         </a>
 
         <a class="station" href="https://github.com/TrentBest/SimpleDemos/tree/development/samples/FsmUserIoSemanticProof">
