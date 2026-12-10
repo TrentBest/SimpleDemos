@@ -246,11 +246,11 @@ The exact site revision for the Pages artifact is `6d55636575ab7a590d1c8aefb8495
 
 Station 06 is now titled **Independent FSM Groups Under Load**. Its card distinguishes the serial and concurrent paths, states the per-worker correctness gate, links to the current evidence, and retains the explicit warning that this experiment is not a thread-safety guarantee. The evidence guide and repository README report the same limits.
 
-Exact site source: [`4d251d08`](https://github.com/TrentBest/SimpleDemos/commit/4d251d08af2499d64cd746cd8770a2259a9590c4).
-- [Gallery Validation #143](https://github.com/TrentBest/SimpleDemos/actions/runs/48458157967) passed.
-- [Pages artifact build #42](https://github.com/TrentBest/SimpleDemos/actions/runs/48458158296) passed and uploaded the `github-pages` artifact [16360151664](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16360151664).
-- [Chromium visitor acceptance #5](https://github.com/TrentBest/SimpleDemos/actions/runs/48458157890) passed the eight-station index, reduced-motion behavior, walk navigation, semantic teaching trace, host-policy rejection, Escape exit, mobile fallback, and zero page errors.
-- [Sith Policy #227](https://github.com/TrentBest/SimpleDemos/actions/runs/48458157820) failed closed because six branches remain. The [branch reconciliation ledger](BRANCH_RECONCILIATION.md) records their unique work and review gates; no branch was deleted.
+Exact site source: [`cb7c03cf`](https://github.com/TrentBest/SimpleDemos/commit/cb7c03cf4ffa2340a0cea94746fd23ef006cf8f5).
+- [Pages artifact build #43 validation](https://github.com/TrentBest/SimpleDemos/actions/runs/48458905312) passed.
+- [Pages artifact build #43](https://github.com/TrentBest/SimpleDemos/actions/runs/48458905312) passed and uploaded the `github-pages` artifact [16358924707](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16358924707).
+- [Chromium visitor acceptance #6](https://github.com/TrentBest/SimpleDemos/actions/runs/48458904930) passed the eight-station index, reduced-motion behavior, walk navigation, semantic teaching trace, host-policy rejection, Escape exit, mobile fallback, and zero page errors.
+- [Sith Policy #237](https://github.com/TrentBest/SimpleDemos/actions/runs/48458904712) failed closed because six branches remain. The [branch reconciliation ledger](BRANCH_RECONCILIATION.md) records their unique work and review gates; no branch was deleted.
 
 The artifact is validated and uploaded, but the deployment job was skipped. This is not a public Pages deployment. Manual multi-browser/device and assistive-technology review remains outstanding.
 
