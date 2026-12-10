@@ -31,6 +31,8 @@ Console.WriteLine($"Build configuration: {buildConfiguration}");
 Console.WriteLine($"Source ref: {sourceRef}; commit: {sourceCommit}");
 
 var internalApiDiagnostics = new ConcurrentQueue<string>();
+// FSM_API routes informational registration notices and update-tick threshold warnings through this event too.
+// The synthetic Exception attached to a registration notice is not itself a failure.
 void CaptureInternalApiDiagnostic(string message, Exception exception)
 {
     var detail = exception is null
