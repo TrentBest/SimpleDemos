@@ -441,7 +441,7 @@ static string Csv(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
 enum Scenario
 {
     SerialSharedGroup,
-    ConcurrentIndependentGroups,
+    SerialIndependentGroups,
     RepeatedCreateDestroy,
     ParallelControlIndependentCounters,
     ParallelControlSharedCounter
