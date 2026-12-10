@@ -7,7 +7,7 @@ It is not yet proof that FSM_API is thread-safe or that every part of the API ca
 
 ## Run it
 
-Requires the .NET 8 SDK and internet access on first package restore.
+Requires the .NET 10 SDK (the repository pins SDK `10.0.100`) and internet access on first package restore.
 
 ```powershell
 dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release
@@ -32,7 +32,7 @@ Use `--help` to see accepted bounds. The maximums protect against accidentally l
 
 The FSM callbacks and independent control execute the same payload: increment a per-worker integer, convert it to a string, and perform a small branch. The shared-counter control isolates atomic contention and intentionally does not perform the string conversion. Keep those workload differences in mind when comparing timings.
 
-Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, correctness, runtime, OS, logical processor count, and .NET version. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
+Each measured trial records setup time separately from update time, elapsed time, callback throughput, process-wide allocated-byte delta, expected and observed callback counts, per-worker callback counts (or the shared-counter aggregate), correctness, runtime, OS, logical processor count, and .NET version. Warm-up is excluded from the CSV. The summary reports medians; compare only on the same machine and runtime.
 
 ## Capture a repeatable GitHub-hosted run
 
@@ -41,14 +41,15 @@ For an initial set of comparable numbers without needing to run locally:
 1. Open the repository's **Actions** tab.
 2. Select **MultiThreadedStress Benchmark**.
 3. Choose **Run workflow** on the `development` branch.
-4. Start with the defaults (4 workers, 10,000 iterations per worker, 5 measured trials).
-5. When complete, download the `multithreaded-stress-<run-id>` artifact. It contains the raw `multithreaded_stress.csv` and the console summary.
+4. The workflow runs a fixed total of 40,000 callbacks at worker counts 1, 2, 4, and 8 (iterations per worker are adjusted to keep total work constant).
+5. Set the measured trial count explicitly; the workflow default is 7 (allowed range 1–25).
+6. When complete, download the four `multithreaded-stress-<run-id>-workers-<worker-count>` artifacts. Each contains that worker-count's raw `multithreaded_stress.csv` and console summary.
 
-The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baseline for that hosted environment, not as your PC's performance. Keep worker count, iteration count, runtime, and OS the same when comparing runs. The CI correctness smoke test is deliberately tiny and is **not** a performance benchmark. These first measurements help us discover bottlenecks and scaling shape; they are not yet statistically rigorous BenchmarkDotNet results, and shared-host load can affect timings.
+The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baseline for that hosted environment, not as your PC's performance. Keep worker count, total work, runtime, and OS the same when comparing runs. The regular CI correctness smoke test is deliberately tiny (2 workers, 100 iterations, 1 trial) and is **not** a performance benchmark. These measurements help us discover bottlenecks and scaling shape; they are not yet statistically rigorous BenchmarkDotNet results, and shared-host load can affect timings.
 
 ## Reading the evidence correctly
 
-1. **Correctness first.** Expected callback counts must match observed counts. A failed gate is a result, not a number to average away.
+1. **Correctness first.** The aggregate callback count and every worker's expected callback count must match. This catches a worker that misses or duplicates work even when another worker's excess count would otherwise cancel it in the aggregate. The shared-counter control reports its one aggregate counter separately. A failed gate is a result, not a number to average away.
 2. **Concurrency second.** Independent groups are the first probe. A successful run is evidence for that workload and environment only; it is not a blanket thread-safety guarantee.
 3. **Frame dependencies define the parallel boundary.** If an operation consumes data produced earlier in the current frame, that dependency must remain on the same sequential execution path unless an explicit dependency/synchronization boundary guarantees the producer has completed before the consumer runs. Do not parallelize frame-dependent work merely because its callbacks can be dispatched to separate workers. Logical independence is a correctness property; speedup is a separate measurement.
 4. **Contention still matters.** Independent paths may compete for CPU time, cache lines, locks, memory allocation, or other shared resources. A worker-count slowdown is useful evidence to investigate, but it does not by itself prove a data dependency or identify the contended resource.
@@ -59,6 +60,7 @@ The workflow runs on GitHub-hosted `ubuntu-24.04`, so treat results as a baselin
 ## Next experiments
 
 - Run on different core counts and record the same CSV metadata.
+- Add configurable warm-up and, if useful, duration-based runs; the current CLI performs one fixed warm-up per scenario and accepts iteration counts.
 - Strengthen failure capture with task/worker exception reporting and FSM_API internal-error observability where the public API permits it.
 - Add a deliberate shared-group concurrent-update probe as a separately labelled, potentially unsafe experiment; do not confuse it with the independent-group path.
 - Add lifecycle cleanup and repeated create/destroy scenarios after checking the API's supported lifecycle semantics.
