@@ -15,14 +15,13 @@ The domain is a project inside this repository, not a NuGet package. A browser, 
 ## Current capabilities
 
 - Deterministic seeded board generation and injectable fixed layouts
-- First-reveal safety with deterministic mine relocation
+- First-reveal safety
 - Neighbor mine counts
 - Flag toggling and reveal protection
 - Zero-cell flood reveal
 - Win/loss terminal states
 - Reset to the original mine layout
 - Immutable cell snapshots
-- Hidden mine placement during play, with the complete mine layout disclosed after a loss
 
 ## Run the tests
 
@@ -32,8 +31,6 @@ From the repository root:
 dotnet test Minesweeper.Tests/Minesweeper.Tests.csproj
 ```
 
-## Interactive manifestation status
+## Next manifestation
 
-A native Windows WPF host is proposed in [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12). It routes left-click reveal, right-click flag, and new-board actions through this domain and consumes its snapshots; it does not duplicate game rules. The host is not yet part of the `development` branch, so the current working branch contains the domain and its tests, not the playable WPF application.
-
-The next review should verify the complete terminal-board presentation (including all mines and incorrect flags), Windows-targeted build behavior, and the PR's CI evidence before that manifestation is accepted into `development`.
+The next slice is a playable 2D board. It should consume `Snapshot()`, route every player action through `Reveal` or `ToggleFlag`, and expose status, remaining-safe count, and flag count without taking ownership of game rules.
