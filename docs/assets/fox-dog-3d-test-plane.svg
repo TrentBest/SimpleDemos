@@ -46,7 +46,8 @@
   .zzz{transform-box:fill-box;transform-origin:center;animation:snooze 1.8s ease-in-out infinite}
   @keyframes snooze{0%,100%{transform:translateY(0)}50%{transform:translate(4px,-5px)}}
   .runA{animation:runA 12s linear infinite}.runB{animation:runB 14s linear infinite}.runC{animation:runC 10s linear infinite}
-  @keyframes runA{0%{transform:translate(-350px,-82px)}28%{transform:translate(-170px,-42px)}34%{transform:translate(-120px,-105px)}40%{transform:translate(-70px,-17px)}100%{transform:translate(350px,82px)}}
+  /* The jump is a short ballistic beat: controlled lift, a crisp apex, then a deliberately accelerated landing. */
+  @keyframes runA{0%{transform:translate(-350px,-82px)}27%{transform:translate(-178px,-41px)}30%{transform:translate(-145px,-112px);animation-timing-function:cubic-bezier(.2,.72,.32,1)}32%{transform:translate(-112px,-41px);animation-timing-function:cubic-bezier(.55,0,.9,.38)}34%{transform:translate(-78px,-17px)}100%{transform:translate(350px,82px)}}
   @keyframes runB{0%{transform:translate(350px,82px) scaleX(-1);opacity:1}43%{transform:translate(60px,13px) scaleX(-1);opacity:1}49%{transform:translate(0px,0px) scaleX(-1);opacity:1}51%{transform:translate(0px,0px) scaleX(-1);opacity:0}100%{transform:translate(350px,82px) scaleX(-1);opacity:0}}
   @keyframes runC{0%{transform:translate(-80px,-245px) rotate(90deg);opacity:1}38%{transform:translate(120px,29px) rotate(90deg);opacity:1}42%{transform:translate(120px,29px) rotate(90deg);opacity:0}100%{transform:translate(-80px,-245px) rotate(90deg);opacity:0}}
   .angelA{animation:angelRise 4.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
