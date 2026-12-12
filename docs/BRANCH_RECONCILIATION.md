@@ -36,3 +36,14 @@ This is a preservation and review ledger, not a cleanup operation. The repositor
 6. Recompute this inventory before any later branch-retirement decision; commit distances are a snapshot and will change as `development` advances.
 
 **Current result:** the repository remains outside the exact-two-branch policy (six branches observed). This review identifies the blockers and their unique work; it does not perform branch cleanup.
+
+## Recheck — 2026-12-12
+
+A fresh GitHub branch inventory still returns exactly these six names: `FSM_COS`, `FSM_NN`, `development`, `feature/ontology-paces`, `master`, and `work/minesweeper-playable-wpf`. The exact-two-branch policy therefore remains blocked. This recheck confirms the branch set; the detailed head SHAs and ahead/behind distances above remain the 2026-12-09 comparison snapshot and must be recomputed before any disposition decision.
+
+The current open draft PR inventory remains:
+- [#11 — published-master reconciliation](https://github.com/TrentBest/SimpleDemos/pull/11): not mergeable; retain for explicit history/conflict review.
+- [#2 — OntologyPaces](https://github.com/TrentBest/SimpleDemos/pull/2): not mergeable; isolated proposal with no authorization for wholesale port or merge.
+- [#12 — WPF Minesweeper](https://github.com/TrentBest/SimpleDemos/pull/12): GitHub reports mergeable, but the cross-repository ownership pause still blocks merge; GitHackforFun Core remains the authoritative domain pending owner decision.
+
+The two legacy branches `FSM_COS` and `FSM_NN` have no open PR in the current inventory. Preserve their unique work for owner review. No branches were deleted, force-updated, merged, or otherwise changed by this recheck.
