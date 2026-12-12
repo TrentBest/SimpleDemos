@@ -152,6 +152,27 @@ public class AdvancedDemoContext : IStateContext
     }
 
     
+    /// <summary>
+    /// Fails fast when the advanced simulation violates its fixed population or world bounds.
+    /// Called by the deterministic trace mode after every owner-thread update.
+    /// </summary>
+    public void ValidateInvariants()
+    {
+        var agents = environment.GetAgents();
+        if (agents.Count != FoxCount + DogCount)
+            throw new InvalidOperationException($"Expected {FoxCount + DogCount} agents, found {agents.Count}.");
+
+        foreach (var agent in agents)
+        {
+            if (!float.IsFinite(agent.Position.X) || !float.IsFinite(agent.Position.Y))
+                throw new InvalidOperationException($"{agent.Name} has a non-finite position: {agent.Position}.");
+
+            if (agent.Position.X < 0 || agent.Position.X >= EnvironmentWidth ||
+                agent.Position.Y < 0 || agent.Position.Y >= EngironmentHeight)
+                throw new InvalidOperationException($"{agent.Name} left the {EnvironmentWidth}x{EngironmentHeight} world: {agent.Position}.");
+        }
+    }
+
     /// <summary>Captures deterministic, observable state for direct-versus-composed demo comparison.</summary>
     public object CaptureSnapshot() => new
     {
