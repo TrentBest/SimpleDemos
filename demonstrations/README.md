@@ -61,7 +61,7 @@ The FSM_COS-composed path is:
 dotnet run --project QuickBrownFox/FSM_COS/Advanced/Advanced.FSM_COS.csproj --configuration Release -- advanced-fox-dog-fsm-cos-trace.json
 ```
 
-CI compares bounded, fixed-seed traces, including state, position, visibility, and collision observations. The direct trace runner also checks the fixed 20-agent population, finite coordinates, and 100 × 100 world bounds after every update. Visible chasing dogs are included in the fox's flee target selection, and dog pursuit is clamped to the remaining target distance to prevent overshoot.
+CI compares bounded, fixed-seed traces, including state, position, visibility, and collision observations. The direct trace runner also checks the fixed 20-agent population, finite coordinates, and 100 × 100 world bounds after every update. Visible chasing dogs are included in the fox's flee target selection, and dog pursuit is clamped to the remaining target distance to prevent overshoot. The main `SimpleDemos CI` workflow now executes the direct trace twice in fresh processes, compares the JSON byte-for-byte, validates all 30 frames and 600 agent snapshots, and uploads the canonical trace as `advanced-fox-dog-simulation-trace`.
 
 **Shows:** matching observable behavior for the specific deterministic scenarios covered by the automated comparison.  
 **Does not prove:** universal equivalence, host-loop ownership by FSM_COS, or a performance advantage.
