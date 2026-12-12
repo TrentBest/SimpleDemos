@@ -69,11 +69,17 @@ public class AdvancedDogContext : IAdvancedAgent
         {
             if (dog.Chasing == null) return;
 
-            // Calculate 2D direction towards the target fox
-            Vector2 direction = Vector2.Normalize(dog.Chasing.Position - dog.Position);
+            // Move no farther than the remaining distance: normalization at zero and
+            // fixed-speed overshoot could otherwise create NaN coordinates or oscillation.
+            Vector2 toTarget = dog.Chasing.Position - dog.Position;
+            float distance = toTarget.Length();
+            if (distance <= 0.0001f) return;
 
-            // Move towards the fox by the set speed
-            dog.Position += direction * dog.Speed;
+            float travel = Math.Min(dog.Speed, distance);
+            dog.Position += toTarget / distance * travel;
+            dog.Position = new Vector2(
+                Math.Clamp(dog.Position.X, 0, dog.Environment.EnvironmentWidth - 1),
+                Math.Clamp(dog.Position.Y, 0, dog.Environment.EngironmentHeight - 1));
 
             Console.WriteLine($"{dog.Name} is chasing at {dog.Position}");
         }
