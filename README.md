@@ -89,6 +89,8 @@ dotnet run --project QuickBrownFox/FSM_COS/Advanced/Advanced.FSM_COS.csproj --co
 
 The direct control is `dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release -- --export-advanced-trace advanced-fox-dog-direct-trace.json`. CI compares the full observable snapshots for all foxes and dogs, including state, position, visibility, and collision data. The passing run produced identical frames and preserves both trace files in the [advanced trace artifact](https://api.github.com/repos/TrentBest/SimpleDemos/actions/artifacts/16117655970).
 
+The main `SimpleDemos CI` workflow also runs the direct advanced trace twice from fresh processes, requires byte-for-byte identical output, and validates all 30 frames for sequential frame numbers, 20 unique agents, finite coordinates, and 100 × 100 bounds. It uploads the direct trace as `advanced-fox-dog-simulation-trace`. This is a deterministic replay and invariant gate; it is separate from the direct-versus-FSM_COS comparison and does not claim broader behavioral coverage.
+
 The direct baseline remains in [`Stress/Program.cs`](Stress/Program.cs). The measurement rules and known historical-baseline caveats are in [`FSM_COS stress benchmark protocol`](docs/FSM_COS_STRESS_BENCHMARK.md).
 
 ## FSM_UserIO semantic interaction consumer
