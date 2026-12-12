@@ -176,7 +176,7 @@ The dog starts asleep. A collision wakes it; seeing the fox allows it to chase; 
   <img src="docs/assets/many-foxes-and-dogs.svg" alt="Schematic multi-agent world with multiple foxes and dogs, showing example visibility ranges and shared environment sensing." width="100%" />
 </p>
 
-The advanced source files extend the same idea into a 100 × 100 2D environment with multiple foxes and dogs, destinations, visibility, and collision checks. These files are an advanced implementation to explore; **the current console entry point launches the basic demo and optional stress test, not the advanced simulation**. That distinction is intentional here so the documentation does not claim an execution path that the current entry point does not provide.
+The advanced source files extend the same idea into a 100 × 100 2D environment with multiple foxes and dogs, destinations, visibility, and collision checks. The deterministic `--export-advanced-trace` path advances the real C# simulation for up to 30 frames and checks the fixed 20-agent population, finite coordinates, and world bounds after every update. Visible chasing dogs now drive the fox's flee movement; dog pursuit is distance-clamped to avoid overshoot and non-finite coordinates. These files are an advanced implementation to explore; **the current interactive console entry point launches the basic demo and optional stress test, not the advanced simulation**.
 
 ## ⭐ 04 · See it in a minute
 
