@@ -14,6 +14,7 @@ if (args.Length == 2 && args[0] == "--export-advanced-trace")
         for (var i = 0; i < 30 && traceContext.IsValid; i++)
         {
             FSM_API.Interaction.Update("Update");
+            traceContext.ValidateInvariants();
             frames.Add(traceContext.CaptureSnapshot());
         }
     }
