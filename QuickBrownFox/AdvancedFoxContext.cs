@@ -236,20 +236,23 @@ internal class AdvancedFoxContext : IFoxAgent
     {
         if (context is AdvancedFoxContext fox)
         {
-            // Fleeing: move away from the nearest active dog using orthogonal steps
-            var dogCollision = fox.CollidingAgents
+            // Flee from the nearest visible chasing dog, or from a colliding dog.
+            // ShouldFlee also reacts to a visible chaser, so movement must use that same threat set.
+            var threat = fox.VisibleAgents
                 .OfType<AdvancedDogContext>()
+                .Where(d => d.Status.CurrentState == "Chasing")
+                .Concat(fox.CollidingAgents.OfType<AdvancedDogContext>())
+                .Distinct()
                 .OrderBy(d => Vector2.Distance(d.Position, fox.Position))
                 .FirstOrDefault();
 
-            if (dogCollision != null)
+            if (threat != null)
             {
-                // Calculate orthogonal direction AWAY from the dog
-                Vector2 fleeVector = fox.Position - dogCollision.Position;
+                Vector2 fleeVector = fox.Position - threat.Position;
                 int stepX = 0;
                 int stepY = 0;
 
-                // Prioritize the larger axis difference for orthogonal movement away
+                // Choose one orthogonal axis. A zero vector gets a seeded, reproducible escape direction.
                 if (Math.Abs(fleeVector.X) > Math.Abs(fleeVector.Y))
                 {
                     stepX = fleeVector.X > 0 ? fox.Speed : -fox.Speed;
@@ -258,25 +261,23 @@ internal class AdvancedFoxContext : IFoxAgent
                 {
                     stepY = fleeVector.Y > 0 ? fox.Speed : -fox.Speed;
                 }
-                else // Equal distance, pick randomly
+                else if (fox.random.Next(2) == 0)
                 {
-                    if (fox.random.Next(2) == 0)
-                    {
-                        stepX = fleeVector.X > 0 ? fox.Speed : -fox.Speed;
-                    }
-                    else
-                    {
-                        stepY = fleeVector.Y > 0 ? fox.Speed : -fox.Speed;
-                    }
+                    stepX = fleeVector.X >= 0 ? fox.Speed : -fox.Speed;
+                }
+                else
+                {
+                    stepY = fleeVector.Y >= 0 ? fox.Speed : -fox.Speed;
                 }
 
-                fox.Position = new Vector2(fox.Position.X + stepX, fox.Position.Y + stepY);
+                fox.Position = new Vector2(
+                    Math.Clamp(fox.Position.X + stepX, 0, fox.Environment.EnvironmentWidth - 1),
+                    Math.Clamp(fox.Position.Y + stepY, 0, fox.Environment.EngironmentHeight - 1));
             }
             else
             {
-                // Fallback to moving towards destination if no dog collision is present
-                Vector2 nextPos = fox.CalculateNextStep(fox);
-                fox.Position = nextPos;
+                // No current threat is available; resume destination-directed movement.
+                fox.Position = fox.CalculateNextStep(fox);
             }
             Console.WriteLine($"{fox.Name} fleeing to {fox.Position}");
         }
