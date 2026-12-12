@@ -156,3 +156,42 @@ jobs:
 
       - name: Run bounded multithreaded correctness smoke test
         run: dotnet run --project MultiThreadedStress/MultiThreadedStress.csproj --configuration Release --no-build -- --workers 2 --concurrency 2 --iterations 100 --warmup-iterations 100 --trials 1
+
+      - name: Run deterministic advanced fox-and-dog simulation contract
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release --no-build -- --export-advanced-trace artifacts/advanced-simulation-trace.json
+          dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release --no-build -- --export-advanced-trace artifacts/advanced-simulation-trace-replay.json
+          cmp artifacts/advanced-simulation-trace.json artifacts/advanced-simulation-trace-replay.json
+          python - <<'PY'
+          import json
+          import math
+          from pathlib import Path
+
+          trace = json.loads(Path("artifacts/advanced-simulation-trace.json").read_text(encoding="utf-8"))
+          frames = trace.get("frames", [])
+          assert trace.get("schemaVersion") == 1, "unexpected trace schema"
+          assert len(frames) == 30, f"expected 30 frames, found {len(frames)}"
+          for index, frame in enumerate(frames, start=1):
+              assert frame.get("Frame") == index, f"frame sequence mismatch at {index}"
+              assert frame.get("Width") == 100 and frame.get("Height") == 100, "unexpected world dimensions"
+              agents = frame.get("Agents", [])
+              assert len(agents) == 20, f"frame {index}: expected 20 agents, found {len(agents)}"
+              names = [agent.get("Name") for agent in agents]
+              assert len(set(names)) == 20, f"frame {index}: duplicate agent names"
+              for agent in agents:
+                  x, y = agent.get("X"), agent.get("Y")
+                  assert isinstance(x, (int, float)) and math.isfinite(x), f"frame {index}: invalid X for {agent.get('Name')}"
+                  assert isinstance(y, (int, float)) and math.isfinite(y), f"frame {index}: invalid Y for {agent.get('Name')}"
+                  assert 0 <= x < 100 and 0 <= y < 100, f"frame {index}: out-of-bounds agent {agent.get('Name')} at {(x, y)}"
+          print(f"Validated {len(frames)} deterministic frames and {len(frames) * 20} agent snapshots.")
+          PY
+
+      - name: Upload advanced simulation trace
+        uses: actions/upload-artifact@v7
+        with:
+          name: advanced-fox-dog-simulation-trace
+          path: artifacts/advanced-simulation-trace.json
+          if-no-files-found: error
+          retention-days: 14
