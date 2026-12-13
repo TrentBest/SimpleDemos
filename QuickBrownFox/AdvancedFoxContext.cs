@@ -75,16 +75,12 @@ internal class AdvancedFoxContext : IFoxAgent
             // Reduce Y
             stepY = fox.Destination.Y > fox.Position.Y ? 1 : -1;
         }
-        else // dx == dy, choose randomly (orthogonal only)
+        else // dx == dy: use a stable X-first tie-break.
         {
-            if (fox.random.Next(2) == 0)
-            {
-                stepX = fox.Destination.X > fox.Position.X ? 1 : -1;
-            }
-            else
-            {
-                stepY = fox.Destination.Y > fox.Position.Y ? 1 : -1;
-            }
+            // This helper is called by both the ShouldJump transition predicate and
+            // the walking update. Keeping it side-effect-free ensures both observe
+            // the same next square instead of consuming different random choices.
+            stepX = fox.Destination.X > fox.Position.X ? 1 : -1;
         }
 
         return new Vector2(fox.Position.X + stepX, fox.Position.Y + stepY);
