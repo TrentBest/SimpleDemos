@@ -141,10 +141,13 @@ public class AdvancedDemoContext : IStateContext
     {
         if (context is AdvancedDemoContext adc)
         {
-            // Shutdown if a key is pressed OR if all foxes are in a terminal state
-            bool allFoxesAreDone = adc.environment.GetAgents()
-                .Where(a => a is AdvancedFoxContext)
-                .All(fox => fox.Status.CurrentState == "Idle" || fox.Status.CurrentState == "Mangled");
+            // Idle is a transient state: an idle fox can select a new destination
+            // on its next update. Only Mangled is terminal in this simulation.
+            var foxes = adc.environment.GetAgents()
+                .OfType<AdvancedFoxContext>()
+                .ToArray();
+            bool allFoxesAreDone = foxes.Length > 0 &&
+                foxes.All(fox => fox.Status.CurrentState == "Mangled");
 
             return (adc.AllowConsoleInput && Console.KeyAvailable) || (adc.StopWhenAllFoxesDone && allFoxesAreDone);
         }
