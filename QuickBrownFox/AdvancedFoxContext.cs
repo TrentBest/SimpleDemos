@@ -248,31 +248,33 @@ internal class AdvancedFoxContext : IFoxAgent
 
             if (threat != null)
             {
-                Vector2 fleeVector = fox.Position - threat.Position;
-                int stepX = 0;
-                int stepY = 0;
+                // Evaluate legal orthogonal escape moves rather than clamping a preferred
+                // direction. Clamping could turn an outward move at a world edge into a
+                // zero-length move even when a safe lateral or inward move exists.
+                var candidates = new[]
+                {
+                    fox.Position + new Vector2(fox.Speed, 0),
+                    fox.Position + new Vector2(-fox.Speed, 0),
+                    fox.Position + new Vector2(0, fox.Speed),
+                    fox.Position + new Vector2(0, -fox.Speed)
+                }
+                .Where(position =>
+                    position.X >= 0 && position.X < fox.Environment.EnvironmentWidth &&
+                    position.Y >= 0 && position.Y < fox.Environment.EngironmentHeight)
+                .ToArray();
 
-                // Choose one orthogonal axis. A zero vector gets a seeded, reproducible escape direction.
-                if (Math.Abs(fleeVector.X) > Math.Abs(fleeVector.Y))
+                if (candidates.Length > 0)
                 {
-                    stepX = fleeVector.X > 0 ? fox.Speed : -fox.Speed;
-                }
-                else if (Math.Abs(fleeVector.Y) > Math.Abs(fleeVector.X))
-                {
-                    stepY = fleeVector.Y > 0 ? fox.Speed : -fox.Speed;
-                }
-                else if (fox.random.Next(2) == 0)
-                {
-                    stepX = fleeVector.X >= 0 ? fox.Speed : -fox.Speed;
-                }
-                else
-                {
-                    stepY = fleeVector.Y >= 0 ? fox.Speed : -fox.Speed;
-                }
+                    float greatestSeparation = candidates.Max(position =>
+                        Vector2.DistanceSquared(position, threat.Position));
+                    var bestMoves = candidates
+                        .Where(position => Math.Abs(Vector2.DistanceSquared(position, threat.Position) - greatestSeparation) < 0.0001f)
+                        .ToArray();
 
-                fox.Position = new Vector2(
-                    Math.Clamp(fox.Position.X + stepX, 0, fox.Environment.EnvironmentWidth - 1),
-                    Math.Clamp(fox.Position.Y + stepY, 0, fox.Environment.EngironmentHeight - 1));
+                    // Seeded tie-breaking keeps trace replay deterministic, including
+                    // the directly-overlapping-threat case.
+                    fox.Position = bestMoves[fox.random.Next(bestMoves.Length)];
+                }
             }
             else
             {
@@ -384,9 +386,13 @@ internal class AdvancedFoxContext : IFoxAgent
     {
         if (context is AdvancedFoxContext fox)
         {
-            // Stop fleeing if no dogs are visible and no longer colliding.
-            return !fox.VisibleAgents.OfType<AdvancedDogContext>().Any()
-                && !fox.CollidingAgents.OfType<AdvancedDogContext>().Any();
+            // Visibility alone is not a threat: a sleeping or idle dog should not
+            // keep a fox fleeing after every active chaser has disengaged.
+            bool visibleChaser = fox.VisibleAgents
+                .OfType<AdvancedDogContext>()
+                .Any(d => d.Status.CurrentState == "Chasing");
+
+            return !visibleChaser && !fox.CollidingAgents.OfType<AdvancedDogContext>().Any();
         }
         return false;
     }
