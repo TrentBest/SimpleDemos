@@ -166,6 +166,7 @@ The movement contract now includes:
 - Flee movement scores legal orthogonal moves and chooses the move that maximizes separation; a boundary cannot clamp the selected escape into a no-op.
 - A fox stops fleeing when no active chaser or collision remains, even if an idle/sleeping dog is still visible.
 - Dogs choose the nearest visible living fox, stop chasing when that target is no longer visible or becomes `Mangled`, and do not let a terminal fox keep them awake.
+- Fox path selection uses a stable X-first tie-break, keeping the `ShouldJump` predicate and walking update aligned on the same next square without consuming random state during predicate evaluation.
 
 **Shows:** deterministic replay, population/coordinate invariants, bounded movement, and state-aware threat/target selection.  
 **Does not yet prove:** exhaustive transition coverage for chase acquisition, both jump outcomes, mangling, terminal-state handling, and recovery. The trace gate is a replay/invariant contract, not a substitute for scenario-level behavioral regression tests.
