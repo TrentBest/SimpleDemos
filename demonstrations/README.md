@@ -171,6 +171,8 @@ The movement contract now includes:
 **Shows:** deterministic replay, population/coordinate invariants, bounded movement, and state-aware threat/target selection.  
 **Does not yet prove:** exhaustive transition coverage for chase acquisition, both jump outcomes, mangling, terminal-state handling, and recovery. The trace gate is a replay/invariant contract, not a substitute for scenario-level behavioral regression tests.
 
+The optional `StopWhenAllFoxesDone` shutdown policy recognizes only `Mangled` as terminal. `Idle` is intentionally not considered completion because the fox's idle update can assign a new destination; an empty fox population also cannot satisfy the completion condition.
+
 ## Evidence vocabulary
 
 - **Illustration:** communicates a model; may be independently hand-authored.
