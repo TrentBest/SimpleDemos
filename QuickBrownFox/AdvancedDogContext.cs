@@ -30,6 +30,7 @@ public class AdvancedDogContext : IAdvancedAgent
                 .Transition("Sleeping", "Idle", ShouldWake)
                 .Transition("Idle", "Chasing", ShouldChase)
                 .Transition("Chasing", "Mangling", IsManglingFox)
+                .Transition("Chasing", "Idle", ShouldStopChasing)
                 .Transition("Mangling", "Idle", (ctx) => true)
                 .Transition("Idle", "Sleeping", ShouldSleep)
                 .BuildDefinition();
@@ -49,6 +50,7 @@ public class AdvancedDogContext : IAdvancedAgent
             var fox = dog.Environment.GetAgents()
                 .OfType<AdvancedFoxContext>()
                 .Where(candidate => candidate.Status.CurrentState != "Mangled")
+                .Where(candidate => dog.VisibleAgents.Contains(candidate))
                 .OrderBy(candidate => Vector2.Distance(candidate.Position, dog.Position))
                 .FirstOrDefault();
             if (fox != null)
@@ -132,14 +134,26 @@ public class AdvancedDogContext : IAdvancedAgent
     {
         if (context is AdvancedDogContext dog)
         {
-            if (dog.Chasing == null) return false;
+            if (dog.Chasing is not AdvancedFoxContext fox ||
+                fox.Status.CurrentState == "Mangled") return false;
 
-            // Use 2D distance check for collision with the target fox
-            float distance = Vector2.Distance(dog.Position, dog.Chasing.Position);
+            // Use 2D distance check for collision with the living target fox.
+            float distance = Vector2.Distance(dog.Position, fox.Position);
             if (distance < 0.5f) // Small collision radius
             {
                 return true;
             }
+        }
+        return false;
+    }
+
+    private bool ShouldStopChasing(IStateContext context)
+    {
+        if (context is AdvancedDogContext dog)
+        {
+            return dog.Chasing is not AdvancedFoxContext fox ||
+                fox.Status.CurrentState == "Mangled" ||
+                !dog.VisibleAgents.Contains(fox);
         }
         return false;
     }
