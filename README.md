@@ -199,6 +199,16 @@ This executable demo references the published `TheSingularityWorkshop.FSM_API` N
 
 When prompted, press **Y** to start the separate in-process dynamic fox-and-dog stress simulation; press any other key to skip it. This legacy console workload is distinct from **The Gauntlet**, the visitor-facing Pages demonstration gallery. The stress simulation can grow its population dynamically and may consume substantial CPU, so skip it for the first tour.
 
+### Advanced fox-and-dog replay (20 agents)
+
+The advanced simulation is a separate deterministic execution path: 15 foxes and 5 dogs run in a 100 × 100 world through the `Environment`, `Dogs`, and `Foxes` processing groups. Export its 30-frame trace with:
+
+```bash
+dotnet run --project QuickBrownFox/QuickBrownFox.csproj -- --export-advanced-trace artifacts/advanced-simulation-trace.json
+```
+
+The export advances the actual C# FSMs, validates population/coordinate/world-bound invariants after each update, and writes snapshots suitable for replay inspection. CI runs this command twice in fresh processes, requires byte-identical output, validates the JSON contract, and uploads the canonical [advanced fox-and-dog trace artifact](https://github.com/TrentBest/SimpleDemos/actions/runs/49072812679/artifacts/16658329981). This is deterministic replay and invariant evidence, not exhaustive scenario-level behavioral coverage or an interactive real-time viewer.
+
 ### Restore and build the solution
 
 ```bash
