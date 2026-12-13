@@ -46,7 +46,11 @@ public class AdvancedDogContext : IAdvancedAgent
         {
             // Speed up if we are chasing
             dog.Speed = 1;
-            var fox = dog.Environment.GetNearestFox(dog);
+            var fox = dog.Environment.GetAgents()
+                .OfType<AdvancedFoxContext>()
+                .Where(candidate => candidate.Status.CurrentState != "Mangled")
+                .OrderBy(candidate => Vector2.Distance(candidate.Position, dog.Position))
+                .FirstOrDefault();
             if (fox != null)
             {
                 dog.Chasing = fox;
@@ -117,7 +121,9 @@ public class AdvancedDogContext : IAdvancedAgent
         if (context is AdvancedDogContext dog)
         {
             // Chase if a fox is visible
-            return dog.VisibleAgents.Any(agent => agent is AdvancedFoxContext);
+            return dog.VisibleAgents
+                .OfType<AdvancedFoxContext>()
+                .Any(fox => fox.Status.CurrentState != "Mangled");
         }
         return false; // Changed from true to false
     }
@@ -142,8 +148,10 @@ public class AdvancedDogContext : IAdvancedAgent
     {
         if (context is AdvancedDogContext dog)
         {
-            // Sleep if no foxes are visible
-            return !dog.VisibleAgents.Any(agent => agent is AdvancedFoxContext);
+            // Mangled foxes are terminal and should not keep a dog awake.
+            return !dog.VisibleAgents
+                .OfType<AdvancedFoxContext>()
+                .Any(fox => fox.Status.CurrentState != "Mangled");
         }
         return false;
     }
