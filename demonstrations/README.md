@@ -156,6 +156,20 @@ The [CiAi live-run workflow](02-ciai-live-run.md) uses the read-only client from
 **Shows:** cross-repository source consumption and a read-only GitHub Actions evidence observation.  
 **Does not prove:** LLM-driven decisions, arbitrary tool execution, autonomous authorization, or a production orchestration loop.
 
+## 9. Advanced fox-and-dog simulation — deterministic FSM replay
+
+The advanced 100 × 100 simulation runs 15 foxes and 5 dogs through the real FSM_API processing groups. Its deterministic `--export-advanced-trace` mode exports 30 frames, and CI runs it twice in fresh processes, requires byte-identical JSON, validates every frame's 20-agent population and finite in-bounds coordinates, then uploads the canonical trace.
+
+The movement contract now includes:
+- Dogs stop short of their target rather than overshooting or normalizing a zero-length vector.
+- Foxes flee from the nearest visible chasing dog or a colliding dog.
+- Flee movement scores legal orthogonal moves and chooses the move that maximizes separation; a boundary cannot clamp the selected escape into a no-op.
+- A fox stops fleeing when no active chaser or collision remains, even if an idle/sleeping dog is still visible.
+- Dogs choose living foxes as targets and do not continue pursuing foxes already in the terminal `Mangled` state.
+
+**Shows:** deterministic replay, population/coordinate invariants, bounded movement, and state-aware threat/target selection.  
+**Does not yet prove:** exhaustive transition coverage for chase acquisition, both jump outcomes, mangling, terminal-state handling, and recovery. The trace gate is a replay/invariant contract, not a substitute for scenario-level behavioral regression tests.
+
 ## Evidence vocabulary
 
 - **Illustration:** communicates a model; may be independently hand-authored.
