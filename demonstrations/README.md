@@ -14,28 +14,33 @@ Explore the fox, sleeping dog, and behavior parameters in the browser. This is a
 **Shows:** how visible behavior can be explained in terms of states, conditions, and reactions.  
 **Does not prove:** that the browser simulation executes production C# or that the two implementations are behaviorally identical.
 
-## 2. Run the real FSM_API sample — execution
+## 2. Fox & Dog Behavior Lab — advanced execution
 
-**Owner:** FSM_API.
+**Owner boundary:** FSM_API owns the state-machine runtime and processing semantics; SimpleDemos owns the multi-agent simulation, deterministic fixture, and observable trace contract.
 
-From the repository root, with the .NET 10 SDK installed:
+The visitor-facing [Gauntlet station 02](../site/index.html) links to this 100 × 100 simulation: 15 foxes and 5 dogs execute through the real `Environment`, `Dogs`, and `Foxes` FSM_API processing groups.
 
-```powershell
-dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release
-```
-
-This executable uses the published `TheSingularityWorkshop.FSM_API` NuGet package (version `1.0.13`). It runs the original fox-and-dog sample and writes its observable behavior to the console.
-
-To export a bounded, replayable trace instead:
+Run the actual C# simulation and export its bounded trace:
 
 ```powershell
-dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release -- --export-trace docs/fox-fsm-trace.json
+dotnet run --project QuickBrownFox/QuickBrownFox.csproj --configuration Release -- --export-advanced-trace advanced-fox-dog-direct-trace.json
 ```
 
-The trace records the actual C# run's frames, agent states, positions, and speeds. Replay it using `samples/PrimitiveGallery/fsm-trace-replay.html` in a local checkout of [Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize).
+The fixed-seed runner advances 30 frames, validates the fixed 20-agent population, finite coordinates, and world bounds after every update, and exports each agent's state, position, visibility, and collision observations. The `SimpleDemos CI` workflow executes the trace twice in fresh processes, requires byte-identical JSON, validates all 30 frames and 600 agent snapshots, and uploads the canonical trace as `advanced-fox-dog-simulation-trace`.
 
-**Shows:** actual FSM_API execution and a portable observation of that run.  
-**Does not prove:** anything about FSM_COS composition until compared with the corresponding composed trace.
+The current movement and target-selection contract is:
+
+- Dogs pursue the nearest visible living fox and move no farther than the remaining target distance, preventing overshoot and zero-vector normalization.
+- Foxes flee from the nearest visible chasing dog or a colliding dog. They choose among legal orthogonal moves by greatest separation, so a world boundary cannot clamp an escape into a no-op.
+- Foxes stop fleeing when no active chaser or collision remains; seeing an idle or sleeping dog alone is not a threat.
+- Dogs stop chasing when their target is no longer visible or becomes `Mangled`, and terminal foxes do not keep dogs awake.
+- Fox path selection uses a stable X-first tie-break, ensuring the jump predicate and walking update agree on the next square without consuming random state during predicate evaluation.
+- The optional `StopWhenAllFoxesDone` shutdown policy recognizes only `Mangled` as terminal. `Idle` is transient because an idle fox can choose a new destination; an empty fox population cannot satisfy the completion condition.
+
+**Shows:** deterministic replay of the real FSM_API simulation, fixed-population and coordinate invariants, bounded movement, and state-aware threat/target selection.  
+**Does not yet prove:** exhaustive transition coverage for chase acquisition/loss, both jump outcomes, mangling, terminal-state handling, or recovery. The trace gate is a replay/invariant contract, not a substitute for scenario-level behavioral regression tests.
+
+The original single-fox/sleeping-dog sample remains available through `QuickBrownFox/QuickBrownFox.csproj` and the separate direct/FSM_COS comparison workflows; it is not the implementation exercised by this advanced gallery station.
 
 ## 3. Direct vs. FSM_COS — composition and measurement
 
@@ -156,7 +161,7 @@ The [CiAi live-run workflow](02-ciai-live-run.md) uses the read-only client from
 **Shows:** cross-repository source consumption and a read-only GitHub Actions evidence observation.  
 **Does not prove:** LLM-driven decisions, arbitrary tool execution, autonomous authorization, or a production orchestration loop.
 
-## 9. Advanced fox-and-dog simulation — deterministic FSM replay
+### Advanced fox-and-dog movement and lifecycle contract
 
 The advanced 100 × 100 simulation runs 15 foxes and 5 dogs through the real FSM_API processing groups. Its deterministic `--export-advanced-trace` mode exports 30 frames, and CI runs it twice in fresh processes, requires byte-identical JSON, validates every frame's 20-agent population and finite in-bounds coordinates, then uploads the canonical trace.
 
