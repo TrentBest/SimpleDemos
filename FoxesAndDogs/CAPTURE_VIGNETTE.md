@@ -27,6 +27,12 @@ The total authored duration is 10 seconds. FoxCaptureVignette.Evaluate(TimeSpan)
 - **Renderer / Visualize:** manifestation, camera-relative presentation, scene effects, and output surfaces.
 - **StoryBuilder:** canonical scene identity, opening cinematic, narrative continuity, visitor-facing framing, and replay/skip/caption path.
 
+## Gestures consumer adapter
+
+SimpleDemos now references the Workshop Gestures source project in CI and includes a consumer-side QuadrupedRigMap / QuadrupedGestureAdapter. The map explicitly binds Gesture named transform channels to the subset of quadruped parts supported by a particular fox or dog rig. The adapter projects GestureEvaluator output (EvaluatedPose) into that map and fails clearly when a declared channel is absent. It does not require every listed part, infer a skeleton, solve IK, or claim that a real fox/dog asset is already rigged. Tests use a small deterministic named-channel walk fixture.
+
+The concrete upstream contracts used are GestureDefinition, GestureKeyframe, PoseTransform, GestureEvaluator.Evaluate, EvaluatedPose, and (for host-controlled sequencing) GesturePlayback / GestureSequencePlayback. The latter lifecycle objects accept caller-supplied elapsed deltas and support pause, resume, and cancellation.
+
 ## Current technical boundary
 
 Gestures documents a deterministic CPU reference evaluator for procedure/keyframe progression and evaluated pose output. Its own documentation explicitly does not claim a complete animation system, production IK, physical contact solver, or live controller acquisition. The first integration should therefore prove the exact procedure definition/evaluator API and a consumer-side quadruped topology adapter before claiming articulated fox/dog animation.
@@ -43,7 +49,7 @@ The tests cover beat order, dust-cloud occlusion and deterministic shake, reveal
 
 ## Not yet delivered
 
-- Quadruped rig/topology mapping and evaluated Gesture pose integration.
+- Mapping an authored fox/dog asset's actual rig topology to the consumer-side quadruped map; the generic adapter and fixture are implemented, but production assets are not yet mapped.
 - Physical chase/capture scenario and host/Physics contact outcome.
 - Renderer/Visualize native 3D scene manifestation.
 - StoryBuilder-approved opening cinematic manifest.
