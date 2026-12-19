@@ -61,6 +61,14 @@ jobs:
           path: _dependencies/Visualize
           persist-credentials: false
 
+      - name: Checkout Gestures source for quadruped motion adapter
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Gestures
+          ref: development
+          path: _dependencies/Gestures
+          persist-credentials: false
+
       - name: Checkout Renderer source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
