@@ -26,6 +26,6 @@ The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step r
 
 ## Architecture boundary
 
-This project provides deterministic domain logic and authored presentation timing. It does not yet provide a 3D renderer, browser runtime, camera, input system, physics engine, browser runtime, camera, input system, physics engine, quadruped asset/rig topology, or Pages experience. The next presentation slice must use Workshop-owned Renderer, Visualize, interaction, Gestures, and host capabilities. No Three.js, Unity, or third-party scene engine is permitted.
+This project provides deterministic domain logic and authored presentation timing. It does not yet provide a 3D renderer, browser host, camera, input system, physical contact/capture implementation, production quadruped asset/rig topology, or Pages experience. The next presentation slice must use Workshop-owned Renderer, Visualize, interaction, Gestures, and host capabilities. No Three.js, Unity, or third-party scene engine is permitted.
 
 StoryBuilder coordinates the visitor narrative and shared-world continuity; it does not own or duplicate this simulation. See CAPTURE_VIGNETTE.md for beat timing, ownership, and explicit implementation gaps.
