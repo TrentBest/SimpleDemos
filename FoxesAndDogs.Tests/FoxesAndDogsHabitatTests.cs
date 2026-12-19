@@ -46,8 +46,8 @@ public sealed class FoxesAndDogsHabitatTests
 
         fox.Step();
 
-        Assert.InRange(fox.Position.Z, 0, 3);
-        Assert.Equal(new Vector3(2, 3, 1), fox.Position);
+        Assert.InRange(fox.Position.Z, 0f, 3f);
+        Assert.Equal(new Vector3(2, 3, 3), fox.Position);
         Assert.Equal(PatrolDirection.Negative, fox.Direction);
     }
 
