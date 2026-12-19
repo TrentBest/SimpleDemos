@@ -14,7 +14,7 @@ public sealed class FoxCaptureVignetteTests
         Assert.Equal(FoxCaptureBeat.DustCloudScuffle, vignette.Evaluate(FoxCaptureVignette.ReachDuration).Beat);
         Assert.Equal(FoxCaptureBeat.CartoonReveal, vignette.Evaluate(FoxCaptureVignette.ReachDuration + FoxCaptureVignette.ScuffleDuration).Beat);
         Assert.Equal(FoxCaptureBeat.DogReleasesFox, vignette.Evaluate(FoxCaptureVignette.ReachDuration + FoxCaptureVignette.ScuffleDuration + FoxCaptureVignette.RevealDuration).Beat);
-        Assert.Equal(FoxCaptureBeat.TombstoneManifests, vignette.Evaluate(FoxCaptureVignette.Duration - FoxCaptureVignette.AngelDuration).Beat);
+        Assert.Equal(FoxCaptureBeat.TombstoneManifests, vignette.Evaluate(FoxCaptureVignette.Duration - FoxCaptureVignette.AngelDuration - TimeSpan.FromTicks(FoxCaptureVignette.TombstoneDuration.Ticks / 2)).Beat);
         Assert.Equal(FoxCaptureBeat.Complete, vignette.Evaluate(FoxCaptureVignette.Duration).Beat);
     }
 
