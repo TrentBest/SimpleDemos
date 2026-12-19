@@ -29,13 +29,13 @@ The total authored duration is 10 seconds. FoxCaptureVignette.Evaluate(TimeSpan)
 
 ## Gestures consumer adapter
 
-SimpleDemos now references the Workshop Gestures source project in CI and includes a consumer-side QuadrupedRigMap / QuadrupedGestureAdapter. The map explicitly binds Gesture named transform channels to the subset of quadruped parts supported by a particular fox or dog rig. The adapter projects GestureEvaluator output (EvaluatedPose) into that map and fails clearly when a declared channel is absent. It does not require every listed part, infer a skeleton, solve IK, or claim that a real fox/dog asset is already rigged. Tests use a small deterministic named-channel walk fixture.
+SimpleDemos now references the Workshop Gestures source project in CI and includes a consumer-side QuadrupedRigMap / QuadrupedGestureAdapter. The map explicitly binds arbitrary Gesture named transform channels to arbitrary local node names in a particular fox or dog asset. It does not prescribe a universal role vocabulary or require all possible limbs. The adapter projects GestureEvaluator output (EvaluatedPose) into that map and fails clearly when a declared channel is absent. It does not require every listed part, infer a skeleton, solve IK, or claim that a real fox/dog asset is already rigged. Tests use a small deterministic named-channel walk fixture.
 
 The concrete upstream contracts used are GestureDefinition, GestureKeyframe, PoseTransform, GestureEvaluator.Evaluate, EvaluatedPose, and (for host-controlled sequencing) GesturePlayback / GestureSequencePlayback. The latter lifecycle objects accept caller-supplied elapsed deltas and support pause, resume, and cancellation.
 
 ## Current technical boundary
 
-Gestures documents a deterministic CPU reference evaluator for procedure/keyframe progression and evaluated pose output. Its own documentation explicitly does not claim a complete animation system, production IK, physical contact solver, or live controller acquisition. The first integration should therefore prove the exact procedure definition/evaluator API and a consumer-side quadruped topology adapter before claiming articulated fox/dog animation.
+Gestures documents a deterministic CPU reference evaluator for procedure/keyframe progression and evaluated pose output. Its own documentation explicitly does not claim a complete animation system, production IK, physical contact solver, or live controller acquisition. SimpleDemos now has a tested consumer fixture using those exact definition/evaluator types and an explicit source-channel-to-asset-node map. Gestures' existing feline fixture supplies useful provisional role names (root, pelvis, spine, neck, head, left/right forepaw, left/right hindpaw, tail_01, tail_02), but its own documentation correctly labels them illustrative rather than canonical ontology tokens. The next step is to map actual fox and dog assets independently; a shared quadruped category must not erase species-specific topology.
 
 Visualize currently exposes immutable scene snapshots and observer-specific frame creation from manifestation commands. Its projection contract separates source rectangles and host-owned screen/world projection targets; this alone is not evidence of a complete mesh-based 3D habitat renderer. Renderer/Visualize integration must be grounded in the actual supported host/rendering path, not inferred from project references.
 
@@ -49,7 +49,7 @@ The tests cover beat order, dust-cloud occlusion and deterministic shake, reveal
 
 ## Not yet delivered
 
-- Mapping an authored fox/dog asset's actual rig topology to the consumer-side quadruped map; the generic adapter and fixture are implemented, but production assets are not yet mapped.
+- Mapping actual fox and dog asset rig topologies to the consumer-side map; the generic adapter and named-channel fixtures are implemented, but production assets are not yet mapped.
 - Physical chase/capture scenario and host/Physics contact outcome.
 - Renderer/Visualize native 3D scene manifestation.
 - StoryBuilder-approved opening cinematic manifest.
