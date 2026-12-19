@@ -5,79 +5,61 @@ using TheSingularityWorkshop.Gestures;
 namespace FoxesAndDogs;
 
 /// <summary>
-/// A consumer-defined quadruped rig part. The enum is a mapping vocabulary, not a required universal skeleton.
-/// A particular fox or dog rig may map only the channels it actually supports.
+/// Consumer-owned mapping from a Gesture's named transform channels to one concrete quadruped asset's
+/// local rig-node names. Neither side is forced into a universal skeleton vocabulary.
 /// </summary>
-public enum QuadrupedRigPart
-{
-    Root,
-    Spine,
-    Head,
-    Tail,
-    FrontLeftUpperLeg,
-    FrontLeftLowerLeg,
-    FrontRightUpperLeg,
-    FrontRightLowerLeg,
-    RearLeftUpperLeg,
-    RearLeftLowerLeg,
-    RearRightUpperLeg,
-    RearRightLowerLeg
-}
-
-/// <summary>Maps named, engine-neutral Gesture transform channels onto one concrete quadruped rig topology.</summary>
 public sealed class QuadrupedRigMap
 {
-    private readonly IReadOnlyDictionary<string, QuadrupedRigPart> _channels;
+    private readonly IReadOnlyDictionary<string, string> _channels;
 
-    public QuadrupedRigMap(IEnumerable<KeyValuePair<string, QuadrupedRigPart>> channels)
+    public QuadrupedRigMap(IEnumerable<KeyValuePair<string, string>> channels)
     {
         ArgumentNullException.ThrowIfNull(channels);
-        var mapped = new Dictionary<string, QuadrupedRigPart>(StringComparer.Ordinal);
-        var usedParts = new HashSet<QuadrupedRigPart>();
+        var mapped = new Dictionary<string, string>(StringComparer.Ordinal);
+        var targetNodes = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var (channel, part) in channels)
+        foreach (var (gestureChannel, rigNode) in channels)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(channel);
-            if (!Enum.IsDefined(part))
-                throw new ArgumentOutOfRangeException(nameof(channels), $"Unknown quadruped rig part: {part}.");
-            if (!mapped.TryAdd(channel, part))
-                throw new ArgumentException($"Gesture channel '{channel}' is mapped more than once.", nameof(channels));
-            if (!usedParts.Add(part))
-                throw new ArgumentException($"Quadruped rig part '{part}' has more than one source channel.", nameof(channels));
+            ArgumentException.ThrowIfNullOrWhiteSpace(gestureChannel);
+            ArgumentException.ThrowIfNullOrWhiteSpace(rigNode);
+            if (!mapped.TryAdd(gestureChannel, rigNode))
+                throw new ArgumentException($"Gesture channel '{gestureChannel}' is mapped more than once.", nameof(channels));
+            if (!targetNodes.Add(rigNode))
+                throw new ArgumentException($"Rig node '{rigNode}' has more than one source channel.", nameof(channels));
         }
 
         if (mapped.Count == 0)
             throw new ArgumentException("A quadruped rig map must declare at least one supported channel.", nameof(channels));
 
-        _channels = new ReadOnlyDictionary<string, QuadrupedRigPart>(mapped);
+        _channels = new ReadOnlyDictionary<string, string>(mapped);
     }
 
-    public IReadOnlyDictionary<string, QuadrupedRigPart> Channels => _channels;
+    public IReadOnlyDictionary<string, string> Channels => _channels;
 }
 
-/// <summary>Consumer-side quadruped pose projection; it is presentation data, not physical world state.</summary>
+/// <summary>Consumer-side rig pose projection; it is presentation data, not physical world state.</summary>
 public sealed class QuadrupedPoseProjection
 {
     internal QuadrupedPoseProjection(
         double normalizedProgress,
         bool isComplete,
         Vector3 rootOffset,
-        IDictionary<QuadrupedRigPart, PoseTransform> localTransforms)
+        IDictionary<string, PoseTransform> localTransforms)
     {
         NormalizedProgress = normalizedProgress;
         IsComplete = isComplete;
         RootOffset = rootOffset;
-        LocalTransforms = new ReadOnlyDictionary<QuadrupedRigPart, PoseTransform>(
-            new Dictionary<QuadrupedRigPart, PoseTransform>(localTransforms));
+        LocalTransforms = new ReadOnlyDictionary<string, PoseTransform>(
+            new Dictionary<string, PoseTransform>(localTransforms, StringComparer.Ordinal));
     }
 
     public double NormalizedProgress { get; }
     public bool IsComplete { get; }
     public Vector3 RootOffset { get; }
-    public IReadOnlyDictionary<QuadrupedRigPart, PoseTransform> LocalTransforms { get; }
+    public IReadOnlyDictionary<string, PoseTransform> LocalTransforms { get; }
 }
 
-/// <summary>Maps the reusable Gestures evaluated named-transform output onto a consumer-owned quadruped rig map.</summary>
+/// <summary>Maps reusable Gestures named-transform output onto a consumer-owned quadruped rig topology.</summary>
 public static class QuadrupedGestureAdapter
 {
     public static QuadrupedPoseProjection Project(EvaluatedPose pose, QuadrupedRigMap rig)
@@ -85,14 +67,14 @@ public static class QuadrupedGestureAdapter
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(rig);
 
-        var mapped = new Dictionary<QuadrupedRigPart, PoseTransform>();
-        foreach (var (channel, part) in rig.Channels)
+        var mapped = new Dictionary<string, PoseTransform>(StringComparer.Ordinal);
+        foreach (var (gestureChannel, rigNode) in rig.Channels)
         {
-            if (!pose.LocalTransforms.TryGetValue(channel, out var transform))
+            if (!pose.LocalTransforms.TryGetValue(gestureChannel, out var transform))
                 throw new InvalidOperationException(
-                    $"Evaluated Gesture pose '{channel}' is required by the quadruped rig map but was not produced.");
+                    $"Evaluated Gesture pose channel '{gestureChannel}' is required by rig node '{rigNode}' but was not produced.");
 
-            mapped.Add(part, transform);
+            mapped.Add(rigNode, transform);
         }
 
         return new QuadrupedPoseProjection(
