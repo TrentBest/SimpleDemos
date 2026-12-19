@@ -286,3 +286,16 @@ This is an excerpt of the pattern in the source, not a standalone program: the c
   <em>If a picture is worth a thousand words, what is a living picture worth?</em><br />
   <a href="https://github.com/TrentBest">GitHub</a> · <a href="https://www.patreon.com/TheSingularityWorkshop">Support the Workshop</a>
 </p>
+
+
+## Foxes & Dogs — optional capture vignette contract
+
+The baseline deterministic habitat remains unchanged: dogs sleep in fixed positions while foxes patrol a bounded axis. A separate `FoxCaptureVignette` now provides a stateless, replayable 10-second presentation timeline for the optional slapstick scene: dog reaches into the dust cloud, the cloud shakes, the cartoon fox is revealed with X eyes, the dog releases it, a tombstone manifests, and an angel fox ascends. This is authored presentation timing only; it does not simulate contact or mutate the baseline habitat. See [the capture vignette contract](FoxesAndDogs/CAPTURE_VIGNETTE.md) and its focused tests.
+
+The cross-repository integration contract is now grounded in current public APIs:
+- Gestures: `GestureDefinition`, `GestureKeyframe`, named `PoseTransform` channels, `GestureEvaluator.Evaluate` → `EvaluatedPose`; `GesturePlayback` and `GestureSequencePlayback` provide host-driven lifecycle, pause/resume, and cancellation. A consumer-specific quadruped rig adapter is still required.
+- Renderer: `RenderSceneSnapshot` projects authoritative source entities/resources into a `RenderFrame`.
+- Visualize: `RendererFrameAdapter.AdaptWithProvenance` maps that frame into a `VisualizerFrame` while retaining source identity/revision. Visualize also has a StoryBuilder-authored scene/beat manifest projection.
+- Physics/host owns contact and achieved physical outcomes; StoryBuilder owns canonical scene/beat identity and visitor continuity.
+
+These contracts establish a credible integration route, not a completed 3D animal presentation. The native scene/resource/geometry manifest, quadruped topology mapping, browser host, opening cinematic, browser acceptance, and Pages artifact remain open work. No third-party renderer is permitted.
