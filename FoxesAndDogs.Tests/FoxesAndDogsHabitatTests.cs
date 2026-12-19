@@ -1,5 +1,6 @@
 using System.Numerics;
 using FoxesAndDogs;
+using Xunit;
 
 namespace FoxesAndDogs.Tests;
 
