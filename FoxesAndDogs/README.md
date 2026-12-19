@@ -5,11 +5,12 @@ This is the deterministic domain slice for the Foxes & Dogs habitat demonstratio
 ## Current behavior contract
 
 - Sleeping dogs are stationary habitat entities with stable IDs and finite 3D positions.
-- Each fox patrols exactly one configured world axis between inclusive minimum and maximum coordinates.
+- Each fox patrols exactly one configured world axis between two inclusive endpoints.
 - The two coordinates outside the fox's patrol axis remain unchanged.
 - Foxes reverse direction at the exact endpoints. Movement reflects unused distance, so a large step cannot overshoot or leave the patrol interval.
-- The habitat advances in explicit fixed calls to `Step()` and exposes a monotonically increasing tick.
+- The habitat advances in explicit fixed calls to Step() and exposes a monotonically increasing tick.
 - Animal IDs are unique across dogs and foxes.
+- The optional FoxCaptureVignette is a separate, stateless, deterministic 10-second slapstick timeline. It describes the dog reach, obscuring dust-cloud scuffle, cartoon X-eye reveal, release, tombstone manifestation, and angel-fox ascent. It does not mutate or wake agents in the baseline habitat.
 
 ## Run the proof
 
@@ -19,10 +20,10 @@ From the repository root:
 dotnet test FoxesAndDogs.Tests/FoxesAndDogs.Tests.csproj --configuration Release
 ```
 
-The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step reflection, stationary dogs, tick progression, and identity validation.
+The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step reflection, stationary dogs, tick progression, identity validation, and the optional capture vignette's deterministic beat sequence and baseline-state isolation.
 
 ## Architecture boundary
 
-This project is domain logic only. It does not claim to provide a 3D renderer, browser runtime, camera, input system, physics engine, or Pages experience. The next presentation slice must use Workshop-owned Renderer, Visualize, interaction, and host capabilities. No Three.js, Unity, or third-party scene engine is permitted.
+This project provides deterministic domain logic and authored presentation timing. It does not yet provide a 3D renderer, browser runtime, camera, input system, physics engine, quadruped rig adapter, or Pages experience. The next presentation slice must use Workshop-owned Renderer, Visualize, interaction, Gestures, and host capabilities. No Three.js, Unity, or third-party scene engine is permitted.
 
-StoryBuilder coordinates the visitor narrative and shared-world continuity; it does not own or duplicate this simulation.
+StoryBuilder coordinates the visitor narrative and shared-world continuity; it does not own or duplicate this simulation. See CAPTURE_VIGNETTE.md for beat timing, ownership, and explicit implementation gaps.
