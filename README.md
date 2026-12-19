@@ -39,6 +39,18 @@ SimpleDemos is the Workshop's evidence-led proving ground: focused demonstration
 
 **[REST city-weather demonstration](docs/REST_CITY_WEATHER_DEMO.md)** — compare Visualize-only, Renderer + GUI textual, and combined paths over one free Open-Meteo REST response. The Visualize artifact is a CPU-side static SVG proof; the WPF host uses GUI.WPF for the textual tree.
 
+## Foxes & Dogs habitat domain
+
+A separate [Foxes & Dogs habitat domain](FoxesAndDogs/README.md) now captures the requested patrol behavior without changing the existing QuickBrownFox FSM experiment. Its C#/.NET 10 model keeps sleeping dogs stationary and moves each fox along one configured axis, reversing exactly at the inclusive endpoints. The domain and its focused tests are included in `SimpleDemos.slnx`.
+
+Run its deterministic domain tests:
+
+```powershell
+dotnet test FoxesAndDogs.Tests/FoxesAndDogs.Tests.csproj --configuration Release
+```
+
+This is a domain proof, not a 3D exhibit or a Pages-ready runtime. Workshop-native Renderer, Visualize, interaction, and host integration remain outstanding; third-party rendering engines are explicitly excluded.
+
 The original C#/.NET fox-and-dog playground remains the starter sample: learn how finite state machines coordinate behavior, inspect the larger 2D multi-agent implementation, and run the separate worker-throughput benchmark. The wider repository also carries bounded composition, simulation, presentation, interaction, and workflow-governance demonstrations; each station distinguishes a browser illustration, executable proof, proposal, or provider observation. The separate OntologyPaces proposal remains isolated on a stale draft branch and is not part of `development`.
 
 **The point is not to animate a fox. The point is to make behavior explicit:** agents have state, conditions trigger transitions, and state callbacks determine what happens next.
