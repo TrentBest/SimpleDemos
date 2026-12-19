@@ -68,14 +68,19 @@ public sealed class FoxPatrol
         // Encode the current point and direction as progress along an unfolded
         // reflected path. This keeps the direction correct on the return leg,
         // including when one update crosses one or more endpoints.
-        float span = Maximum - Minimum;
-        float period = 2f * span;
-        float offset = current - Minimum;
-        float phase = Direction == PatrolDirection.Positive ? offset : period - offset;
-        float folded = (phase + Speed) % period;
-        if (folded < 0) folded += period;
+        // Use double precision for the unfolded path: two individually finite float
+        // endpoints can have a difference larger than float.MaxValue.
+        double span = (double)Maximum - Minimum;
+        double period = 2d * span;
+        double offset = (double)current - Minimum;
+        double phase = Direction == PatrolDirection.Positive ? offset : period - offset;
+        double folded = (phase + Speed) % period;
+        if (folded < 0d) folded += period;
 
-        float next = folded <= span ? Minimum + folded : Maximum - (folded - span);
+        double nextCoordinate = folded <= span
+            ? Minimum + folded
+            : Maximum - (folded - span);
+        float next = (float)Math.Clamp(nextCoordinate, Minimum, Maximum);
         Direction = folded < span ? PatrolDirection.Positive : PatrolDirection.Negative;
 
         Position = WriteAxis(Position, Axis, next);
