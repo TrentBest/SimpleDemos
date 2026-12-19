@@ -46,6 +46,32 @@ public sealed class QuadrupedGestureAdapterTests
     }
 
     [Fact]
+    public void Fox_walk_fixture_evaluates_a_repeatable_quadruped_pose_cycle()
+    {
+        var gesture = FoxesAndDogsGestureFixtures.CreateFoxWalk();
+        var rig = new QuadrupedRigMap(gesture.Keyframes[0].LocalTransforms.Keys
+            .Select(channel => new KeyValuePair<string, string>(channel, $"foxAsset/{channel[4..]}")));
+
+        var start = QuadrupedGestureAdapter.Project(
+            GestureEvaluator.Evaluate(gesture, 0d, 1d), rig);
+        var quarter = QuadrupedGestureAdapter.Project(
+            GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
+        var end = QuadrupedGestureAdapter.Project(
+            GestureEvaluator.Evaluate(gesture, 1d, 1d), rig);
+        var replay = QuadrupedGestureAdapter.Project(
+            GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
+
+        Assert.Equal(10, start.LocalTransforms.Count);
+        Assert.True(end.IsComplete);
+        Assert.Equal(start.LocalTransforms["foxAsset/spine"].Position,
+            end.LocalTransforms["foxAsset/spine"].Position);
+        Assert.Equal(quarter.LocalTransforms["foxAsset/left_forepaw"].Position,
+            replay.LocalTransforms["foxAsset/left_forepaw"].Position);
+        Assert.NotEqual(start.LocalTransforms["foxAsset/left_forepaw"].Position,
+            quarter.LocalTransforms["foxAsset/left_forepaw"].Position);
+    }
+
+    [Fact]
     public void Consumer_map_accepts_a_different_dog_topology_without_feline_role_assumptions()
     {
         var rig = new QuadrupedRigMap(
