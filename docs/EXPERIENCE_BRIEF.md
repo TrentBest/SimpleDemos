@@ -46,6 +46,12 @@ A first-person walk-mode prototype now accompanies the static gallery. It presen
 - A small provenance reader in the gallery that consumes the producer's camelCase `build.json` contract (`sourceRef`, `sourceSha`, `runId`, `runAttempt`, `runUrl`) when served from Pages and links to the artifact-producing Actions run. The static validator checks the browser/producer field contract; the Pages artifact validator also parses and validates the generated record.
 - A separate, explicit manual deployment gate: only a `workflow_dispatch` on `development` with `deploy=true` invokes the pinned CiAi reusable deployment workflow.
 
+## Foxes & Dogs habitat — domain implementation slice
+
+The separate `FoxesAndDogs` .NET 10 project establishes the first deterministic domain contract for the habitat concept. Sleeping dogs are stationary entities; foxes patrol a single configured X, Y, or Z axis, reverse at inclusive endpoints, and preserve their other two coordinates. Explicit `Step()` calls advance a monotonic habitat tick. Focused tests cover endpoint reversal, axis invariance, oversized-step reflection, stationary dogs, and unique identities.
+
+This slice is intentionally not presented as a 3D scene, browser simulation, or Renderer/Visualize integration. The next implementation gate is to connect the domain's observable state to the actual Workshop-owned presentation pipeline. No third-party rendering or scene engine is allowed. StoryBuilder coordinates the visitor journey and shared-world narrative; SimpleDemos owns the habitat behavior.
+
 ## Evidence vocabulary
 
 | Status | Meaning in this experience |
