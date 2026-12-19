@@ -64,23 +64,19 @@ public sealed class FoxPatrol
     public void Step()
     {
         float current = ReadAxis(Position, Axis);
-        float proposed = current + (int)Direction * Speed;
 
-        // Reflect at the boundary. The unused travel distance is reflected too,
-        // so even a speed larger than the interval cannot escape the route.
+        // Encode the current point and direction as progress along an unfolded
+        // reflected path. This keeps the direction correct on the return leg,
+        // including when one update crosses one or more endpoints.
         float span = Maximum - Minimum;
-        float offset = proposed - Minimum;
         float period = 2f * span;
-        float folded = ((offset % period) + period) % period;
-        float next = folded <= span ? Minimum + folded : Maximum - (folded - span);
+        float offset = current - Minimum;
+        float phase = Direction == PatrolDirection.Positive ? offset : period - offset;
+        float folded = (phase + Speed) % period;
+        if (folded < 0) folded += period;
 
-        bool movingPositive = folded < span;
-        if (Math.Abs(folded - span) < 0.00001f)
-            Direction = PatrolDirection.Negative;
-        else if (Math.Abs(folded) < 0.00001f)
-            Direction = PatrolDirection.Positive;
-        else
-            Direction = movingPositive ? PatrolDirection.Positive : PatrolDirection.Negative;
+        float next = folded <= span ? Minimum + folded : Maximum - (folded - span);
+        Direction = folded < span ? PatrolDirection.Positive : PatrolDirection.Negative;
 
         Position = WriteAxis(Position, Axis, next);
     }
