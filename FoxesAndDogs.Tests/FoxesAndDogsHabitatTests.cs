@@ -53,6 +53,28 @@ public sealed class FoxesAndDogsHabitatTests
     }
 
     [Fact]
+    public void Patrol_uses_double_precision_when_finite_float_bounds_have_an_unrepresentable_float_span()
+    {
+        var fox = new FoxPatrol("fox-wide", PatrolAxis.X, Vector3.Zero,
+            -float.MaxValue, float.MaxValue, speed: float.MaxValue);
+
+        fox.Step();
+
+        Assert.True(float.IsFinite(fox.Position.X));
+        Assert.InRange(fox.Position.X, -float.MaxValue, float.MaxValue);
+    }
+
+    [Fact]
+    public void Patrol_rejects_undefined_axis_and_direction_values()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new FoxPatrol("fox-axis", (PatrolAxis)99, Vector3.Zero, 0, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new FoxPatrol("fox-direction", PatrolAxis.X, Vector3.Zero, 0, 1,
+                direction: (PatrolDirection)99));
+    }
+
+    [Fact]
     public void Habitat_keeps_dogs_stationary_and_advances_deterministic_ticks()
     {
         var dog = new SleepingDog("dog-1", new Vector3(2, 0, 4));
