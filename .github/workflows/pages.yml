@@ -7,6 +7,7 @@ on:
       - "site/**"
       - "FoxesAndDogs/**"
       - "FoxesAndDogs.Tests/**"
+      - "integrations/FoxesAndDogs.VisualizeProof/**"
       - "tools/validate-pages.py"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -52,6 +53,46 @@ jobs:
           path: _dependencies/Gestures
           persist-credentials: false
 
+      - name: Check out Workshop Renderer source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Renderer
+          ref: development
+          path: TheSingularityWorkshop.Renderer
+          persist-credentials: false
+
+      - name: Check out Workshop Visualize source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Visualize
+          ref: development
+          path: TheSingularityWorkshop.Visualize
+          persist-credentials: false
+
+      - name: Check out FSM_API source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+          persist-credentials: false
+
+      - name: Check out ProtocolAi source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          repository: TrentBest/TheSingularityWorkshop.ProtocolAi
+          ref: development
+          path: TheSingularityWorkshop.ProtocolAi
+          persist-credentials: false
+
+      - name: Check out MicroBundleDomain source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
+          persist-credentials: false
+
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
         with:
@@ -61,6 +102,14 @@ jobs:
         run: |
           set -euo pipefail
           dotnet test FoxesAndDogs.Tests/FoxesAndDogs.Tests.csproj --configuration Release -p:BuildInParallel=false
+
+      - name: Build and emit native Foxes & Dogs Renderer → Visualize frames
+        run: |
+          set -euo pipefail
+          dotnet build integrations/FoxesAndDogs.VisualizeProof/FoxesAndDogs.VisualizeProof.csproj --configuration Release -p:BuildInParallel=false
+          dotnet run --no-build --project integrations/FoxesAndDogs.VisualizeProof/FoxesAndDogs.VisualizeProof.csproj --configuration Release -- site/native-visualize
+          cp TheSingularityWorkshop.Visualize/samples/ArrayFirstWorkload/WebGpuRunner/browser-submission.mjs site/native-visualize/
+          cp TheSingularityWorkshop.Visualize/samples/ArrayFirstWorkload/WebGpuRunner/browser-webgpu-backend.mjs site/native-visualize/
 
       - name: Assemble and validate the static gallery
         env:
