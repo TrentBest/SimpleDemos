@@ -8,7 +8,7 @@ page.on("pageerror", error => pageErrors.push(error.message));
 
 try {
   await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
-  assert.equal(await page.locator("a.station").count(), 8, "the static evidence index must contain eight stations");
+  assert.equal(await page.locator("a.station").count(), 9, "the static evidence index must contain nine stations");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const orbitAnimation = await page.locator("#arrival").evaluate(element =>
@@ -63,10 +63,10 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await page.locator(".gallery").evaluate(element => element.classList.contains("walk-mode")), false);
 
-  assert.equal(await page.locator("a.station").count(), 8, "mobile layout must retain the complete static evidence index");
+  assert.equal(await page.locator("a.station").count(), 9, "mobile layout must retain the complete static evidence index");
   assert.deepEqual(pageErrors, [], "browser runtime must not emit uncaught page errors");
 
-  console.log("PASS: eight-station index, reduced motion, walk navigation, semantic teaching trace, policy rejection, Escape exits, mobile index, and zero page errors.");
+  console.log("PASS: nine-station index, reduced motion, walk navigation, semantic teaching trace, policy rejection, Escape exits, mobile index, and zero page errors.");
 } finally {
   await browser.close();
 }
