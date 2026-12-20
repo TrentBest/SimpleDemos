@@ -135,6 +135,53 @@ def validate_artifact_provenance(root: Path, failures: list[str]) -> None:
         failures.append("generated build.json runUrl must identify its own repository and run")
 
 
+def validate_native_artifacts(root: Path, failures: list[str]) -> None:
+    native = root / "native-visualize"
+    manifest_path = native / "frames.json"
+    if not manifest_path.is_file():
+        failures.append("generated native habitat frames.json is missing")
+        return
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        failures.append(f"generated native habitat frames.json is not valid JSON: {error}")
+        return
+
+    if manifest.get("schema") != "simpledemos.foxes-and-dogs.visualize-proof.v1":
+        failures.append("native habitat manifest has an unsupported schema")
+
+    source = manifest.get("source") or {}
+    renderer = manifest.get("renderer") or {}
+    visualize = manifest.get("visualize") or {}
+    expected_frames = [f"frame-{tick:04d}.browser-submission.json" for tick in range(0, 241, 4)]
+
+    if source.get("finalTick") != 240:
+        failures.append("native habitat must finish at authoritative domain tick 240")
+    if source.get("frameStride") != 4:
+        failures.append("native habitat frame stride must remain 4 ticks")
+    if source.get("frameCount") != len(expected_frames):
+        failures.append(f"native habitat must export exactly {len(expected_frames)} snapshots")
+    if manifest.get("frames") != expected_frames:
+        failures.append("native habitat frame manifest must enumerate every expected tick in order")
+    if renderer.get("finalCommandCount") != 4:
+        failures.append("native habitat final Renderer frame must contain the ground, fox, and two dogs")
+    if renderer.get("sourceRevision") != 240:
+        failures.append("native habitat Renderer provenance must identify final domain tick 240")
+    if visualize.get("diagnosticArtifact") != "foxes-and-dogs.svg":
+        failures.append("native habitat diagnostic SVG provenance is missing")
+
+    for filename in expected_frames:
+        path = native / filename
+        if not path.is_file() or path.stat().st_size == 0:
+            failures.append(f"native habitat snapshot is missing or empty: {filename}")
+
+    for filename in ("foxes-and-dogs.svg", "browser-submission.mjs", "browser-webgpu-backend.mjs"):
+        path = native / filename
+        if not path.is_file() or path.stat().st_size == 0:
+            failures.append(f"native habitat runtime asset is missing or empty: {filename}")
+
+
 def main() -> int:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("site")
     entry = root / "index.html"
@@ -208,6 +255,7 @@ def main() -> int:
                 failures.append(f"native habitat host is missing required Visualize contract: {phrase}")
 
     validate_artifact_provenance(root, failures)
+    validate_native_artifacts(root, failures)
 
     if failures:
         for failure in failures:
