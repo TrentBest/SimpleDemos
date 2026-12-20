@@ -85,8 +85,10 @@ jobs:
         with:
           path: _site
 
+  # Every validated development push is published. Manual dispatch remains available
+  # for an explicit redeploy, but pull requests never publish.
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs: build
     permissions:
       pages: write
