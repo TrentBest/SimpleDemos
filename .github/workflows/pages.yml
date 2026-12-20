@@ -5,6 +5,8 @@ on:
     branches: [development]
     paths:
       - "site/**"
+      - "FoxesAndDogs/**"
+      - "FoxesAndDogs.Tests/**"
       - "tools/validate-pages.py"
       - ".github/workflows/pages.yml"
   pull_request:
