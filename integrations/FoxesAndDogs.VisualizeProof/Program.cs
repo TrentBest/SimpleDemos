@@ -179,7 +179,7 @@ Console.WriteLine("NATIVE_HABITAT_TO_RENDERER_TO_VISUALIZE=PASS");
 
 static RenderDrawCommand Draw(ulong materialId, Matrix4x4 transform, ulong entityId) =>
     new(
-        new RenderResourceId(geometryId: 1),
+        new RenderResourceId(1),
         new RenderResourceId(materialId),
         transform,
         indexCount: 36,
