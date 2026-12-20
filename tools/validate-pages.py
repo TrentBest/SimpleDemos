@@ -203,7 +203,7 @@ def main() -> int:
         failures.append(f"missing native habitat WebGPU host: {native_host}")
     else:
         host_source = native_host.read_text(encoding="utf-8")
-        for phrase in ("precomputed C# snapshots", "createVisualizerWebGpuBackend", "parseVisualizerBrowserSubmission"):
+        for phrase in ("precomputed C# frames", "createVisualizerWebGpuBackend", "parseVisualizerBrowserSubmission"):
             if phrase.casefold() not in host_source.casefold():
                 failures.append(f"native habitat host is missing required Visualize contract: {phrase}")
 
