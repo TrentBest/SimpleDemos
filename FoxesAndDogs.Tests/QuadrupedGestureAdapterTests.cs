@@ -46,29 +46,44 @@ public sealed class QuadrupedGestureAdapterTests
     }
 
     [Fact]
-    public void Fox_walk_fixture_evaluates_a_repeatable_quadruped_pose_cycle()
+    public void Fox_walk_consumes_the_shared_Gestures_canid_catalog_and_replays_deterministically()
     {
         var gesture = FoxesAndDogsGestureFixtures.CreateFoxWalk();
+        Assert.Same(CanidGestureCatalog.FoxWalk, gesture);
         var rig = new QuadrupedRigMap(gesture.Keyframes[0].LocalTransforms.Keys
-            .Select(channel => new KeyValuePair<string, string>(channel, $"foxAsset/{channel[4..]}")));
+            .Select(channel => new KeyValuePair<string, string>(channel, $"foxAsset/{channel}")));
 
-        var start = QuadrupedGestureAdapter.Project(
-            GestureEvaluator.Evaluate(gesture, 0d, 1d), rig);
-        var quarter = QuadrupedGestureAdapter.Project(
-            GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
-        var end = QuadrupedGestureAdapter.Project(
-            GestureEvaluator.Evaluate(gesture, 1d, 1d), rig);
-        var replay = QuadrupedGestureAdapter.Project(
-            GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
+        var start = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 0d, 1d), rig);
+        var quarter = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
+        var end = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 1d, 1d), rig);
+        var replay = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 0.25d, 1d), rig);
 
-        Assert.Equal(10, start.LocalTransforms.Count);
+        Assert.Equal(15, start.LocalTransforms.Count);
         Assert.True(end.IsComplete);
-        Assert.Equal(start.LocalTransforms["foxAsset/spine"].Position,
-            end.LocalTransforms["foxAsset/spine"].Position);
-        Assert.Equal(quarter.LocalTransforms["foxAsset/left_forepaw"].Position,
-            replay.LocalTransforms["foxAsset/left_forepaw"].Position);
-        Assert.NotEqual(start.LocalTransforms["foxAsset/left_forepaw"].Position,
-            quarter.LocalTransforms["foxAsset/left_forepaw"].Position);
+        Assert.Equal(start.LocalTransforms["foxAsset/spine"].Position, end.LocalTransforms["foxAsset/spine"].Position);
+        Assert.Equal(quarter.LocalTransforms["foxAsset/forepaw_left"].Position,
+            replay.LocalTransforms["foxAsset/forepaw_left"].Position);
+        Assert.NotEqual(start.LocalTransforms["foxAsset/forepaw_left"].Position,
+            quarter.LocalTransforms["foxAsset/forepaw_left"].Position);
+    }
+
+    [Fact]
+    public void Dog_rest_consumes_the_shared_Gestures_catalog_without_introducing_wake_or_motion()
+    {
+        var gesture = CanidGestureCatalog.DogRest;
+        var rig = new QuadrupedRigMap(gesture.Keyframes[0].LocalTransforms.Keys
+            .Select(channel => new KeyValuePair<string, string>(channel, $"dogAsset/{channel}")));
+
+        var start = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 0d, 1d), rig);
+        var middle = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 0.5d, 1d), rig);
+        var end = QuadrupedGestureAdapter.Project(GestureEvaluator.Evaluate(gesture, 1d, 1d), rig);
+
+        Assert.Equal(15, start.LocalTransforms.Count);
+        Assert.Equal(start.LocalTransforms, middle.LocalTransforms);
+        Assert.Equal(start.LocalTransforms, end.LocalTransforms);
+        Assert.False(start.IsComplete);
+        Assert.False(middle.IsComplete);
+        Assert.True(end.IsComplete);
     }
 
     [Fact]
