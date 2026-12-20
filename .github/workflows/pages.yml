@@ -16,6 +16,7 @@ on:
       - "site/**"
       - "FoxesAndDogs/**"
       - "FoxesAndDogs.Tests/**"
+      - "integrations/FoxesAndDogs.VisualizeProof/**"
       - "tools/validate-pages.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -36,7 +37,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
