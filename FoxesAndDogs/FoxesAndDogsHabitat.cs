@@ -42,6 +42,10 @@ public sealed class FoxPatrol
         PatrolDirection direction = PatrolDirection.Positive)
     {
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("A fox ID is required.", nameof(id));
+        if (!Enum.IsDefined(axis))
+            throw new ArgumentOutOfRangeException(nameof(axis), "Patrol axis must be a defined world axis.");
+        if (!Enum.IsDefined(direction))
+            throw new ArgumentOutOfRangeException(nameof(direction), "Patrol direction must be positive or negative.");
         if (!float.IsFinite(minimum) || !float.IsFinite(maximum) || maximum <= minimum)
             throw new ArgumentOutOfRangeException(nameof(maximum), "Patrol maximum must be finite and greater than minimum.");
         if (!float.IsFinite(speed) || speed <= 0)
