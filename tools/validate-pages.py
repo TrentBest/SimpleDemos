@@ -19,7 +19,7 @@ REQUIRED_TEXT = (
     "Evidence",
     "Limits",
     "Owning repository",
-    "This is a static gallery experience",
+    "This gallery includes a native Foxes & Dogs WebGPU preview",
     "Artifact provenance",
     "OWNER",
     "PROOF",
@@ -150,9 +150,9 @@ def main() -> int:
     failures: list[str] = []
     if not "".join(parser.title_text).strip():
         failures.append("document title is empty")
-    if parser.station_count != 8:
-        failures.append(f"expected exactly 8 stations, found {parser.station_count}")
-    if parser.station_meta_count != 8:
+    if parser.station_count != 9:
+        failures.append(f"expected exactly 9 stations, found {parser.station_count}")
+    if parser.station_meta_count != 9:
         failures.append(f"every station must expose owner and proof metadata; found {parser.station_meta_count} metadata blocks")
     if not parser.links:
         failures.append("no navigation links found")
@@ -160,7 +160,7 @@ def main() -> int:
         if evidence_url not in parser.links:
             failures.append(f"verified evidence ledger link is missing or stale: {evidence_url}")
     for link in parser.links:
-        if not link.startswith("https://") and link != "build.json":
+        if not link.startswith("https://") and link not in {"build.json", "./native-visualize/"}:
             failures.append(
                 f"navigation target is not an explicit HTTPS URL or known local artifact asset: {link}"
             )
@@ -197,6 +197,15 @@ def main() -> int:
     ):
         if stale.casefold() in source.casefold():
             failures.append(f"stale evidence or contract reference remains in gallery: {stale}")
+
+    native_host = root / "native-visualize" / "index.html"
+    if not native_host.is_file():
+        failures.append(f"missing native habitat WebGPU host: {native_host}")
+    else:
+        host_source = native_host.read_text(encoding="utf-8")
+        for phrase in ("precomputed C# snapshots", "createVisualizerWebGpuBackend", "parseVisualizerBrowserSubmission"):
+            if phrase.casefold() not in host_source.casefold():
+                failures.append(f"native habitat host is missing required Visualize contract: {phrase}")
 
     validate_artifact_provenance(root, failures)
 
