@@ -1,10 +1,8 @@
-# SimpleDemos gallery prototype
+# SimpleDemos gallery and native habitat preview
 
-Open `index.html` directly in a modern browser to preview the demonstration-gallery front door. It has no build-time package dependencies and does not execute the domain demonstrations inside the page.
+The gallery is the visitor-facing index into authoritative Workshop source, reproducible commands, Actions evidence, and explicitly stated limitations. The domain repositories remain the owners of implementation semantics and tests. The [experience brief](../docs/EXPERIENCE_BRIEF.md) records the visitor journey, station boundaries, evidence vocabulary, and StoryBuilder handoff.
 
-The gallery is an index into authoritative source, reproducible commands, Actions evidence, and explicitly stated limitations. The domain repositories remain the owners of implementation semantics and tests. The [experience brief](../docs/EXPERIENCE_BRIEF.md) records the visitor journey, station boundaries, evidence vocabulary, and StoryBuilder handoff.
-
-## Validation
+## Local validation
 
 From the repository root:
 
@@ -12,10 +10,22 @@ From the repository root:
 python tools/validate-pages.py site
 ```
 
-The validator checks the entry point, required visitor/evidence language, station count, explicit HTTPS destinations (with the single local `build.json` artifact link allowed), and the provenance-reader wiring. It also rejects known stale run identifiers and obsolete deployment claims.
+The validator checks the gallery entry point, nine station records, owner/proof metadata, explicit HTTPS destinations plus the approved local native-habitat route, reduced-motion and visitor-navigation language, and the Visualize host contract. In a generated Pages artifact it also checks provenance metadata.
+
+## Native Foxes & Dogs preview
+
+The Pages workflow checks out the current Workshop Gestures, Renderer, Visualize, FSM_API, ProtocolAi, and MicroBundleDomain sources alongside SimpleDemos. It then:
+
+1. Runs the Foxes & Dogs .NET 10 domain tests.
+2. Builds and runs `integrations/FoxesAndDogs.VisualizeProof`.
+3. Advances the deterministic C# habitat and exports 61 precomputed Renderer → Visualize browser-submission frames, plus a CPU/SVG diagnostic and frame manifest.
+4. Copies Visualize's browser submission parser and WebGPU backend into `site/native-visualize/`.
+5. Validates and publishes the complete Pages artifact on every successful `development` push.
+
+Open the [native habitat preview](./native-visualize/) over HTTPS or localhost. The browser presents the precomputed C# frames; it does not simulate fox movement or dog behavior. The current proof uses placeholder cuboid geometry. Articulated quadruped rig rendering, richer terrain and habitat dressing, and a live native snapshot stream remain future work. The shared Gestures catalog is consumed and tested by the domain adapter, but its channels are not yet projected into rendered articulated meshes.
 
 ## Publication boundary
 
-The `SimpleDemos Pages` Actions workflow assembles and validates a provenance-stamped artifact on `development` pushes and pull requests. A validated push to `development` is automatically published through the pinned CiAi reusable Pages workflow; pull requests never publish. Manual dispatch remains available for an explicit redeploy and still requires `deploy=true` on `development`. Changes to the Foxes & Dogs domain, its tests, the gallery, or the Pages workflow also trigger the development publication pipeline. The generated `build.json` record identifies the exact source ref/SHA and artifact-producing workflow run. When served from Pages, the gallery reads that record and displays the revision/run link; a local-file preview may fall back to the static explanation because browsers can restrict local fetches.
+Validated pushes to `development` are automatically published through the pinned CiAi reusable Pages workflow; pull requests never publish. Manual dispatch remains available for an explicit redeploy and still requires `deploy=true` on `development`. The generated `build.json` identifies the exact source ref/SHA and artifact-producing workflow run. A successful gallery build is not evidence of a capability beyond the tests and artifacts it actually produced.
 
-This gallery remains a static demonstration index, not a hosted runtime for WPF applications or live simulation servers. In particular, the Foxes & Dogs domain currently has deterministic C# patrol and gesture contracts, but no native Renderer → Visualize habitat host yet. A successful gallery deployment is not evidence that the living habitat is complete.
+This is a static Pages experience with a WebGPU frame host, not a hosted runtime for WPF applications or live simulation servers.
