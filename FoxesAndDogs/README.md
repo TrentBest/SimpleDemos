@@ -1,6 +1,6 @@
 # Foxes & Dogs habitat
 
-This is the deterministic .NET 10 domain slice and first native presentation proof for the Foxes & Dogs habitat demonstration.
+This is the deterministic .NET 10 domain slice and native presentation proof for the Foxes & Dogs habitat demonstration. See [DOMAIN_MAP.md](DOMAIN_MAP.md) for component ownership and current integration boundaries.
 
 ## Current behavior contract
 
