@@ -127,6 +127,8 @@ The deterministic, host-independent Minesweeper domain and its proposed WPF host
 
 The source and tests remain available in this repository for review; [draft PR #12](https://github.com/TrentBest/SimpleDemos/pull/12) is still open and unmerged. No transfer, deletion, or merge is implied. The Gauntlet's current interaction/concurrency station now showcases the separate FSM_API concurrency experiment instead.
 
+Launch the first interactive Windows manifestation with `dotnet run --project Minesweeper.Wpf/Minesweeper.Wpf.csproj`. Left-click reveals; right-click flags; **New board** advances to the next reproducible seed. The WPF host delegates all game rules to the domain. During play, `CellSnapshot` keeps mine placement private; after a loss, the domain discloses the complete mine layout so the host can show the final board without reconstructing hidden game state.
+
 ## 🔵 00 · The problem
 
 A fox walks toward a goal. A dog is asleep in its path. The fox can see obstacles, jump, collide, or flee; the dog can wake, chase, and catch the fox. The outcome depends on what each agent can observe and which transition conditions become true.
