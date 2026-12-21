@@ -22,7 +22,7 @@ SimpleDemos is an evidence gallery, not a replacement for the domain repositorie
 
 ## Next experience evolution — first-person Gauntlet
 
-The eight-station static gallery remains the honest evidence index and accessible fallback. A first CSS-3D walk-mode prototype now makes the proving-ground metaphor explorable as a corridor of perspective bays; the next iteration should deepen the scene, spatial cues, and browser acceptance rather than reverting to a generic card grid.
+The nine-station static gallery remains the honest evidence index and accessible fallback. A first CSS-3D walk-mode prototype now makes the proving-ground metaphor explorable as a corridor of perspective bays; the next iteration should deepen the scene, spatial cues, and browser acceptance rather than reverting to a generic card grid.
 
 - **Arrival:** a short, repository-specific, silent cinematic establishes the Gauntlet as the Workshop proving ground. Provide Enter, Skip, and Replay; never autoplay sound or trap the visitor.
 - **Navigation:** use a first-person corridor with distinct demonstration bays. WASD and arrow keys move; left-click inspects the focused bay or terminal; Escape releases pointer capture or closes the active inspection layer.
@@ -31,16 +31,16 @@ The eight-station static gallery remains the honest evidence index and accessibl
 - **Accessibility:** respect reduced motion, preserve visible focus, provide a no-audio path, and keep the essential experience usable on narrow screens.
 - **Technical truth:** SimpleDemos owns its scene and station interactions; StoryBuilder coordinates narrative continuity; Renderer/Visualize integration is claimed only after the actual source path and its validation are present.
 
-A first-person walk-mode prototype now accompanies the static gallery. It presents the eight stations as a CSS-3D corridor; WASD/arrow keys advance or retreat between bays, left-click or native keyboard activation opens a diegetic inspection terminal, Escape exits, and touch-friendly Previous/Next controls remain available. This is presentation navigation only: it is not a simulation, game-world physics, pointer-locked FPS camera, or Renderer/Visualize integration. The static evidence index remains the accessible fallback.
+A first-person walk-mode prototype now accompanies the static gallery. It presents the nine stations as a CSS-3D corridor; WASD/arrow keys advance or retreat between bays, left-click or native keyboard activation opens a diegetic inspection terminal, Escape exits, and touch-friendly Previous/Next controls remain available. This is presentation navigation only: it is not a simulation, game-world physics, pointer-locked FPS camera, or Renderer/Visualize integration. The static evidence index remains the accessible fallback.
 
 ## What exists now
 
 - A silent, visitor-controlled Gauntlet arrival with Observe / Trace / Challenge beats, explicit Enter and Skip controls, a Replay control, Escape handling, focus containment, and reduced-motion support.
 - A repository-owned CSS-3D walk-mode corridor with keyboard/touch bay navigation, left-click/Enter station inspection, an Escape exit, and a readable static fallback. Movement is explicitly presentation-only.
-- An eight-station, responsive static gallery at `site/index.html`.
+- A nine-station, responsive static gallery at `site/index.html`.
 - A compiled FSM_UserIO development-source consumer with deterministic keyboard/pointer fixture adapters, host-owned accept/reject policy, correlation-preserving feedback, and a CI proof manifest recording the exact dependency SHA.
 - A station-07 diegetic signal translator in the browser inspection terminal, illustrating keyboard/pointer convergence, correlation, host feedback, and the absence of execution. It is a separate browser teaching model, not the .NET assembly or live transport.
-- A pinned Playwright Chromium acceptance workflow that exercises the eight-station index, reduced motion, first-person bay navigation, station-07 semantic terminal, keyboard/pointer convergence, Delete rejection, Escape exits, mobile static index, and uncaught page errors.
+- A pinned Playwright Chromium acceptance workflow that exercises the nine-station index, reduced motion, first-person bay navigation, station-07 semantic terminal, keyboard/pointer convergence, Delete rejection, Escape exits, mobile static index, and uncaught page errors.
 - A no-network structural validator at `tools/validate-pages.py`.
 - A Pages workflow that assembles `site/`, emits `build.json` with source/ref/SHA/workflow/run/attempt provenance, validates the generated record's schema, SHA, run identity, and repository-scoped URL, and uploads it.
 - A small provenance reader in the gallery that consumes the producer's camelCase `build.json` contract (`sourceRef`, `sourceSha`, `runId`, `runAttempt`, `runUrl`) when served from Pages and links to the artifact-producing Actions run. The static validator checks the browser/producer field contract; the Pages artifact validator also parses and validates the generated record.
@@ -48,16 +48,16 @@ A first-person walk-mode prototype now accompanies the static gallery. It presen
 
 ## Foxes & Dogs habitat — domain implementation slice
 
-The separate `FoxesAndDogs` .NET 10 project establishes the first deterministic domain contract for the habitat concept. Sleeping dogs are stationary entities; foxes patrol a single configured X, Y, or Z axis, reverse at inclusive endpoints, and preserve their other two coordinates. Explicit `Step()` calls advance a monotonic habitat tick. Focused tests cover endpoint reversal, axis invariance, oversized-step reflection, stationary dogs, and unique identities.
+The separate `FoxesAndDogs` .NET 10 project owns deterministic habitat state: bounded-axis fox patrol, stationary sleeping dogs, and a fixed-step tick. A second C# `FoxJumpEncounter` sequence presents an approach → jump → land → depart arc over one sleeping dog. One fox remains on an independent patrol lane away from the dogs; the second is the encounter fox. The jump is a scripted presentation trajectory, not a Physics/collision or achieved-clearance claim.
 
-This slice is intentionally not presented as a 3D scene, browser simulation, or Renderer/Visualize integration. The next implementation gate is to connect the domain's observable state to the actual Workshop-owned presentation pipeline. No third-party rendering or scene engine is allowed. StoryBuilder coordinates the visitor journey and shared-world narrative; SimpleDemos owns the habitat behavior.
+The native proof now evaluates shared Gestures `FoxWalk` and `DogRest` procedures in C#, projects their named head/limb/tail rotations into procedural low-poly animal parts, builds Renderer frames, and exports Visualize browser-submission snapshots. The foxes have pointed ears, long muzzles, eyes, four limbs, and bushy tails; dogs have distinct body/head proportions, ears, muzzles, folded limbs, and tails. The browser only presents precomputed C# frames. See [FoxesAndDogs/DOMAIN_MAP.md](../FoxesAndDogs/DOMAIN_MAP.md) for ownership and limitations. StoryBuilder #64 owns canonical beat identities and visitor continuity; SimpleDemos #15 owns habitat state and the scripted encounter; Gestures #47 coordinates reusable canid motion. Detailed terrain/materials, a shared leap Gesture, full parented rig resolution, Physics-backed contact, and a live native stream remain future work.
 
 ## Evidence vocabulary
 
 | Status | Meaning in this experience |
 |---|---|
 | Implemented | The gallery, validator, provenance record generation/consumption, and gated artifact workflow exist in the identified source revision. |
-| Partial | The eight stations link to a mixture of reproducible source/CI evidence, explanatory documents, and proposals; they are not eight embedded live applications. |
+| Partial | The nine stations link to a mixture of reproducible source/CI evidence, explanatory documents, and proposals; they are not nine embedded live applications. |
 | Unverified | Public Pages availability, browser acceptance on the deployed host, and every linked destination's current availability must be checked separately. |
 | Not claimed | A successful Pages artifact build does not prove domain feature completeness, live integration, package publication, or deployment. |
 
