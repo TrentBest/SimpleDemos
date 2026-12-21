@@ -164,8 +164,22 @@ def validate_native_artifacts(root: Path, failures: list[str]) -> None:
         failures.append(f"native habitat must export exactly {len(expected_frames)} snapshots")
     if manifest.get("frames") != expected_frames:
         failures.append("native habitat frame manifest must enumerate every expected tick in order")
-    if renderer.get("finalCommandCount") != 4:
-        failures.append("native habitat final Renderer frame must contain the ground, fox, and two dogs")
+    if source.get("foxCount") != 2 or source.get("dogCount") != 2:
+        failures.append("native habitat must contain two foxes and two dogs")
+    foxes = source.get("foxes") or []
+    if len(foxes) != 2:
+        failures.append("native habitat must describe both fox roles")
+    else:
+        roles = {fox.get("role") for fox in foxes}
+        if "independent-patrol-never-enters-dog-encounter-lane" not in roles:
+            failures.append("one fox must have an independent patrol that avoids the dog encounter lane")
+        if "approaches-jumps-over-dog-lands-and-departs" not in roles:
+            failures.append("one fox must have a documented jump encounter")
+    encounter = source.get("encounter") or {}
+    if encounter.get("jumpApex", 0) < 1.5:
+        failures.append("fox encounter jump apex must be visibly elevated")
+    if renderer.get("finalCommandCount") != 69:
+        failures.append("native habitat final Renderer frame must contain 69 detailed animal/ground part draws")
     if renderer.get("sourceRevision") != 240:
         failures.append("native habitat Renderer provenance must identify final domain tick 240")
     if visualize.get("diagnosticArtifact") != "foxes-and-dogs.svg":
