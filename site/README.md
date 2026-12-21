@@ -18,11 +18,11 @@ The Pages workflow checks out the current Workshop Gestures, Renderer, Visualize
 
 1. Runs the Foxes & Dogs .NET 10 domain tests.
 2. Builds and runs `integrations/FoxesAndDogs.VisualizeProof`.
-3. Advances the deterministic C# habitat and exports 61 precomputed Renderer → Visualize browser-submission frames, plus a CPU/SVG diagnostic and frame manifest.
+3. Advances the deterministic C# habitat and exports 61 precomputed Renderer → Visualize browser-submission frames, plus a CPU/SVG diagnostic and frame manifest. Each final snapshot contains 69 Renderer draws for the ground and the animal parts.
 4. Copies Visualize's browser submission parser and WebGPU backend into `site/native-visualize/`.
 5. Validates and publishes the complete Pages artifact on every successful `development` push.
 
-Open the [native habitat preview](./native-visualize/) over HTTPS or localhost. The browser presents the precomputed C# frames; it does not simulate fox movement or dog behavior. The current proof uses placeholder cuboid geometry. Articulated quadruped rig rendering, richer terrain and habitat dressing, and a live native snapshot stream remain future work. The shared Gestures catalog is consumed and tested by the domain adapter, but its channels are not yet projected into rendered articulated meshes.
+Open the [native habitat preview](./native-visualize/) over HTTPS or localhost. Two foxes and two sleeping dogs now appear as distinct low-poly animals. Pointed fox ears, long muzzles, bushy tails, dog ears, bodies, and folded limbs replace the generic cuboids. C# evaluates the shared `FoxWalk` and `DogRest` Gestures and projects their named pose rotations into the animal parts. One fox patrols independently; another follows a deterministic approach/jump/land/depart arc over a sleeping dog. The jump is a scripted presentation path, not a physics or collision claim. The browser presents precomputed C# frames; it does not simulate animal movement. Detailed fur/textures, richer terrain and habitat dressing, camera/input polish, and a live native snapshot stream remain future work.
 
 ## Publication boundary
 
