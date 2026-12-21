@@ -26,7 +26,7 @@ input[type=range]{flex:1;min-width:180px}
 <main>
 <div class="kicker">SimpleDemos · Native C# snapshots · Renderer → Visualize</div>
 <h1>Foxes &amp; Dogs Habitat</h1>
-<p>A deterministic .NET 10 habitat advances a fox along a bounded patrol while the dogs remain asleep and stationary. The browser receives precomputed, ordered frame submissions from the native domain; it does not simulate animal movement.</p>
+<p>Two foxes and two sleeping dogs inhabit this deterministic .NET 10 scene. One fox patrols independently; another approaches, jumps over a dog, lands, and departs. Shared C# Gestures drive the animal-part poses. The browser receives precomputed, ordered frame submissions; it does not simulate animal movement.</p>
 <section class="panel" aria-label="Native habitat WebGPU presentation">
 <canvas id="surface" width="1280" height="720" aria-label="Three-dimensional fox and sleeping dog habitat"></canvas>
 <div class="controls">
@@ -36,7 +36,7 @@ input[type=range]{flex:1;min-width:180px}
 <span id="frame-label">Frame 0 / 60</span>
 </div>
 <div id="status" role="status" aria-live="polite">Loading the native snapshot manifest…</div>
-<p class="note">Development proof: cuboid placeholder meshes, deterministic C# simulation snapshots, Visualize-owned WebGPU submission. Articulated quadruped rigs, terrain dressing, and richer habitat composition remain subsequent work.</p>
+<p class="note">Development proof: procedural low-poly fox and dog meshes, Gesture-driven part poses, deterministic C# snapshots, Visualize-owned WebGPU submission. The jump is a scripted trajectory, not a physics/collision result. Detailed materials, terrain dressing, and a live native frame stream remain subsequent work.</p>
 </section>
 </main>
 <script type="module">
