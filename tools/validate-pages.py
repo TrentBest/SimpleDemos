@@ -139,7 +139,11 @@ def validate_native_artifacts(root: Path, failures: list[str]) -> None:
     native = root / "native-visualize"
     manifest_path = native / "frames.json"
     if not manifest_path.is_file():
-        failures.append("generated native habitat frames.json is missing")
+        # Static gallery validation runs against the source tree before the Pages
+        # workflow generates native frames. The assembled publication artifact is
+        # named _site and must contain the complete generated proof.
+        if root.name == "_site":
+            failures.append("generated native habitat frames.json is missing from the Pages artifact")
         return
 
     try:
