@@ -12,7 +12,8 @@ This is the deterministic .NET 10 domain slice and first native presentation pro
 - Animal IDs are unique across dogs and foxes.
 - `QuadrupedGestureAdapter` projects named transforms from the Workshop Gestures `EvaluatedPose` onto an explicit consumer-owned rig map; it does not impose a universal skeleton.
 - `FoxesAndDogsGestureFixtures` exposes the shared `CanidGestureCatalog.FoxWalk` procedure. The dog-rest contract consumes `CanidGestureCatalog.DogRest`. These are reference procedures, not a canonical species ontology, production gait, or asset-rig definition.
-- The optional `FoxCaptureVignette` is a separate, stateless, deterministic 10-second slapstick timeline. It does not mutate or wake agents in the baseline habitat.
+- `FoxJumpEncounter` supplies a deterministic approach → jump → land → depart path for a second fox. Its presentation arc clears the stationary sleeping dog; it does not claim a physics/collision result.
+- The optional `FoxCaptureVignette` remains a separate, stateless, deterministic slapstick timeline. It does not mutate or wake agents in the baseline habitat.
 
 ## Run the domain tests
 
@@ -22,7 +23,7 @@ From the repository root, with the sibling Gestures source checked out at `_depe
 dotnet test FoxesAndDogs.Tests/FoxesAndDogs.Tests.csproj --configuration Release
 ```
 
-The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step reflection, stationary dogs, tick progression, identity validation, capture-vignette isolation, repeatable fox-walk evaluation, Gesture-to-quadruped channel mapping, and patrol numeric-boundary validation.
+The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step reflection, stationary dogs, tick progression, identity validation, fox encounter beats and jump clearance, capture-vignette isolation, repeatable fox-walk evaluation, Gesture-to-quadruped channel mapping, and patrol numeric-boundary validation.
 
 ## Native Renderer → Visualize proof
 
@@ -34,7 +35,7 @@ The tests cover endpoint reversal, axis preservation for X/Y/Z, oversized-step r
 
 The Pages workflow checks out the sibling Renderer, Visualize, FSM_API, ProtocolAi, and MicroBundleDomain repositories and runs this proof before publication. The Visualize-owned browser submission parser and WebGPU backend present the generated frames in `site/native-visualize/`. Browser playback only selects and submits precomputed frames; it does not simulate the animals.
 
-The current geometry is deliberately a minimal cuboid placeholder proof. The shared Gesture channels are not yet projected onto articulated 3D rig meshes. Detailed terrain, boundaries, natural dressing, lighting, camera navigation, keyboard/touch interaction, and a live native frame stream remain follow-on work. No Three.js, Unity, or third-party scene engine is used.
+The current presentation now uses procedural low-poly animal meshes: foxes have pointed ears, elongated muzzles, distinct eyes, four articulated limbs, and bushy two-part tails; dogs have separate body/head proportions, muzzles, ears, folded limbs, and resting tails. The shared `CanidGestureCatalog.FoxWalk` and `DogRest` are evaluated in C# and their named limb/head/tail rotations feed the rendered parts. One fox patrols on a separate lane that avoids the dogs; a second approaches, jumps over a sleeping dog, lands, and departs. The jump is a deterministic presentation trajectory, not a physics-certified contact/clearance result. Detailed fur/textures, richer terrain, boundaries, natural dressing, lighting, camera navigation, keyboard/touch interaction, and a live native frame stream remain follow-on work. No Three.js, Unity, or third-party scene engine is used.
 
 ## Architecture boundary
 
