@@ -37,8 +37,11 @@ public static class FoxJumpEncounter
         if (tick <= JumpEndTick)
         {
             float p = (tick - ApproachEndTick) / (float)(JumpEndTick - ApproachEndTick);
-            return new(FoxEncounterBeat.Jump, Lerp(-1.3f, 1.5f, p),
-                MathF.Sin(p * MathF.PI) * JumpApex, p);
+            float height = MathF.Sin(p * MathF.PI) * JumpApex;
+            // Sin(pi) is a tiny negative float on some runtimes; land exactly on the ground plane.
+            if (MathF.Abs(height) < 0.000001f)
+                height = 0f;
+            return new(FoxEncounterBeat.Jump, Lerp(-1.3f, 1.5f, p), height, p);
         }
 
         if (tick <= DepartEndTick)
