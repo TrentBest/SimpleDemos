@@ -43,6 +43,7 @@ var habitat = new FoxesAndDogsHabitat(
             maximum: 4f,
             speed: 0.08f)
     ]);
+var patrolFox = habitat.Foxes[0];
 
 var catalog = new VisualizerResourceCatalog();
 var box = CreateUnitBox();
@@ -82,7 +83,6 @@ for (var tick = 0; tick <= finalTick; tick++)
                 groundEntity, box.Indices.Count)
         };
 
-        var patrolFox = habitat.Foxes[0];
         var patrolYaw = patrolFox.Direction == PatrolDirection.Positive ? MathF.PI / 2f : -MathF.PI / 2f;
         var patrolGesture = EvaluateFoxWalk(tick, patrolFoxEntity);
         AddFox(commands, patrolFoxEntity, patrolFox.Position, patrolYaw, 0f, patrolGesture, jumping: false);
