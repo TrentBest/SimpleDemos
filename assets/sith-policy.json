@@ -15,7 +15,7 @@
   ],
   "branch_count": 6,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-23T11:30:14Z",
-  "workflow_run": "https://github.com/TrentBest/SimpleDemos/actions/runs/51321279509",
-  "triggering_commit": "d8a772b2cab911163a1b1ca8be948df99b738f5b"
+  "evaluated_at": "2026-12-24T11:30:28Z",
+  "workflow_run": "https://github.com/TrentBest/SimpleDemos/actions/runs/51575738091",
+  "triggering_commit": "a38d8d399250b817391280c08c865211a28a6365"
 }
