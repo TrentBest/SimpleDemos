@@ -13,7 +13,7 @@ main{width:min(1120px,calc(100% - 28px));margin:auto;padding:28px 0 56px}
 h1{font-size:clamp(30px,5vw,56px);font-weight:500;margin:8px 0}
 p{max-width:72ch;color:#c0d0c1}
 .panel{margin-top:22px;padding:16px;border:1px solid #526b55;background:#101b16dd;box-shadow:0 20px 80px #0008}
-canvas{display:block;width:100%;aspect-ratio:16/9;background:#08100c;border:1px solid #68806a}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#08100c;border:1px solid #68806a}canvas:focus-visible{outline:3px solid #b5d9a8;outline-offset:3px}
 .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
 button,input{font:inherit;color:inherit;background:#17271c;border:1px solid #668269;padding:9px 12px}
 button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}
@@ -28,14 +28,14 @@ input[type=range]{flex:1;min-width:180px}
 <h1>Foxes &amp; Dogs Habitat</h1>
 <p>Two foxes and two sleeping dogs inhabit this deterministic .NET 10 scene. One fox patrols independently; another approaches, jumps over a dog, lands, and departs. Shared C# Gestures drive the animal-part poses. The browser receives precomputed, ordered frame submissions; it does not simulate animal movement.</p>
 <section class="panel" aria-label="Native habitat WebGPU presentation">
-<canvas id="surface" width="1280" height="720" aria-label="Three-dimensional fox and sleeping dog habitat"></canvas>
+<canvas id="surface" width="1280" height="720" role="group" tabindex="0" aria-label="Three-dimensional fox and sleeping dog habitat. Focus here and use Left or Right Arrow to step through the recorded frames."></canvas>
 <div class="controls">
 <button id="enter" type="button">Enter habitat</button>
-<button id="play" type="button" disabled>Pause</button>
+<button id="play" type="button" disabled>Play</button>
 <input id="timeline" type="range" min="0" max="60" value="0" disabled aria-label="Native simulation frame">
 <span id="frame-label">Frame 0 / 60</span>
 </div>
-<div id="status" role="status" aria-live="polite">Loading the native snapshot manifest…</div>
+<div id="status" role="status" aria-live="polite" aria-atomic="true">Loading the native snapshot manifest…</div>
 <p class="note">Development proof: procedural low-poly fox and dog meshes, Gesture-driven part poses, deterministic C# snapshots, Visualize-owned WebGPU submission. The jump is a scripted trajectory, not a physics/collision result. Detailed materials, terrain dressing, and a live native frame stream remain subsequent work.</p>
 </section>
 </main>
@@ -57,6 +57,20 @@ let current = -1;
 let playing = false;
 let lastFrameTime = 0;
 let disposed = false;
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function syncPlaybackControl() {
+  playButton.textContent = motionPreference.matches ? "Step frame" : (playing ? "Pause" : "Play");
+  playButton.setAttribute("aria-label", motionPreference.matches ? "Advance one recorded frame" : (playing ? "Pause frame playback" : "Play recorded frames"));
+}
+
+function selectFrame(index) {
+  current = Math.max(0, Math.min(frames.length - 1, index));
+  timeline.value = String(current);
+  frameLabel.textContent = "Frame " + current + " / " + (frames.length - 1);
+  if (backend) renderFrame(current);
+  else report("Selected recorded frame " + current + " of " + (frames.length - 1) + ". Enter habitat to submit it to WebGPU.");
+}
 
 function report(message) { status.textContent = message; }
 
@@ -78,6 +92,7 @@ async function loadFrames() {
     frameLabel.textContent = "Frame 0 / " + (frames.length - 1);
     report("Validated " + frames.length + " native C# snapshots. Source: " +
       frames[0].source.sourceId + ". Choose Enter habitat to initialize WebGPU.");
+    syncPlaybackControl();
   } catch (error) {
     enterButton.disabled = true;
     report("Habitat load failed: " + (error?.stack ?? error));
@@ -126,9 +141,9 @@ enterButton.addEventListener("click", async () => {
   enterButton.disabled = true;
   try {
     await initializeHost();
-    renderFrame(0);
+    renderFrame(Number(timeline.value));
     playButton.disabled = false;
-    playButton.textContent = "Play";
+    syncPlaybackControl();
     report(status.textContent + "\nWebGPU host ready.");
   } catch (error) {
     report("WebGPU initialization failed: " + (error?.stack ?? error));
@@ -136,12 +151,33 @@ enterButton.addEventListener("click", async () => {
   }
 });
 playButton.addEventListener("click", () => {
+  if (motionPreference.matches) {
+    selectFrame(current + 1);
+    return;
+  }
   playing = !playing;
-  playButton.textContent = playing ? "Pause" : "Play";
+  syncPlaybackControl();
   if (playing) requestAnimationFrame(animate);
 });
-timeline.addEventListener("input", () => {
-  if (backend) renderFrame(Number(timeline.value));
+timeline.addEventListener("input", () => selectFrame(Number(timeline.value)));
+canvas.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    selectFrame(current + (event.key === "ArrowRight" ? 1 : -1));
+  } else if (event.key === " " && !motionPreference.matches && !playButton.disabled) {
+    event.preventDefault();
+    playButton.click();
+  } else if (event.key === " " && motionPreference.matches) {
+    event.preventDefault();
+    selectFrame(current + 1);
+  }
+});
+motionPreference.addEventListener("change", () => {
+  if (motionPreference.matches) playing = false;
+  syncPlaybackControl();
+  if (backend) report(motionPreference.matches
+    ? "Reduced motion enabled. Playback is paused; use Step frame or the timeline for deliberate movement."
+    : "Reduced motion disabled. Continuous playback is available.");
 });
 function dispose() {
   if (disposed) return;
