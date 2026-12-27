@@ -24,7 +24,7 @@ try {
   await page.keyboard.press("ArrowLeft");
   assert.equal(await page.locator("#timeline").inputValue(), "0", "keyboard Left must retreat one recorded frame");
 
-  await page.locator("#timeline").fill("12");
+  await page.locator("#timeline").evaluate(element => { element.value = "12"; element.dispatchEvent(new Event("input", { bubbles: true })); });
   assert.equal(await page.locator("#frame-label").textContent(), "Frame 12 / 60", "the touch-friendly timeline must expose its selected frame before WebGPU initialization");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
