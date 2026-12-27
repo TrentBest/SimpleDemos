@@ -152,6 +152,35 @@ jobs:
           grep -F 'simpledemos.pages-build.v1' _site/build.json
           touch _site/.nojekyll
 
+      - name: Set up Node.js for browser acceptance
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install pinned Chromium browser test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Serve the generated Pages artifact for browser acceptance
+        run: |
+          python3 -m http.server 4174 --directory _site > /tmp/simpledemos-native-pages.log 2>&1 &
+          echo $! > /tmp/simpledemos-native-pages.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4174/native-visualize/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/simpledemos-native-pages.log
+          exit 1
+
+      - name: Verify native habitat keyboard, reduced-motion, and mobile behavior
+        run: node tools/foxes-and-dogs-browser-smoke.mjs
+
+      - name: Stop generated Pages artifact server
+        if: always()
+        run: |
+          if [ -f /tmp/simpledemos-native-pages.pid ]; then kill "$(cat /tmp/simpledemos-native-pages.pid)" || true; fi
+
       - name: Upload the validated Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # pinned commit SHA
         with:
