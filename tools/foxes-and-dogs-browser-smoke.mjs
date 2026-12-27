@@ -32,7 +32,7 @@ try {
   const svgResponse = await page.request.get("http://127.0.0.1:4174/native-visualize/foxes-and-dogs.svg");
   assert.equal(svgResponse.ok(), true, "the native Visualize diagnostic SVG must be included in the published artifact");
   const svg = await svgResponse.text();
-  assert.match(svg, /<svg\\b/, "the diagnostic artifact must be an SVG document");
+  assert.match(svg, /<svg\b, "the diagnostic artifact must be an SVG document");
   assert.ok(svg.length > 5000, "the generated native habitat SVG must contain substantive rendered geometry");
   assert.equal(await page.locator("#enter").isEnabled(), true);
   assert.equal(await page.locator("#timeline").isEnabled(), true);
