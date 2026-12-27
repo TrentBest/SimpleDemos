@@ -9,6 +9,7 @@ on:
       - "FoxesAndDogs.Tests/**"
       - "integrations/FoxesAndDogs.VisualizeProof/**"
       - "tools/validate-pages.py"
+      - "tools/foxes-and-dogs-browser-smoke.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [development]
