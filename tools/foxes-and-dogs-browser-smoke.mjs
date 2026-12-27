@@ -13,6 +13,27 @@ try {
   await status.waitFor();
   await page.waitForFunction(() => document.querySelector("#timeline").max === "60");
   assert.match(await status.textContent(), /Validated 61 native C# snapshots/);
+
+  const manifestResponse = await page.request.get("http://127.0.0.1:4174/native-visualize/frames.json");
+  assert.equal(manifestResponse.ok(), true, "the generated native habitat manifest must be published");
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.schema, "simpledemos.foxes-and-dogs.visualize-proof.v1");
+  assert.equal(manifest.source.frameCount, 61);
+  assert.equal(manifest.source.foxCount, 2);
+  assert.equal(manifest.source.dogCount, 2);
+  assert.deepEqual(
+    manifest.source.foxes.map(fox => fox.role).sort(),
+    ["approaches-jumps-over-dog-lands-and-departs", "independent-patrol-never-enters-dog-encounter-lane"].sort(),
+    "the published scene must retain the independent patrol and separate jump encounter"
+  );
+  assert.ok(manifest.source.dogs.every(dog => dog.behavior === "stationary-sleeping"), "both published dogs must remain stationary and asleep");
+  assert.equal(manifest.renderer.finalCommandCount, 69, "the final native Renderer frame must contain all animal and habitat draw commands");
+
+  const svgResponse = await page.request.get("http://127.0.0.1:4174/native-visualize/foxes-and-dogs.svg");
+  assert.equal(svgResponse.ok(), true, "the native Visualize diagnostic SVG must be included in the published artifact");
+  const svg = await svgResponse.text();
+  assert.match(svg, /<svg\\b/, "the diagnostic artifact must be an SVG document");
+  assert.ok(svg.length > 5000, "the generated native habitat SVG must contain substantive rendered geometry");
   assert.equal(await page.locator("#enter").isEnabled(), true);
   assert.equal(await page.locator("#timeline").isEnabled(), true);
 
