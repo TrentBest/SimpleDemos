@@ -87,6 +87,7 @@ async function loadFrames() {
       if (!frameResponse.ok) throw new Error("Could not load " + file + " (" + frameResponse.status + ").");
       return parseVisualizerBrowserSubmission(await frameResponse.json());
     }));
+    current = 0;
     timeline.max = String(frames.length - 1);
     timeline.disabled = false;
     frameLabel.textContent = "Frame 0 / " + (frames.length - 1);
