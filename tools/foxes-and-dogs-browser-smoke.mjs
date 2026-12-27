@@ -28,6 +28,7 @@ try {
   assert.equal(await page.locator("#frame-label").textContent(), "Frame 12 / 60", "the touch-friendly timeline must expose its selected frame before WebGPU initialization");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.querySelector("#play").textContent === "Step frame");
   assert.equal(await page.locator("#play").textContent(), "Step frame", "reduced motion must replace continuous playback with deliberate single-frame stepping");
   await canvas.focus();
   await page.keyboard.press("ArrowRight");
