@@ -69,6 +69,7 @@ catalog.SetMaterial(new VisualizerResourceId(groundMaterialId),
 
 var adapter = new RendererFrameAdapter();
 var frameFiles = new List<string>();
+var motionSamples = new List<object>();
 RenderFrame? finalRendererFrame = null;
 RendererVisualizerFrame? finalVisualizerFrame = null;
 
@@ -88,6 +89,23 @@ for (var tick = 0; tick <= finalTick; tick++)
         AddFox(commands, patrolFoxEntity, patrolFox.Position, patrolYaw, 0f, patrolGesture, jumping: false);
 
         var encounter = FoxJumpEncounter.Evaluate(tick);
+        motionSamples.Add(new
+        {
+            tick = habitat.Tick,
+            patrolFox = new
+            {
+                x = patrolFox.Position.X,
+                y = patrolFox.Position.Y,
+                z = patrolFox.Position.Z,
+                direction = patrolFox.Direction.ToString()
+            },
+            encounterFox = new
+            {
+                x = encounter.X,
+                height = encounter.Height,
+                beat = encounter.Beat.ToString()
+            }
+        });
         var encounterPosition = new Vector3(encounter.X, 0f, 0f);
         var encounterGesture = EvaluateFoxWalk(tick, encounterFoxEntity);
         AddFox(commands, encounterFoxEntity, encounterPosition, MathF.PI / 2f,
@@ -188,6 +206,7 @@ var manifest = new
             position = new[] { dog.Position.X, dog.Position.Y, dog.Position.Z },
             behavior = "stationary-sleeping"
         }).ToArray(),
+        motionSamples,
         encounter = new
         {
             approachEndTick = FoxJumpEncounter.ApproachEndTick,
