@@ -27,6 +27,22 @@ try {
     "the published scene must retain the independent patrol and separate jump encounter"
   );
   assert.ok(manifest.source.dogs.every(dog => dog.behavior === "stationary-sleeping"), "both published dogs must remain stationary and asleep");
+  const motion = manifest.source.motionSamples;
+  assert.equal(motion.length, 61, "every published native snapshot must carry its authoritative motion sample");
+  assert.ok(motion.every(sample =>
+    sample.patrolFox.x >= -4 && sample.patrolFox.x <= 4 &&
+    sample.patrolFox.y === 0 && sample.patrolFox.z === -3.1
+  ), "the independent fox must remain inside its bounded X-axis patrol lane");
+  const sampleAt = tick => motion.find(sample => sample.tick === tick);
+  assert.ok(sampleAt(100), "the patrol must publish its far-endpoint sample");
+  assert.ok(Math.abs(sampleAt(100).patrolFox.x - 4) < 0.0001);
+  assert.equal(sampleAt(100).patrolFox.direction, "Negative", "the fox must reverse at the far endpoint");
+  assert.ok(Math.abs(sampleAt(104).patrolFox.x - 3.68) < 0.0001, "the return leg must retrace the same axis");
+  assert.ok(Math.abs(sampleAt(200).patrolFox.x + 4) < 0.0001);
+  assert.equal(sampleAt(200).patrolFox.direction, "Positive", "the fox must reverse at the near endpoint");
+  assert.ok(Math.abs(sampleAt(204).patrolFox.x + 3.68) < 0.0001, "the second outbound leg must retrace the same axis");
+  assert.ok(motion.some(sample => sample.encounterFox.beat === "Jump" && sample.encounterFox.height >= 1.64),
+    "the published encounter trajectory must contain its visible jump apex");
   assert.equal(manifest.renderer.finalCommandCount, 69, "the final native Renderer frame must contain all animal and habitat draw commands");
 
   const svgResponse = await page.request.get("http://127.0.0.1:4174/native-visualize/foxes-and-dogs.svg");
